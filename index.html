@@ -2,7 +2,7 @@
 <html lang="ca">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Yw5/CtWeZn9tsCBODJYbuWyZabPQPQoTT5MEv94y4Pk='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co https://tile.openstreetmap.org; media-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co; connect-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co wss://rafgewuvokjldxbyiqai.supabase.co; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'self' blob:; object-src 'self' blob:; manifest-src 'self'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FC9uSUedSgvHh/cRX4N5296rVNNdepkRoZxwr1soDQo='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co https://tile.openstreetmap.org; media-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co; connect-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co wss://rafgewuvokjldxbyiqai.supabase.co; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'self' blob:; object-src 'self' blob:; manifest-src 'self'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gestió de manteniment</title>
 <meta name="theme-color" content="#2f7d4a">
@@ -818,6 +818,8 @@
   .nom-rev{ border-left-color:#d4ad45; } .nom-rev .ph .xip{ margin-left:10px; }
   .nom-rev .nr-avisos div + div{ margin-top:4px; } .nom-rev .nr-mes{ margin:10px 0 0; font-size:14px; } .nom-rev .nr-seg{ margin-left:auto; font-size:14px; }
   .nom-rev #nr-quadra{ display:block; margin-top:4px; }
+  /* (v73) la SS de cada nòmina (la de qui està de baixa pot ser negativa) */
+  .nom-rev #nr-ss{ display:block; margin-top:4px; } .ss-t .ss-neg{ color:#8a5a00; font-weight:600; }
   .ss-t tr.ss-mes{ cursor:pointer; } .ss-t tr.ss-mes:hover td{ background:var(--bg-2); } .ss-t tr.ss-mes.obert td{ background:#f3f7f4; font-weight:600; }
   .ss-t td.det{ padding:0 10px 12px 26px; background:#fbfcfb; } .ss-t td.det .tbl{ font-size:13px; } .ss-t .ss-avis{ color:#8a5a00; font-size:12px; font-weight:400; white-space:nowrap; }
   .ss-t tfoot td{ font-weight:700; border-top:2px solid var(--line-2); } .ss-irpf{ max-width:520px; margin-top:22px; }
@@ -3090,6 +3092,8 @@ const MSG = {
   treballadors_email_acces_unic: 'Ja hi ha un treballador actiu amb aquest correu d’accés.',
   treballadors_compte_codi_unic: 'Aquest compte comptable ja és d’un altre treballador.',   // (v68)
   treballadors_compte_codi_check: 'El compte comptable del treballador ha de començar per 465 (p. ex. 4650001).',
+  "'especie' column of 'nomines'": 'Falta executar el fitxer 112_nomines_especie_mutua.sql a Supabase (SQL Editor).',   // (v73)
+  "'mutua' column of 'nomines'": 'Falta executar el fitxer 112_nomines_especie_mutua.sql a Supabase (SQL Editor).',
   "column of 'nomines'": 'Falta executar el fitxer 111_nomines_comptabilitat.sql a Supabase (SQL Editor).',
   "'compte_codi' column": 'Falta executar el fitxer 111_nomines_comptabilitat.sql a Supabase (SQL Editor).',
   lectures_una_per_dia: 'Aquest comptador ja té una lectura en aquesta data.',
@@ -4148,7 +4152,7 @@ function propostesMoviment(m, d) {
     else afegeix('Comissions i despeses del banc (626)', /INTERES/.test(T) ? 30 : codi17 ? 62 : 48, [{ tipus: 'compte', id: cpt('6260000'), imp: abs }]);
     if (!entra && /INTERES/.test(T)) afegeix('Interessos de deutes (662)', 46, [{ tipus: 'compte', id: cpt('6620000'), imp: abs }]);
   }
-  if (!entra && /SEGURIDAD SOCIAL|TGSS|SEG SOCIAL|TESORERIA GENERAL/.test(T)) afegeix('Seguretat Social (476)', 50, [{ tipus: 'compte', id: cpt('4760000'), imp: abs }]);
+  if (!entra && /SEGURIDAD SOCIAL|TGSS|SEG SOCIAL|TESORERIA GENERAL/.test(T)) afegeix('Seguretat Social (476)', /AUTONOM|\bRETA\b/.test(T) ? 30 : 50, [{ tipus: 'compte', id: cpt('4760000'), imp: abs }]);   // (v73: la quota d'autònoms d'un soci, al seu 465)
   if (!entra && (m.concepte_comu === '15' || /NOMINA/.test(T))) afegeix('Nòmines (465)', 44, [{ tipus: 'compte', id: cpt('4650000'), imp: abs }]);
   if (/AEAT|AGENCIA TRIBUTARIA|HACIENDA|IMPUESTO|MODELO|AGENCIA ESTATAL/.test(T)) {
     const codi = /\b111\b/.test(T) ? '4751001' : /\b115\b/.test(T) ? '4751002' : /\b20[02]\b/.test(T) ? (entra ? '4709000' : '4752000') : (entra ? '4700000' : '4750000');
@@ -4175,15 +4179,30 @@ function propostesNomines(m, d, { abs, text, T, igual, afegeix, cpt }) {
   const linia = (x, imp) => ({ tipus: 'compte', id: x.c.id, imp, concepte: `${x.n.concepte || 'Nòmina'} ${MESOS_CAT[x.n.mes - 1]} ${x.n.exercici} · ${nomTreballador(x.t)}` });
   for (const [, xs] of agrupa(cands, x => x.t.id)) {
     const nomT = nomTreballador(xs[0].t), sNom = surtNom(text, nomT);
-    xs.forEach(x => { if (igual(x.n.liquid, abs)) afegeix(`Nòmina de ${nomT} (${MESOS_CAT[x.n.mes - 1]})`, 62 + Math.round(sNom * 32) + (esNomina ? 4 : 0), [linia(x, abs)]); });
+    xs.forEach(x => { if (igual(x.n.liquid, abs)) afegeix(`Nòmina ${deNom(nomT)} (${MESOS_CAT[x.n.mes - 1]})`, 62 + Math.round(sNom * 32) + (esNomina ? 4 : 0), [linia(x, abs)]); });
     const comb = xs.length >= 2 ? combinacioQueSuma(xs.map(x => ({ x, v: Number(x.n.liquid) })), abs) : null;
-    if (comb) afegeix(`${comb.length} nòmines de ${nomT}`, 60 + Math.round(sNom * 32), comb.map(y => linia(y.x, Number(y.x.n.liquid))));
+    if (comb) afegeix(`${comb.length} nòmines ${deNom(nomT)}`, 60 + Math.round(sNom * 32), comb.map(y => linia(y.x, Number(y.x.n.liquid))));
   }
   // totes les nòmines d'un mes en un sol càrrec (la remesa de nòmines)
   for (const [, xs] of agrupa(cands, x => x.n.exercici + '-' + x.n.mes)) {
     if (xs.length < 2 || !igual(xs.reduce((t, x) => t + Number(x.n.liquid), 0), abs)) continue;
     afegeix(`Nòmines ${deMes(Number(xs[0].n.mes))} (${xs.length})`, 70 + (esNomina ? 22 : 0), xs.map(x => linia(x, Number(x.n.liquid))));
   }
+  // (v73) la quota d'autònoms (el salari en espècie) i la mútua d'una nòmina: l'empresa les paga per ell, i el pagament va al seu 465
+  const pagatImp = (n, c, imp) => d.conc.some(x => x.tipus === 'compte' && Number(x.compte_id) === c.id && Number(x.moviment_id) !== m.id && igual(x.import, imp) && finestra(n, dataMov(Number(x.moviment_id))));
+  const textAut = /AUTONOM|\bRETA\b|\bR E T A\b/.test(T);
+  const textMut = /MUTUA|MUTUALIDAD|MUTUALITAT|SEGURO|SALUD|SALUT|SANITAS|ADESLAS|ASISA|\bDKV\b|CIGNA|MUPITI|ASSISTENCIA SANITARIA|ASISTENCIA SANITARIA/.test(T);
+  // (primer, la del mes del moviment, i després la del mes d'abans: la quota es carrega a final de mes i la mútua, sovint, a principi)
+  const prop = n => { const d2 = (Number(dm.slice(0, 4)) * 12 + Number(dm.slice(5, 7))) - (Number(n.exercici) * 12 + Number(n.mes)); return d2 === 0 ? 0 : d2 === 1 ? 1 : 2 + Math.abs(d2); };
+  C.rows('nomines').filter(n => n.actiu && (n.comptable === 'ok' || n.comptable === 'revisar') && finestra(n, dm) && (Number(n.especie) > 0 || Number(n.mutua) > 0))
+    .sort((a, b) => prop(a) - prop(b) || ordreNomines(a, b)).forEach(n => {
+    const t = C.get('treballadors', n.treballador_id), c = t && t.compte_codi ? compteCodi(t.compte_codi) : null; if (!c) return;
+    const nomT = nomTreballador(t), sNom = surtNom(text, nomT), mes = MESOS_CAT[n.mes - 1];
+    if (Number(n.especie) > 0 && igual(n.especie, abs) && !pagatImp(n, c, n.especie))
+      afegeix(`Autònoms ${deNom(nomT)} (${mes}): el salari en espècie de la nòmina`, 64 + (textAut ? 24 : 0) + Math.round(sNom * 8), [{ tipus: 'compte', id: c.id, imp: abs, concepte: `Autònoms ${mes} ${n.exercici} · ${nomT}` }]);
+    if (Number(n.mutua) > 0 && igual(n.mutua, abs) && !pagatImp(n, c, n.mutua))
+      afegeix(`Mútua ${deNom(nomT)} (${mes})`, 62 + (textMut ? 22 : 0) + Math.round(sNom * 8), [{ tipus: 'compte', id: c.id, imp: abs, concepte: `Mútua ${mes} ${n.exercici} · ${nomT}` }]);
+  });
   // la Seguretat Social d'un mes es paga el mes següent (o, com a molt, a principis de l'altre)
   const ss = cpt('4760000'); if (!ss) return;
   const textSS = /SEGURIDAD SOCIAL|TGSS|SEG SOCIAL|TESORERIA GENERAL/.test(T);
@@ -14814,7 +14833,20 @@ async function marcaAbsencies(trebId, dies, tipus) {
 const oficinaNomines = () => !APP_NOMES_TASQUES && esOficina(treballadorActual());
 // (v68, SQL 111) les nòmines a la comptabilitat: cada nòmina que puja l'oficina es llegeix amb la IA (la funció «llegeix-nomina») i queda
 // «per revisar»; quan l'oficina la revisa, s'assenta sola (640, 642, 476, 4751, 460, 4659 i el 465 del treballador, el de ContaSol).
-const CAMPS_NOMINA = ['meritat', 'prestacio_ss', 'ss_treballador', 'irpf_percent', 'irpf', 'bestretes', 'embargaments', 'altres_deduccions', 'liquid', 'ss_empresa'];
+const CAMPS_NOMINA = ['meritat', 'prestacio_ss', 'ss_treballador', 'irpf_percent', 'irpf', 'bestretes', 'embargaments', 'altres_deduccions', 'especie', 'mutua', 'liquid', 'ss_empresa'];
+// (v73, SQL 112) el salari en espècie (la quota d'autònoms d'un soci) i la mútua, que l'empresa paga per ell i li descompta: van al seu 465,
+// i el pagament de la quota i el de la mútua, des del banc, també. Si la base de dades encara no els té (sense el 112), com abans.
+const teEspecieNomina = () => { const ns = C.rows('nomines'); return !ns.length || ns.some(n => 'especie' in n); };
+const campsNomina = () => teEspecieNomina() ? CAMPS_NOMINA : CAMPS_NOMINA.filter(k => k !== 'especie' && k !== 'mutua');
+// les llegides abans del 112 (amb la funció d'abans): la IA posava el salari en espècie i la mútua a «altres deduccions» (i ho deia als avisos)
+const potserEspecie = n => (n.comptable === 'ok' || n.comptable === 'revisar') && Number(n.altres_deduccions) > 0 && !Number(n.especie) && !Number(n.mutua)
+  && !(String((n.extraccio || {}).versio || '') >= VERSIO_LLEGEIX_NOMINA)
+  && (/esp[eè]cie|aut[oò]nom|m[uú]tu/i.test(String((n.extraccio || {}).avisos || '')) || (!Number(n.ss_treballador) && !Number(n.ss_empresa)));
+// la SS d'una nòmina: la del treballador + la de l'empresa − la baixa en pagament delegat (si la baixa és més gran, negativa)
+const ssNomina = n => Math.round((Number(n.ss_treballador || 0) + Number(n.ss_empresa || 0) - Number(n.prestacio_ss || 0)) * 100) / 100;
+const eeNom = v => eur(v).replace(' €', '\u00a0€');
+// la versió de la funció «llegeix-nomina» que llegeix el salari en espècie i la mútua
+const VERSIO_LLEGEIX_NOMINA = '2026-11-30';
 // si la base de dades ja hi és (si no hi ha cap nòmina, no es pot saber: es prova, i si falta el 111 l'error ho diu)
 const teNominesCompta = () => { const ns = C.rows('nomines'); return !ns.length || ns.some(n => 'comptable' in n); };
 const deMes = m => (/^[aeiouàèéíòóú]/i.test(MESOS_CAT[m - 1]) ? 'd’' : 'de ') + MESOS_CAT[m - 1];
@@ -14898,12 +14930,16 @@ function xipNominaHTML(n) {
 function estatNominesHTML() {
   const ns = C.rows('nomines').filter(n => n.actiu), lot = state.nom.lot;
   const rev = ns.filter(n => n.comptable === 'revisar').sort(ordreNomines), sense = ns.filter(n => !n.comptable && nominaDesDelInici(n));
+  const esp = teEspecieNomina() ? ns.filter(n => potserEspecie(n) && nominaDesDelInici(n)).sort(ordreNomines) : [];   // (v73)
+  const llegint = id => lot && lot.boto === id ? `Llegint ${Math.min(lot.fets + 1, lot.total)} de ${lot.total}…` : null;
   const anyAra = new Date().getFullYear();
   const enllac = n => `<a href="#" data-rev="${n.id}">${h(nomCurtTreballador(C.get('treballadors', n.treballador_id)))} · ${MESOS_CAT[n.mes - 1]}${Number(n.exercici) !== anyAra ? ' ' + n.exercici : ''}</a>`;
   return `<div class="nom-estat">
     <span><b>Comptabilitat:</b> ${rev.length ? `${rev.length} per revisar: ${rev.slice(0, 8).map(enllac).join(', ')}${rev.length > 8 ? '…' : ''}` : 'cap nòmina per revisar ✓'}</span>
     ${sense.length ? `<span>${sense.length} sense llegir${comptaInici ? ` (des ${deMes(Number(String(comptaInici).slice(5, 7)))} de ${String(comptaInici).slice(0, 4)})` : ''}
-      <button type="button" class="btn ghost small" id="nom-llegeix-tot" ${lot ? 'disabled' : ''}>${lot ? `Llegint ${Math.min(lot.fets + 1, lot.total)} de ${lot.total}…` : 'Llegeix-les'}</button></span>` : ''}
+      <button type="button" class="btn ghost small" id="nom-llegeix-tot" ${lot ? 'disabled' : ''}>${llegint('nom-llegeix-tot') || 'Llegeix-les'}</button></span>` : ''}
+    ${esp.length ? `<span>${esp.length === 1 ? '1 té' : esp.length + ' tenen'} «altres deduccions» que potser són la quota d’autònoms o la mútua (ara tenen camps propis): ${esp.slice(0, 6).map(enllac).join(', ')}${esp.length > 6 ? '…' : ''}
+      <button type="button" class="btn ghost small" id="nom-rellegeix" ${lot ? 'disabled' : ''}>${llegint('nom-rellegeix') || (esp.length === 1 ? 'Torna-la a llegir' : 'Torna-les a llegir')}</button></span>` : ''}
     ${potVeureCompta() ? '<a href="#" id="nom-ss">Seguretat Social i IRPF →</a>' : ''}
   </div>`;
 }
@@ -14916,6 +14952,13 @@ function bindEstatNomines(main) {
     if (state.table === 'nomines') renderMain();
   }));
   const lt = main.querySelector('#nom-llegeix-tot'); if (lt) lt.addEventListener('click', () => llegeixNominesSenseLlegir());
+  // (v73) tornar a llegir les que tenen l'espècie i la mútua a «altres deduccions»: tornen a quedar per revisar
+  const rl = main.querySelector('#nom-rellegeix');
+  if (rl) rl.addEventListener('click', () => {
+    const ids = C.rows('nomines').filter(n => n.actiu && potserEspecie(n) && nominaDesDelInici(n)).sort(ordreNomines).map(n => n.id);
+    if (!ids.length || !confirm(`Es tornaran a llegir amb la IA ${ids.length === 1 ? '1 nòmina' : ids.length + ' nòmines'}: el salari en espècie i la mútua aniran als seus camps, i ${ids.length === 1 ? 'tornarà' : 'tornaran'} a quedar per revisar (fins que les revisis, sense assentament). Continuar?`)) return;
+    llegeixNominesSenseLlegir(ids, 'nom-rellegeix');
+  });
   const ss = main.querySelector('#nom-ss'); if (ss) ss.addEventListener('click', e => { e.preventDefault(); state.table = 'compta_ss'; state.editing = null; renderApp(); window.scrollTo({ top: 0 }); });
 }
 
@@ -14924,8 +14967,9 @@ function quadraNomina(v) {
   const n = k => { const x = v[k]; if (x === '' || x == null) return null; const y = Number(String(x).replace(',', '.')); return isNaN(y) ? null : y; };
   const r2 = x => Math.round(x * 100) / 100;
   const mer = n('meritat'), liq = n('liquid'); if (mer == null || liq == null) return null;
-  const q = { mer, liq, ss: n('ss_treballador') || 0, irpf: n('irpf') || 0, best: n('bestretes') || 0, emb: n('embargaments') || 0, alt: n('altres_deduccions') || 0, prest: n('prestacio_ss') || 0 };
-  q.calc = r2(mer - q.ss - q.irpf - q.best - q.emb - q.alt); q.falta = r2(liq - q.calc);
+  const q = { mer, liq, ss: n('ss_treballador') || 0, irpf: n('irpf') || 0, best: n('bestretes') || 0, emb: n('embargaments') || 0, alt: n('altres_deduccions') || 0, prest: n('prestacio_ss') || 0,
+              esp: n('especie') || 0, mut: n('mutua') || 0 };
+  q.calc = r2(mer - q.ss - q.irpf - q.best - q.emb - q.alt - q.esp - q.mut); q.falta = r2(liq - q.calc);
   q.itMal = q.prest < 0 || q.prest > mer + 0.005;
   q.ok = Math.abs(q.falta) <= 0.02 && !q.itMal;
   return q;
@@ -14934,8 +14978,11 @@ function notaQuadraNomina(q) {
   if (!q) return { classe: '', text: 'Posa el total meritat i el líquid: ha de quadrar meritat − deduccions = líquid.' };
   const ee = v => eur(v).replace(' €', ' €');
   if (q.itMal) return { classe: 'v-no', text: 'La baixa en pagament delegat no pot ser més que el total meritat.' };
-  const txt = `${ee(q.mer)} − SS ${ee(q.ss)} − IRPF ${ee(q.irpf)}${q.best ? ' − bestretes ' + ee(q.best) : ''}${q.emb ? ' − embargaments ' + ee(q.emb) : ''}${q.alt ? ' − altres ' + ee(q.alt) : ''} = ${ee(q.calc)}`;
-  return q.ok ? { classe: 'v-ok', text: 'quadra: ' + txt + ' ✓' } : { classe: 'v-no', text: `no quadra: ${txt}, i el líquid és ${ee(q.liq)} (diferència de ${ee(Math.abs(q.falta))})` };
+  const txt = `${ee(q.mer)} − SS ${ee(q.ss)} − IRPF ${ee(q.irpf)}${q.best ? ' − bestretes ' + ee(q.best) : ''}${q.emb ? ' − embargaments ' + ee(q.emb) : ''}${q.alt ? ' − altres ' + ee(q.alt) : ''}${q.esp ? ' − salari en espècie ' + ee(q.esp) : ''}${q.mut ? ' − mútua ' + ee(q.mut) : ''} = ${ee(q.calc)}`;
+  // (v73) si la diferència és justament l'espècie i la mútua, el total meritat de la nòmina no les porta
+  const em = Math.round((q.esp + q.mut) * 100) / 100;
+  const pista = em && Math.abs(q.falta - em) <= 0.02 ? `. Potser el total meritat no hi porta el salari en espècie i la mútua: hi has de sumar ${ee(em)}` : '';
+  return q.ok ? { classe: 'v-ok', text: 'quadra: ' + txt + ' ✓' } : { classe: 'v-no', text: `no quadra: ${txt}, i el líquid és ${ee(q.liq)} (diferència de ${ee(Math.abs(q.falta))})${pista}` };
 }
 // el que convé mirar: el NIF i el mes que ha llegit la IA, si no n'està segura, el que diu ella i si el treballador té compte
 function avisosNomina(n, t) {
@@ -14949,14 +14996,18 @@ function avisosNomina(n, t) {
   if (x.avisos) out.push('La IA diu: ' + h(String(x.avisos)));
   if (potVeureCompta() && teCompteTreballador && t.id && !t.compte_codi)
     out.push(`${h(nomTreballador(t))} encara no té el compte 465 (el de ContaSol): <a href="#" data-fitxa-treb="${t.id}">posa’l a la seva fitxa</a>. Fins llavors, la nòmina revisada queda a «pendents» de la comptabilitat.`);
+  if (teEspecieNomina() && potserEspecie(n))   // (v73)
+    out.push(`Les «altres deduccions» (${eeNom(n.altres_deduccions)}) potser són la quota d’autònoms o la mútua, que ara tenen camps propis (van al 465 ${h(deNom(nomTreballador(t)))}): torna-la a llegir (IA) o passa-les-hi a mà.`);
   return out;
 }
 // el quadre per revisar una nòmina: els imports (els opcionals, només si n'hi ha), si quadra, els avisos i l'assentament
 function revisioNominaHTML(n) {
   const t = C.get('treballadors', n.treballador_id) || {}, e = estatNomina(n), [txt, cls] = XIP_NOMINA[e], x = n.extraccio || {};
-  const OPC = { prestacio_ss: 'baixa (IT en pagament delegat)', bestretes: 'bestretes', embargaments: 'embargaments', altres_deduccions: 'altres deduccions' };
+  const esp = teEspecieNomina();
+  const OPC = { prestacio_ss: 'baixa (IT en pagament delegat)', bestretes: 'bestretes', embargaments: 'embargaments', altres_deduccions: 'altres deduccions',
+                ...(esp ? { especie: 'salari en espècie (autònoms)', mutua: 'mútua' } : {}) };
   const v = k => n[k] == null || n[k] === '' ? '' : String(Number(n[k]));
-  const camp = (k, label, hint) => `<label class="f" data-nr="${k}" ${OPC[k] && !Number(n[k]) ? 'hidden' : ''}><span class="l">${label}</span><input type="number" step="0.01" name="${k}" value="${h(v(k))}">${hint ? `<span class="hint">${hint}</span>` : ''}${k === 'liquid' ? '<span class="hint nota" id="nr-quadra"></span>' : ''}</label>`;
+  const camp = (k, label, hint) => `<label class="f" data-nr="${k}" ${OPC[k] && !Number(n[k]) ? 'hidden' : ''}><span class="l">${label}</span><input type="number" step="0.01" name="${k}" value="${h(v(k))}">${hint ? `<span class="hint">${hint}</span>` : ''}${k === 'liquid' ? '<span class="hint nota" id="nr-quadra"></span>' : ''}${k === 'ss_empresa' ? '<span class="hint nota" id="nr-ss"></span>' : ''}</label>`;
   const amagats = Object.keys(OPC).filter(k => !Number(n[k]));
   const avisos = avisosNomina(n, t);
   const seg = C.rows('nomines').filter(y => y.actiu && y.id !== n.id && y.comptable === 'revisar').sort(ordreNomines)[0];
@@ -14968,7 +15019,7 @@ function revisioNominaHTML(n) {
     <form id="nr-frm" novalidate><div class="grid">
       <label class="f"><span class="l">Concepte</span><input type="text" name="concepte" value="${h(n.concepte || 'Nòmina')}"><span class="hint">Nòmina, Paga extra, Finiquit…</span></label>
       <label class="f"><span class="l">Data de l’assentament</span><input type="date" name="data_comptable" value="${h(n.data_comptable ? String(n.data_comptable).slice(0, 10) : '')}"><span class="hint">buida: l’últim dia del mes (${dmy(fiDeMesNomina(n))})</span></label>
-      ${camp('meritat', 'Total meritat (brut)', 'tot el que cobra, també la baixa en pagament delegat, si n’hi ha')}
+      ${camp('meritat', 'Total meritat (brut)', esp ? 'tot: també la baixa en pagament delegat, el salari en espècie i la mútua, si n’hi ha' : 'tot el que cobra, també la baixa en pagament delegat, si n’hi ha')}
       ${camp('prestacio_ss', 'De què, baixa en pagament delegat (IT)', 'la prestació de la SS que paga l’empresa: es descompta del que es paga a la SS')}
       ${camp('ss_treballador', 'SS del treballador', 'les seves deduccions de Seguretat Social')}
       ${camp('irpf_percent', 'IRPF %', '')}
@@ -14976,6 +15027,8 @@ function revisioNominaHTML(n) {
       ${camp('bestretes', 'Bestretes', 'les que es descompten aquest mes')}
       ${camp('embargaments', 'Embargaments', 'el que es reté per pagar-ho a un altre (jutjat, Hisenda…)')}
       ${camp('altres_deduccions', 'Altres deduccions', '')}
+      ${esp ? camp('especie', 'Salari en espècie', 'el que l’empresa paga per compte seu i li descompta (la quota d’autònoms): va al seu 465, com el pagament de la quota') : ''}
+      ${esp ? camp('mutua', 'Mútua (mutualitats)', 'la mútua que l’empresa paga per compte seu i li descompta: va al seu 465, com el pagament de la mútua') : ''}
       ${camp('liquid', 'Líquid a percebre', 'el que es paga al treballador')}
       ${camp('ss_empresa', 'SS de l’empresa', 'l’aportació de l’empresa (la suma de la columna «aportación empresa»)')}
     </div></form>
@@ -14999,6 +15052,14 @@ function bindRevisioNomina(main, n) {
     if (el) { el.className = 'hint nota ' + nt.classe; el.textContent = nt.text; }
     const liq = frm.querySelector('[name="liquid"]'); if (liq) { liq.classList.toggle('v-ok', !!(q && q.ok)); liq.classList.toggle('v-no', !!q && !q.ok); }
     const ok = box.querySelector('#nr-ok'); if (ok) { ok.disabled = !(q && q.ok); ok.title = q && q.ok ? '' : 'Ha de quadrar: meritat − deduccions = líquid'; }
+    // (v73) la SS d'aquesta nòmina: la del treballador + la de l'empresa − la baixa (si està de baixa, pot ser negativa)
+    const se = box.querySelector('#nr-ss');
+    if (se) {
+      const v = vals(), x = k => Number(String(v[k] || '').replace(',', '.')) || 0, sst = x('ss_treballador'), sse = x('ss_empresa'), it = x('prestacio_ss');
+      const net = ssNomina({ ss_treballador: sst, ss_empresa: sse, prestacio_ss: it });
+      se.textContent = !sst && !sse && !it ? '' : `SS d’aquesta nòmina: ${eeNom(sst)} + ${eeNom(sse)}${it ? ' − baixa ' + eeNom(it) : ''} = ${net < 0 ? '−' + eeNom(-net) : eeNom(net)}`
+        + (net < 0 ? ' (negativa: la baixa és més que les cotitzacions, i es descompta de la SS dels altres)' : '');
+    }
   };
   frm.addEventListener('input', pinta); pinta();
   frm.addEventListener('submit', e => e.preventDefault());
@@ -15008,7 +15069,7 @@ function bindRevisioNomina(main, n) {
   // desa els imports del quadre (i, si cal, l'estat): el disparador de la base de dades en fa l'assentament
   const desa = async comptable => {
     const p = { concepte: frm.querySelector('[name="concepte"]').value.trim() || 'Nòmina', data_comptable: frm.querySelector('[name="data_comptable"]').value || null };
-    CAMPS_NOMINA.forEach(k => { const el = frm.querySelector(`[name="${k}"]`); p[k] = !el || el.value === '' || isNaN(Number(el.value)) ? null : Math.round(Number(el.value) * 100) / 100; });
+    campsNomina().forEach(k => { const el = frm.querySelector(`[name="${k}"]`); p[k] = !el || el.value === '' || isNaN(Number(el.value)) ? null : Math.round(Number(el.value) * 100) / 100; });
     if (comptable) {
       p.comptable = comptable;
       const t = treballadorActual();
@@ -15036,7 +15097,7 @@ function bindRevisioNomina(main, n) {
 
 // llegeix una nòmina amb la IA (la funció «llegeix-nomina») i en desa els imports: queda per revisar
 const CLAUS_EXTRACCIO = ['es_nomina', 'tipus', 'treballador_nom', 'treballador_nif', 'naf', 'empresa_nif', 'periode_inici', 'periode_fi', 'meritat', 'prestacio_ss', 'ss_treballador',
-  'irpf_percent', 'irpf', 'bestretes', 'embargaments', 'altres_deduccions', 'total_deduccions', 'liquid', 'ss_empresa', 'confianca', 'avisos'];
+  'irpf_percent', 'irpf', 'bestretes', 'embargaments', 'altres_deduccions', 'especie', 'mutua', 'total_deduccions', 'liquid', 'ss_empresa', 'confianca', 'avisos', 'versio'];
 async function llegeixNomina(id) {
   const n = C.get('nomines', id); if (!n) throw new Error('No trobo la nòmina.');
   const { data, error } = await sb.functions.invoke('llegeix-nomina', { body: { path: n.pdf } });
@@ -15047,27 +15108,33 @@ async function llegeixNomina(id) {
     throw new Error('Lectura: ' + detall);
   }
   if (!data || data.error) throw new Error('Lectura: ' + ((data && data.error) || 'sense resposta'));
+  // (v73) amb el 112, cal la funció nova (la d'abans posava el salari en espècie i la mútua a «altres deduccions»)
+  if (teEspecieNomina() && !(String(data.versio || '') >= VERSIO_LLEGEIX_NOMINA))
+    throw new Error('Lectura: la funció «llegeix-nomina» de Supabase és la d’abans (no llegeix el salari en espècie ni la mútua): actualitza-la amb el codi nou de funcio-llegeix-nomina.ts');
+  if (!teEspecieNomina() && (Number(data.especie) > 0 || Number(data.mutua) > 0))
+    throw new Error('Lectura: aquesta nòmina té salari en espècie o mútua: abans cal executar el fitxer 112_nomines_especie_mutua.sql a Supabase');
   const num = v => v == null || v === '' || isNaN(Number(v)) ? null : Math.round(Number(v) * 100) / 100;
   const ext = { llegit_el: new Date().toISOString() };
   CLAUS_EXTRACCIO.forEach(k => { const v = data[k]; if (v == null) return; ext[k] = typeof v === 'string' ? v.slice(0, 400) : typeof v === 'number' || typeof v === 'boolean' ? v : String(v).slice(0, 400); });
   const p = { comptable: 'revisar', revisada_per: null, revisada_el: null, extraccio: ext };
-  CAMPS_NOMINA.forEach(k => { p[k] = num(data[k]); });
-  ['prestacio_ss', 'bestretes', 'embargaments', 'altres_deduccions'].forEach(k => { if (!p[k]) p[k] = null; });   // (només si n'hi ha)
+  campsNomina().forEach(k => { p[k] = num(data[k]); });
+  ['prestacio_ss', 'bestretes', 'embargaments', 'altres_deduccions', 'especie', 'mutua'].forEach(k => { if (k in p && !p[k]) p[k] = null; });   // (només si n'hi ha)
   if (data.tipus === 'paga_extra' && (n.concepte || 'Nòmina') === 'Nòmina') p.concepte = 'Paga extra';
   const r = await sb.from('nomines').update(p).eq('id', id); if (r.error) throw new Error(friendly(r.error));
   await refrescaFiles('nomines', [id]);
   return C.get('nomines', id);
 }
 // les que encara no s'han llegit (des de la data d'inici de la comptabilitat), una darrere l'altra
-async function llegeixNominesSenseLlegir() {
+// (v73) o les que es passin (les que s'han de tornar a llegir), amb el progrés al seu botó
+async function llegeixNominesSenseLlegir(llista, boto = 'nom-llegeix-tot') {
   const st = state.nom; if (st.lot) return;
-  const ids = C.rows('nomines').filter(n => n.actiu && !n.comptable && nominaDesDelInici(n)).sort(ordreNomines).map(n => n.id);
+  const ids = llista || C.rows('nomines').filter(n => n.actiu && !n.comptable && nominaDesDelInici(n)).sort(ordreNomines).map(n => n.id);
   if (!ids.length) return;
-  st.lot = { fets: 0, total: ids.length }; const errors = [];
-  const pinta = () => { const b = document.getElementById('nom-llegeix-tot'); if (b && st.lot) { b.disabled = true; b.textContent = `Llegint ${Math.min(st.lot.fets + 1, st.lot.total)} de ${st.lot.total}…`; } };
+  st.lot = { fets: 0, total: ids.length, boto }; const errors = [];
+  const pinta = () => { const b = document.getElementById(boto); if (b && st.lot) { b.disabled = true; b.textContent = `Llegint ${Math.min(st.lot.fets + 1, st.lot.total)} de ${st.lot.total}…`; } };
   pinta();
   for (const id of ids) {
-    try { await llegeixNomina(id); } catch (e) { errors.push(e.message); if (/funció «llegeix-nomina»/.test(e.message)) break; }
+    try { await llegeixNomina(id); } catch (e) { errors.push(e.message); if (/funció «llegeix-nomina»|112_nomines/.test(e.message)) break; }
     st.lot.fets++; pinta();
   }
   const fetes = st.lot.fets - errors.length; st.lot = null;
@@ -15123,7 +15190,7 @@ async function renderComptaSS(main) {
     return `<tr class="ss-mes${Number(st.mes) === r.mes ? ' obert' : ''}" data-ss-mes="${r.mes}">
       <td>${MESOS[r.mes - 1]}${r.revisar || r.sense ? `<div class="ss-avis">⚠ ${[r.revisar ? r.revisar + ' per revisar' : '', r.sense ? r.sense + ' sense llegir' : ''].filter(Boolean).join(', ')}</div>` : ''}</td>
       <td class="num">${r.n}</td><td class="num">${num(r.sst)}</td><td class="num">${num(r.sse)}</td><td class="num">${r.it ? '−' + num2(r.it) : ''}</td>
-      <td class="num"><b>${num2(r.aPagar)}</b></td><td class="num" data-pagat="${r.mes}"><span class="hint">…</span></td><td class="num" data-dif="${r.mes}" data-apagar="${r.aPagar}" data-venc="${venc}"></td>
+      <td class="num"><b>${r.aPagar < 0 ? `<span class="ss-neg" title="Negativa: les baixes són més que les cotitzacions">−${num2(-r.aPagar)}</span>` : num2(r.aPagar)}</b></td><td class="num" data-pagat="${r.mes}"><span class="hint">…</span></td><td class="num" data-dif="${r.mes}" data-apagar="${r.aPagar}" data-venc="${venc}"></td>
       <td class="num">${num(r.irpf)}</td></tr>
       ${Number(st.mes) === r.mes ? `<tr><td colspan="9" class="det">${detallSSHTML(r)}</td></tr>` : ''}`;
   };
@@ -15131,7 +15198,7 @@ async function renderComptaSS(main) {
   main.innerHTML = `<div class="panel compta"><div class="ph"><h2>Seguretat Social i IRPF de les nòmines</h2></div>
     <div class="bar"><span class="nom-any"><button class="btn ghost small" data-ss-any="-1" title="Any anterior">◀</button><input type="number" id="ss-any" value="${any}" min="2000" max="2100"><button class="btn ghost small" data-ss-any="1" title="Any següent">▶</button></span>
       <a href="#" id="ss-nomines">← Nòmines</a></div>
-    <p class="hint">A pagar = la SS dels treballadors + la de l’empresa − les baixes en pagament delegat (IT), segons les nòmines del mes: és el que ha de sortir al rebut de liquidació de cotitzacions (RLC), que es carrega a final del mes següent. Si l’RLC porta bonificacions o recàrrecs, la diferència serà aquesta. Pagat: el que s’ha pagat a la SS el mes següent (els moviments del banc conciliats al compte 476 i els assentaments fets a mà). Compten les nòmines llegides, també les que encara són per revisar (surten marcades). Clica un mes per veure’n cada treballador.</p>
+    <p class="hint">A pagar = la SS dels treballadors + la de l’empresa − les baixes en pagament delegat (IT), segons les nòmines del mes: és el que ha de sortir al rebut de liquidació de cotitzacions (RLC), que es carrega a final del mes següent. Si l’RLC porta bonificacions o recàrrecs, la diferència serà aquesta. Pagat: el que s’ha pagat a la SS el mes següent (els moviments del banc conciliats al compte 476 i els assentaments fets a mà). Compten les nòmines llegides, també les que encara són per revisar (surten marcades). Clica un mes per veure’n cada treballador, amb la SS de cada nòmina: la de qui està de baixa pot sortir negativa (la baixa és més que les cotitzacions, i es descompta de la dels altres).</p>
     ${visibles.length ? `<table class="tbl compta-t ss-t"><thead><tr><th>Mes</th><th class="num">Nòmines</th><th class="num">SS treballadors</th><th class="num">SS empresa</th><th class="num">Baixes (IT)</th><th class="num">A pagar a la SS</th><th class="num">Pagat</th><th class="num">Diferència</th><th class="num">IRPF</th></tr></thead>
       <tbody>${visibles.map(fila).join('')}</tbody>
       <tfoot><tr><td>${any}</td><td class="num">${mesos.reduce((t, r) => t + r.n, 0)}</td><td class="num">${num2(tot('sst'))}</td><td class="num">${num2(tot('sse'))}</td><td class="num">${tot('it') ? '−' + num2(tot('it')) : ''}</td>
@@ -15171,10 +15238,13 @@ function detallSSHTML(r) {
   if (!r.docs) return '<p class="hint">Cap nòmina aquest mes.</p>';
   const ns = C.rows('nomines').filter(n => n.actiu && Number(n.exercici) === r.any && Number(n.mes) === r.mes && n.comptable !== 'no').sort(ordreNomines);
   const num = v => v == null || v === '' ? '' : num2(v);
-  return `<table class="tbl"><thead><tr><th>Treballador</th><th>Concepte</th><th>Estat</th><th class="num">Meritat</th><th class="num">SS treballador</th><th class="num">SS empresa</th><th class="num">Baixa (IT)</th><th class="num">IRPF</th><th class="num">Líquid</th></tr></thead>
+  // (v73) la SS de cada nòmina: treballador + empresa − baixa
+  const ssCel = n => { if (n.comptable !== 'ok' && n.comptable !== 'revisar') return ''; const v = ssNomina(n);
+    return v < 0 ? `<span class="ss-neg" title="Negativa: la baixa és més que les cotitzacions (es descompta de la SS dels altres)">−${num2(-v)}</span>` : num2(v); };
+  return `<table class="tbl"><thead><tr><th>Treballador</th><th>Concepte</th><th>Estat</th><th class="num">Meritat</th><th class="num">SS treballador</th><th class="num">SS empresa</th><th class="num">Baixa (IT)</th><th class="num" title="SS del treballador + SS de l’empresa − baixa (IT)">SS a pagar</th><th class="num">IRPF</th><th class="num">Líquid</th></tr></thead>
     <tbody>${ns.map(n => { const [txt, cls] = XIP_NOMINA[estatNomina(n)];
       return `<tr><td>${h(nomTreballador(C.get('treballadors', n.treballador_id)))}</td><td>${h(n.concepte || 'Nòmina')}</td><td><a href="#" class="xip ${cls}" data-rev="${n.id}">${txt}</a></td>
-        <td class="num">${num(n.meritat)}</td><td class="num">${num(n.ss_treballador)}</td><td class="num">${num(n.ss_empresa)}</td><td class="num">${Number(n.prestacio_ss) ? num(n.prestacio_ss) : ''}</td><td class="num">${num(n.irpf)}</td><td class="num">${num(n.liquid)}</td></tr>`; }).join('')}</tbody></table>`;
+        <td class="num">${num(n.meritat)}</td><td class="num">${num(n.ss_treballador)}</td><td class="num">${num(n.ss_empresa)}</td><td class="num">${Number(n.prestacio_ss) ? num(n.prestacio_ss) : ''}</td><td class="num">${ssCel(n)}</td><td class="num">${num(n.irpf)}</td><td class="num">${num(n.liquid)}</td></tr>`; }).join('')}</tbody></table>`;
 }
 async function treuNomina(id) {
   const n = C.get('nomines', id); if (!n) return;
