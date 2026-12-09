@@ -2,7 +2,7 @@
 <html lang="ca">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-3YDTiu5c/Xitzzm5gxA04tbvgWIJIZ9ujMx7ceeHWDY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co https://tile.openstreetmap.org; media-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co; connect-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co wss://rafgewuvokjldxbyiqai.supabase.co; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'self' blob:; object-src 'self' blob:; manifest-src 'self'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sTXxNIeesZ00HZJ6iRtG8pdexiv1G5mW/P4W+sGUpHg='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co https://tile.openstreetmap.org; media-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co; connect-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co wss://rafgewuvokjldxbyiqai.supabase.co; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'self' blob:; object-src 'self' blob:; manifest-src 'self'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gestió de manteniment</title>
 <meta name="theme-color" content="#2f7d4a">
@@ -480,6 +480,47 @@
   .toast{ position:fixed; left:24px; bottom:24px; background:var(--ink); color:#fff; padding:10px 16px; border-radius:6px; font-size:14px; opacity:0; transition:opacity .2s; pointer-events:none; }
   .toast.on{ opacity:1; }
   .login{ max-width:380px; margin:80px auto; padding:0 20px; }
+  /* (v75) el portal d'incidències dels clients */
+  body[data-mode="portal"]{ background:var(--bg-2); min-height:100vh; }   /* (el fons fins a baix, encara que hi hagi poques incidències) */
+  .portal{ max-width:880px; margin:0 auto; padding:18px 16px 40px; color:var(--ink); }
+  .portal .pt-cap{ display:flex; justify-content:space-between; align-items:flex-end; gap:12px; flex-wrap:wrap; border-bottom:3px solid var(--green); padding-bottom:10px; margin-bottom:14px; }
+  .portal .pt-marca{ font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--green); font-weight:700; }
+  .portal h1{ margin:2px 0 0; font-size:26px; } .portal h2{ margin:0; font-size:21px; } .portal h3{ margin:22px 0 12px; font-size:17px; }
+  .portal .pt-qui{ color:var(--ink-2); font-size:14px; text-align:right; }
+  .portal .pt-carrega, .portal .pt-buit{ color:var(--ink-2); padding:30px 0; text-align:center; }
+  .portal .pt-error{ max-width:460px; margin:60px auto; background:#fff; border:1px solid var(--line); border-radius:12px; padding:22px; }
+  .portal .pt-filtres{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:0 0 14px; }
+  .portal .pt-filtres button{ border:1px solid var(--line-2); background:#fff; border-radius:18px; padding:6px 12px; font:inherit; font-size:14px; cursor:pointer; color:var(--ink); }
+  .portal .pt-filtres button span{ color:var(--ink-3); margin-left:3px; } .portal .pt-filtres button.on{ background:var(--green); border-color:var(--green); color:#fff; }
+  .portal .pt-filtres button.on span{ color:#dfeee4; } .portal .pt-filtres select, .portal .pt-filtres input{ width:auto; min-width:160px; flex:1 1 160px; }
+  .portal .pt-filtres .pt-actualitza{ flex:0 0 auto; }
+  .portal .pt-inc{ display:block; background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin-bottom:10px; text-decoration:none; color:inherit; }
+  .portal .pt-inc:hover{ border-color:var(--green); box-shadow:0 1px 6px rgba(0,0,0,.06); }
+  .portal .pt-inc-cap{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; font-size:14px; } .portal .pt-data{ margin-left:auto; color:var(--ink-3); font-size:13px; }
+  .portal .pt-inc-titol{ font-size:17px; font-weight:600; margin:4px 0 2px; } .portal .pt-inc-lloc, .portal .pt-det-lloc{ color:var(--ink-2); font-size:14px; }
+  .portal .pt-estat{ font-size:12px; padding:2px 9px; border-radius:10px; font-weight:600; }
+  .portal .pt-estat.oberta{ background:#fff3cd; color:#7a5b00; } .portal .pt-estat.tancada{ background:var(--green-2); color:var(--green); }
+  .portal .pt-ara{ margin-top:8px; font-size:14px; padding:6px 10px; border-radius:6px; background:var(--bg-2); }
+  .portal .pt-ara.vostra, .portal .pt-situacio.vostra{ background:#fdecdf; color:#8a3d0a; font-weight:600; }
+  .portal .pt-torna{ display:inline-block; margin:0 0 12px; text-decoration:none; color:var(--green); font-weight:600; }
+  .portal .pt-det-cap{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; } .portal .pt-det-lloc{ margin:6px 0 12px; }
+  .portal .pt-situacio{ background:#fff; border:1px solid var(--line); border-radius:8px; padding:10px 12px; }
+  .portal .pt-situacio.tancada{ background:var(--green-2); border-color:var(--green-2); }
+  .portal .pt-fil{ list-style:none; padding:0; margin:0 0 0 7px; border-left:2px solid var(--line-2); }
+  .portal .pt-fil li{ position:relative; padding:0 0 18px 20px; }
+  .portal .pt-fil li::before{ content:''; position:absolute; left:-8px; top:3px; width:14px; height:14px; border-radius:50%; background:var(--green); box-sizing:border-box; }
+  .portal .pt-fil li.pendent::before{ background:#fff; border:3px solid #d9742b; } .portal .pt-fil li.vostra::before{ border-color:#c0560f; }
+  .portal .pt-fil li.tanca::before{ background:var(--ink); }
+  .portal .pt-fil-cap{ display:flex; gap:8px; flex-wrap:wrap; align-items:baseline; } .portal .pt-qui-fa{ color:var(--ink-2); font-size:13px; }
+  .portal .pt-fil-data{ color:var(--ink-3); font-size:13px; margin-left:auto; }
+  .portal .pt-fil-text, .portal .pt-fil-res{ margin-top:4px; white-space:pre-wrap; } .portal .pt-fil li.vostra .pt-fil-data{ color:#c0560f; font-weight:600; }
+  .portal .ic-thumbs{ margin-top:8px; }
+  .portal .pt-peu{ margin-top:28px; padding-top:12px; border-top:1px solid var(--line); color:var(--ink-2); font-size:13px; }
+  @media (max-width:600px){ .portal .pt-qui{ text-align:left; } .portal .pt-data, .portal .pt-fil-data{ margin-left:0; width:100%; } }
+  /* (v75) l'enllaç del portal a la fitxa del contacte */
+  .portal-contacte{ margin-top:22px; padding:14px 16px; border:1px solid var(--line); border-radius:10px; background:var(--bg-2); }
+  .portal-contacte h3{ margin:0 0 6px; font-size:16px; } .portal-contacte .pc-enllac{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:8px 0; }
+  .portal-contacte .pc-enllac input{ flex:1 1 360px; font-family:monospace; font-size:12px; }
   .login .f{ margin-bottom:14px; }
   @media (max-width:820px){
     .shell{ grid-template-columns:1fr; }
@@ -1860,6 +1901,7 @@ const SCHEMA = {
       list: ['nom', 'carrec', 'client_id', 'administrador_id', 'telefon', 'email', 'principal'],
       validate: p => (!p.client_id && !p.administrador_id) || (p.client_id && p.administrador_id)
         ? "Tria de qui és la persona: d'un client o d'un administrador, però no dels dos." : null,
+      extrasFinal: portalContacteHTML, bindExtras: () => bindPortalContacte(),   // (v75) el seu enllaç al portal d'incidències
       fields: [
         { key: 'client_id', label: 'Persona d’un client', type: 'ref', ref: 'clients', optionLabel: clientAmbLlocs, hint: 'omple aquest o el següent; es mostra lloc — client' },
         { key: 'administrador_id', label: 'Persona d’un administrador', type: 'ref', ref: 'administradors' },
@@ -3104,6 +3146,9 @@ const MSG = {
   treballadors_email_acces_unic: 'Ja hi ha un treballador actiu amb aquest correu d’accés.',
   treballadors_compte_codi_unic: 'Aquest compte comptable ja és d’un altre treballador.',   // (v68)
   treballadors_compte_codi_check: 'El compte comptable del treballador ha de començar per 465 (p. ex. 4650001).',
+  'public.portal_enllac': 'Falta executar el fitxer 113_portal_incidencies.sql a Supabase (SQL Editor).',   // (v75)
+  'public.portal_entra': 'El portal encara no està preparat. (Per a Outdoor: cal executar el fitxer 113_portal_incidencies.sql a Supabase.)',
+  'public.portal_incidencies': 'El portal encara no està preparat. (Per a Outdoor: cal executar el fitxer 113_portal_incidencies.sql a Supabase.)',
   "'especie' column of 'nomines'": 'Falta executar el fitxer 112_nomines_especie_mutua.sql a Supabase (SQL Editor).',   // (v73)
   "'mutua' column of 'nomines'": 'Falta executar el fitxer 112_nomines_especie_mutua.sql a Supabase (SQL Editor).',
   "column of 'nomines'": 'Falta executar el fitxer 111_nomines_comptabilitat.sql a Supabase (SQL Editor).',
@@ -3300,7 +3345,14 @@ async function init() {
   try {
     sb = supabase.createClient(cfg.url, cfg.key);
   } catch (e) { renderConfig('La configuració no és vàlida: ' + e.message); return; }
+  // (v75) l'enllaç d'un client al portal d'incidències: la clau es desa en aquest navegador i es treu de l'adreça
+  const clau = clauPortalUrl();
+  if (clau) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* */ } entraPortal(clau); return; }
   const { data } = await sb.auth.getSession();
+  if (data && data.session && data.session.user && data.session.user.is_anonymous) {   // una sessió del portal: torna-hi (sense clau, fora)
+    const t = portalDesat(); if (t) { entraPortal(t); return; }
+    await sb.auth.signOut(); renderLogin(); return;
+  }
   if (data && data.session) { user = data.session.user; start(); } else renderLogin();
 }
 
@@ -12767,6 +12819,186 @@ function renderCodisQR(main) {
   $('#qr-base').addEventListener('change', e => { st.base = e.target.value.trim(); renderMain(); });
   $('#qr-print').addEventListener('click', () => window.print());
 }
+/* =====================================================================
+   (v75) PORTAL D'INCIDÈNCIES PER ALS CLIENTS (SQL 113)
+   L'enllaç personal d'un contacte (…/#portal=CLAU) obre, només per llegir, les incidències dels seus clients (o de l'administrador):
+   l'avís, l'obertura i els passos visibles al client, amb les fotos. La pàgina obre una sessió anònima de Supabase i la lliga al
+   contacte (portal_entra); les dades són les de portal_incidencies() i les fotos se signen amb la sessió: les regles del Storage només
+   deixen obrir les d'aquests passos. A l'oficina, l'enllaç es gestiona des de la fitxa del contacte (QUI · ON › Contactes).
+   ===================================================================== */
+const PORTAL_KEY = 'outdoor_portal_clau';
+const PORTAL = { dades: null, estat: 'obertes', lloc: '', q: '', inc: null };
+const portalDesat = () => { try { return localStorage.getItem(PORTAL_KEY) || ''; } catch (e) { return ''; } };
+const desaPortal = t => { try { if (t) localStorage.setItem(PORTAL_KEY, t); else localStorage.removeItem(PORTAL_KEY); } catch (e) { /* sense emmagatzematge: només aquesta vegada */ } };
+const clauPortalUrl = () => { const m = /^#portal=([0-9a-f]{64})$/i.exec(location.hash || ''); return m ? m[1].toLowerCase() : null; };
+const enllacPortal = t => location.origin + location.pathname.replace(/[^/]*$/, '') + '#portal=' + t;
+const CARRIL_PORTAL = { client: 'Client', operari: 'Outdoor · operari', seguidora: 'Outdoor · seguiment', tecnic: 'Outdoor · tècnic', subcontractista: 'Subcontractista', proveidor: 'Proveïdor' };
+const dataPortal = v => v ? dmy(String(v).slice(0, 10)) : '';
+const nomPasPortal = p => { const nom = p.tipus_nom || (INC.tipus[p.tipus] || {}).nom || p.tipus; return nom + (p.titol && p.titol !== nom && !esNomTipus(p.tipus, p.titol) ? ' · ' + p.titol : ''); };
+const futur = v => !!v && new Date(v) > new Date();
+const DECISIO_PORTAL = { aprovat: 'Aprovat', rebutjat: 'Rebutjat', modificacions: 'Modificacions demanades' };
+
+async function entraPortal(clau) {
+  document.body.dataset.mode = 'portal';
+  $('#app').innerHTML = '<div class="portal"><p class="pt-carrega">Carregant les incidències…</p></div>';
+  try {
+    const { data } = await sb.auth.getSession();
+    if (!data || !data.session) {   // la sessió anònima d'aquest navegador (després es manté sola)
+      const r = await sb.auth.signInAnonymously();
+      const m = (r.error && r.error.message) || '';   // (amb les altes tancades, Supabase tampoc no obre sessions anònimes: és un usuari nou)
+      if (r.error) throw new Error(/signups? not allowed/i.test(m)
+        ? 'El portal encara no està activat. (Per a Outdoor: a Supabase, Authentication → Sign In / Providers → activa també «Allow new users to sign up», deixant «Confirm email» activat.)'
+        : /anonymous/i.test(m) ? 'El portal encara no està activat. (Per a Outdoor: a Supabase, Authentication → Sign In / Providers → «Allow anonymous sign-ins».)'
+        : m);
+    }
+    const e = await sb.rpc('portal_entra', { p_token: clau }); if (e.error) throw e.error;
+    desaPortal(clau);
+    await carregaPortal();
+  } catch (err) { errorPortal(err); }
+}
+async function carregaPortal() {
+  const d = await sb.rpc('portal_incidencies'); if (d.error) throw d.error;
+  PORTAL.dades = d.data || {}; renderPortal();
+}
+function errorPortal(err) {
+  const m = friendly(err);
+  if (/ja no és vàlid/.test(m)) desaPortal('');
+  $('#app').innerHTML = `<div class="portal"><div class="pt-error"><div class="pt-marca">Outdoor</div><h1>Incidències</h1><p>${h(m)}</p></div></div>`;
+}
+// què passa ara: el que s'espera del client, el que està programat o en curs; o el tancament
+function situacioPortal(i) {
+  if (i.estat === 'tancada') return { text: `Tancada el ${dataPortal(i.data_tancament)}${i.motiu_tancament ? ' · ' + etiquetaOpt(INC.motiusTancament, i.motiu_tancament) : ''}`, cl: 'tancada' };
+  const obertes = (i.passos || []).filter(p => p.estat !== 'finalitzada' && !['tancar', 'reobrir'].includes(p.tipus));
+  const client = obertes.find(p => p.carril === 'client');
+  if (client) return { text: `Esperant la vostra resposta: ${nomPasPortal(client)}`, cl: 'vostra' };
+  if (obertes.length) {
+    const p = obertes[obertes.length - 1];
+    return { text: `${nomPasPortal(p)} · ${futur(p.inici) ? 'programat per al ' + dataPortal(p.inici) : p.estat === 'en_curs' ? 'en curs' : 'pendent'}`, cl: 'curs' };
+  }
+  return { text: 'En tràmit: Outdoor hi està treballant', cl: 'curs' };
+}
+const darrerCanviPortal = i => [i.data_obertura, i.data_tancament, ...(i.passos || []).flatMap(p => [p.creat_el, p.finalitzada_el]), ...(i.avisos || []).map(a => a.data)]
+  .filter(Boolean).map(String).sort().pop() || '';
+const llocPortal = i => [i.lloc && i.lloc.nom, i.lloc && [i.lloc.adreca, i.lloc.poblacio].filter(Boolean).join(', ')].filter(Boolean).join(' — ');
+
+function renderPortal() {
+  const d = PORTAL.dades || {}, totes = d.incidencies || [];
+  const inc = PORTAL.inc ? totes.find(i => i.id === PORTAL.inc) : null;
+  const cap = `<header class="pt-cap"><div><div class="pt-marca">${h((d.empresa && d.empresa.nom) || 'Outdoor')}</div><h1>Incidències</h1></div>
+      <div class="pt-qui">${h(d.contacte || '')}${d.de ? `<br><b>${h(d.de)}</b>` : ''}</div></header>`;
+  const e = d.empresa || {};
+  const peu = `<footer class="pt-peu">Només de consulta${e.telefon || e.email ? ': per a qualsevol cosa, truqueu-nos' + (e.telefon ? ` al <a href="tel:${h(String(e.telefon).replace(/\s+/g, ''))}">${h(e.telefon)}</a>` : '') + (e.email ? `${e.telefon ? ' o escriviu-nos a' : ' escriviu-nos a'} <a href="mailto:${h(e.email)}">${h(e.email)}</a>` : '') : ''}.</footer>`;
+  if (inc) { $('#app').innerHTML = `<div class="portal">${cap}${detallPortalHTML(inc)}${peu}</div>`; bindPortal(); ompleMiniatures($('#app')); return; }
+  const n = k => totes.filter(i => k === 'totes' || (k === 'obertes') === (i.estat === 'oberta')).length;
+  const llocs = [...new Set(totes.map(i => (i.lloc && i.lloc.nom) || ''))].filter(Boolean).sort((a, b) => a.localeCompare(b, 'ca'));
+  const q = PORTAL.q.trim().toLowerCase();
+  const vis = totes.filter(i => (PORTAL.estat === 'totes' || (PORTAL.estat === 'obertes') === (i.estat === 'oberta'))
+    && (!PORTAL.lloc || (i.lloc && i.lloc.nom) === PORTAL.lloc)
+    && (!q || [i.numero, i.titol, i.client, llocPortal(i)].join(' ').toLowerCase().includes(q)))
+    .sort((a, b) => (a.estat === 'oberta' ? 0 : 1) - (b.estat === 'oberta' ? 0 : 1) || darrerCanviPortal(b).localeCompare(darrerCanviPortal(a)));
+  $('#app').innerHTML = `<div class="portal">${cap}
+    <div class="pt-filtres">
+      ${[['obertes', 'Obertes'], ['tancades', 'Tancades'], ['totes', 'Totes']].map(([k, t]) => `<button type="button" data-pt-estat="${k}" class="${PORTAL.estat === k ? 'on' : ''}">${t} <span>${n(k)}</span></button>`).join('')}
+      ${llocs.length > 1 ? `<select id="pt-lloc"><option value="">Tots els llocs (${llocs.length})</option>${llocs.map(l => `<option ${PORTAL.lloc === l ? 'selected' : ''}>${h(l)}</option>`).join('')}</select>` : ''}
+      <input type="search" id="pt-q" placeholder="Cerca…" value="${h(PORTAL.q)}">
+      <button type="button" class="pt-actualitza" id="pt-actualitza" title="Torna a carregar">↻ Actualitza</button>
+    </div>
+    <div class="pt-llista">${vis.length ? vis.map(i => { const s = situacioPortal(i); return `<a href="#" class="pt-inc" data-pt-inc="${i.id}">
+        <div class="pt-inc-cap"><b>${h(i.numero || '')}</b><span class="pt-estat ${i.estat}">${i.estat === 'oberta' ? 'Oberta' : 'Tancada'}</span><span class="pt-data">${dataPortal(i.data_obertura)}</span></div>
+        <div class="pt-inc-titol">${h(i.titol || '')}</div>
+        <div class="pt-inc-lloc">${h(llocPortal(i))}${i.client && i.client !== (i.lloc && i.lloc.nom) ? ' · ' + h(i.client) : ''}</div>
+        <div class="pt-ara ${s.cl}">${h(s.text)}</div></a>`; }).join('')
+      : `<p class="pt-buit">${totes.length ? 'Cap incidència amb aquests filtres.' : 'Encara no hi ha cap incidència.'}</p>`}</div>${peu}</div>`;
+  bindPortal();
+}
+// tot el que ha passat, per ordre: els avisos, l'obertura, cada pas (el que es demana i el que s'ha fet) i el tancament
+function detallPortalHTML(i) {
+  const s = situacioPortal(i), ev = [];
+  (i.avisos || []).forEach(a => ev.push({ data: a.data, que: 'Avís' + (a.qui ? ' · ' + a.qui : ''), text: a.descripcio, adjunts: a.adjunts, fet: true }));
+  if (i.descripcio || (i.adjunts_obertura || []).length) ev.push({ data: i.data_obertura, que: 'Obertura de la incidència', text: i.descripcio, adjunts: i.adjunts_obertura, fet: true });
+  (i.passos || []).forEach(p => {
+    const fet = p.estat === 'finalitzada', qui = p.carril === 'client' ? 'Client' + (p.contacte ? ' · ' + p.contacte : '') : (CARRIL_PORTAL[p.carril] || '');
+    const estat = fet ? 'fet el ' + dmyhm(p.finalitzada_el || p.creat_el) : p.carril === 'client' ? 'esperant la vostra resposta' : futur(p.inici) ? 'programat per al ' + dataPortal(p.inici) : p.estat === 'en_curs' ? 'en curs' : 'pendent';
+    const resultat = [p.decisio ? DECISIO_PORTAL[p.decisio] || p.decisio : '', p.resultat || ''].filter(Boolean).join(': ');
+    ev.push({ data: p.creat_el, que: nomPasPortal(p), qui, estat, text: p.descripcio, resultat, obs: p.observacions, adjunts: p.adjunts, fet, client: p.carril === 'client' && !fet });
+  });
+  if (i.estat === 'tancada') ev.push({ data: i.data_tancament, que: 'Tancament' + (i.motiu_tancament ? ' · ' + etiquetaOpt(INC.motiusTancament, i.motiu_tancament) : ''), text: i.resultat_final, fet: true, tanca: true });
+  ev.sort((a, b) => String(a.data || '').localeCompare(String(b.data || '')));
+  return `<a href="#" class="pt-torna" id="pt-torna">← Totes les incidències</a>
+    <div class="pt-det-cap"><h2>${h(i.numero || '')} · ${h(i.titol || '')}</h2><span class="pt-estat ${i.estat}">${i.estat === 'oberta' ? 'Oberta' : 'Tancada'}</span></div>
+    <p class="pt-det-lloc">${h(llocPortal(i))}${i.client ? ' · ' + h(i.client) : ''}<br>Oberta el ${dmyhm(i.data_obertura)}</p>
+    <div class="pt-situacio ${s.cl}"><b>Ara:</b> ${h(s.text)}</div>
+    <h3>Com ha anat</h3>
+    <ol class="pt-fil">${ev.map(x => `<li class="${x.fet ? 'fet' : 'pendent'}${x.client ? ' vostra' : ''}${x.tanca ? ' tanca' : ''}">
+        <div class="pt-fil-cap"><b>${h(x.que)}</b>${x.qui ? ` <span class="pt-qui-fa">${h(x.qui)}</span>` : ''}<span class="pt-fil-data">${dmyhm(x.data)}${x.estat ? ' · ' + h(x.estat) : ''}</span></div>
+        ${x.text ? `<div class="pt-fil-text">${h(x.text)}</div>` : ''}
+        ${x.resultat ? `<div class="pt-fil-res"><b>Resultat:</b> ${h(x.resultat)}</div>` : ''}
+        ${x.obs ? `<div class="pt-fil-text">${h(x.obs)}</div>` : ''}
+        ${(x.adjunts || []).length ? `<div class="ic-thumbs">${miniaturesHTML(x.adjunts)}</div>` : ''}</li>`).join('')}</ol>`;
+}
+let portalHistorial = false;
+function bindPortal() {
+  if (!portalHistorial) {   // el botó «enrere» del mòbil torna a la llista
+    portalHistorial = true;
+    window.addEventListener('popstate', e => { if (document.body.dataset.mode !== 'portal') return; PORTAL.inc = (e.state && e.state.portalInc) || null; renderPortal(); window.scrollTo(0, 0); });
+  }
+  document.querySelectorAll('[data-pt-inc]').forEach(a => a.addEventListener('click', ev => {
+    ev.preventDefault(); PORTAL.inc = Number(a.dataset.ptInc);
+    try { history.pushState({ portalInc: PORTAL.inc }, ''); } catch (e) { /* sense historial */ }
+    renderPortal(); window.scrollTo(0, 0);
+  }));
+  const torna = $('#pt-torna');
+  if (torna) torna.addEventListener('click', ev => { ev.preventDefault(); if (history.state && history.state.portalInc) history.back(); else { PORTAL.inc = null; renderPortal(); } });
+  document.querySelectorAll('[data-pt-estat]').forEach(b => b.addEventListener('click', () => { PORTAL.estat = b.dataset.ptEstat; renderPortal(); }));
+  const ll = $('#pt-lloc'); if (ll) ll.addEventListener('change', () => { PORTAL.lloc = ll.value; renderPortal(); });
+  const q = $('#pt-q'); if (q) q.addEventListener('input', () => { PORTAL.q = q.value; const pos = q.selectionStart; renderPortal(); const q2 = $('#pt-q'); if (q2) { q2.focus(); try { q2.setSelectionRange(pos, pos); } catch (e) { /* */ } } });
+  const act = $('#pt-actualitza');
+  if (act) act.addEventListener('click', async () => { act.disabled = true; act.textContent = 'Carregant…'; try { await carregaPortal(); } catch (err) { errorPortal(err); } });
+}
+
+/* ---------- l'oficina: l'enllaç del portal a la fitxa del contacte ---------- */
+function portalContacteHTML(r) {
+  if (!r || !r.id || APP_NOMES_TASQUES || !esOficina(treballadorActual())) return '';
+  return `<div class="portal-contacte" data-portal-contacte="${r.id}"><h3>Portal d’incidències</h3>
+    <p class="hint">Amb un enllaç personal, aquesta persona veu (només llegint) les incidències dels seus clients: l’avís, l’obertura i els passos visibles al client, amb les fotos. Els passos amagats al client i les observacions internes, mai.</p>
+    <div data-pc-cos><span class="hint">Carregant…</span></div></div>`;
+}
+async function bindPortalContacte() {
+  const box = document.querySelector('#main [data-portal-contacte]'); if (!box) return;
+  const id = Number(box.dataset.portalContacte), cos = box.querySelector('[data-pc-cos]');
+  const pinta = d => {
+    if (!box.isConnected) return;
+    const c = C.get('contactes', id) || {};
+    if (!d.actiu) {
+      cos.innerHTML = `<p>Encara no té enllaç${d.incidencies != null ? ` (ara en veuria ${d.incidencies === 1 ? '1 incidència' : d.incidencies + ' incidències'})` : ''}.</p><button type="button" class="btn" data-pc="activa">Activa l’enllaç</button>`;
+    } else {
+      const url = enllacPortal(d.token), t = treballadorActual();
+      const cosCorreu = `Hola ${c.nom || ''},\n\nAquí teniu el vostre enllaç per seguir les incidències dels vostres clients amb Outdoor (només de consulta):\n${url}\n\nÉs personal: no el reenvieu. Si el perdeu, demaneu-nos-en un de nou.\n\nSalutacions,\n${t ? nomTreballador(t) : ''}\nOutdoor Engineering Solutions`;
+      cos.innerHTML = `<div class="pc-enllac"><input type="text" readonly value="${h(url)}" id="pc-url"><button type="button" class="btn small" data-pc="copia">Copia</button>
+          ${c.email ? `<a class="btn ghost small" href="${h(enllacMailto(c.email, 'Incidències d’Outdoor: el vostre enllaç', cosCorreu))}">Envia-li per correu</a>` : '<span class="hint">(sense correu a la fitxa)</span>'}
+          <a class="btn ghost small" href="${h(url)}" target="_blank" rel="noopener">Obre’l</a></div>
+        <p class="hint">Ara hi veu ${d.incidencies === 1 ? '1 incidència' : d.incidencies + ' incidències'} · creat el ${dmyhm(d.creat_el)}${d.darrer_acces ? ' · darrer accés el ' + dmyhm(d.darrer_acces) : ' · encara no l’ha obert'}.
+          Qui tingui l’enllaç hi entra: és personal. Si es perd, canvia’l (l’antic deixa de funcionar a l’instant).</p>
+        <button type="button" class="btn ghost small" data-pc="canvia">Canvia l’enllaç</button> <button type="button" class="btn ghost small" data-pc="desactiva">Desactiva’l</button>`;
+    }
+    cos.querySelectorAll('[data-pc]').forEach(b => b.addEventListener('click', () => accio(b.dataset.pc, b)));
+  };
+  const crida = async a => { const { data, error } = await sb.rpc('portal_enllac', { p_contacte: id, p_accio: a }); if (error) throw error; return data || {}; };
+  const accio = async (a, b) => {
+    if (a === 'copia') {
+      const inp = cos.querySelector('#pc-url');
+      try { await navigator.clipboard.writeText(inp.value); } catch (e) { inp.select(); try { document.execCommand('copy'); } catch (e2) { /* */ } }
+      toast('Enllaç copiat'); return;
+    }
+    if (a === 'canvia' && !confirm('L’enllaç d’ara deixarà de funcionar, també on ja l’hagin obert, i se’n farà un de nou. Continuar?')) return;
+    if (a === 'desactiva' && !confirm('L’enllaç deixarà de funcionar, també on ja l’hagin obert. Continuar?')) return;
+    b.disabled = true;
+    try { pinta(await crida(a)); toast(a === 'activa' ? 'Enllaç activat' : a === 'canvia' ? 'Enllaç canviat: envia-li el nou' : 'Enllaç desactivat'); }
+    catch (e) { b.disabled = false; cos.insertAdjacentHTML('beforeend', `<div class="msg err">${h(friendly(e))}</div>`); }
+  };
+  try { pinta(await crida('mira')); } catch (e) { if (box.isConnected) cos.innerHTML = `<div class="msg err">${h(friendly(e))}</div>`; }
+}
+
 // correu a qui va fer el report, amb l'estat actual (el client de correu de l'ordinador; de moment no s'envia res sol)
 function enllacCorreuReport(inc) {
   const r = reportsInc(inc).find(x => correuReporta(x)); if (!r) return '';
