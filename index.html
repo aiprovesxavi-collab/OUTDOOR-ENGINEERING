@@ -2,7 +2,7 @@
 <html lang="ca">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FC9uSUedSgvHh/cRX4N5296rVNNdepkRoZxwr1soDQo='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co https://tile.openstreetmap.org; media-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co; connect-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co wss://rafgewuvokjldxbyiqai.supabase.co; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'self' blob:; object-src 'self' blob:; manifest-src 'self'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-vCpC3gNeWduzMBt8e0LQPo5E0MYQ6LmkVXG+33o94aI='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co https://tile.openstreetmap.org; media-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co; connect-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co wss://rafgewuvokjldxbyiqai.supabase.co; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'self' blob:; object-src 'self' blob:; manifest-src 'self'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gestió de manteniment</title>
 <meta name="theme-color" content="#2f7d4a">
@@ -402,6 +402,9 @@
   input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button{ -webkit-appearance:none; margin:0; }
   .addrow .f.chk{ flex:0 0 auto; padding-top:0; padding-bottom:8px; }
   .addrow .btn{ margin-bottom:1px; }
+  /* (v74) copiar les línies d'un altre pressupost */
+  .copia-linies{ display:flex; gap:12px; flex-wrap:wrap; align-items:flex-start; margin-top:14px; padding-top:12px; border-top:1px dashed #d9d9d9; }
+  .copia-linies .f{ flex:1 1 360px; margin:0; } .copia-linies .btn{ margin-top:22px; }
   .msg{ border-radius:5px; padding:10px 14px; margin:0 0 16px; font-size:14px; }
   .msg.err{ background:var(--red-2); color:var(--red); }
   .msg.ok{ background:var(--green-2); color:var(--green); }
@@ -2456,7 +2459,13 @@ const SCHEMA = {
       list: ['numero', 'data', 'client_id', 'lloc_id', 'titol', 'base_imponible', 'estat', 'treballador_id', 'factura_id'],
       filtres: [{ key: 'data', tipus: 'dates', label: 'Data' }, { key: 'lloc_id', tipus: 'ref', ref: 'llocs', label: 'Lloc' }],
       canBaixa: r => !r.factura_id,
-      children: [{ table: 'pressupost_tasca_linies', fk: 'pressupost_id', label: 'Línies del pressupost', editable: r => !r.factura_id, sum: { field: 'base', label: 'Subtotal (sense IVA)' } }],
+      children: [{ table: 'pressupost_tasca_linies', fk: 'pressupost_id', label: 'Línies del pressupost', editable: r => !r.factura_id, sum: { field: 'base', label: 'Subtotal (sense IVA)' },
+                   extra: copiaPressupostBoxHTML }],   // (v74) copiar les línies d'un altre pressupost (s'afegeixen al final)
+      // (v74) en crear-lo: «Copia les línies d'un altre pressupost»
+      abansDesar: (p, id) => { if (!id) comprovaCopiaPressupost(($('#frm [name="_copia_de"]') || {}).value); },
+      despresCrear: (id, p, frm) => copiaPressupostEnCrear(id, frm),
+      obreEnCrear: () => { const m = copiaPressupostMsg; copiaPressupostMsg = null; return m || 'Desat. Ara pots afegir-hi les línies.'; },
+      bindExtras: frm => bindCopiaPressupost(frm),
       actions: r => [
         { label: r.pdf ? 'Regenera el PDF' : 'Genera el PDF', run: () => generaPdfPressupost(r.id).then(() => { toast('PDF desat'); renderMain(); }).catch(e => showFormError(friendly(e))) },
         ...(r.pdf ? [{ label: 'Obre el PDF desat', noDesa: true, run: () => obreFitxer(r.pdf) }] : []),
@@ -2464,6 +2473,9 @@ const SCHEMA = {
       ],
       fields: [
         { key: 'numero', label: 'Número', type: 'info', fmt: r => r.numero || '(s’assigna en desar)' },
+        { key: '_copia_de', label: 'Copia les línies d’un altre pressupost (opcional)', type: 'text', virtual: true, wide: true, mostra: r => !r,
+          suggest: () => opcionsCopiaPressupost(), nota: v => notaCopiaPressupost(v._copia_de),
+          hint: 'el número (p. ex. 3131 o C·313126·X), o tria’l de la llista: en desar, se n’hi copiaran totes les línies, tal com són' },
         { key: 'client_id', label: 'Client', type: 'ref', ref: 'clients', required: true, optionLabel: clientAmbLlocs },
         { key: 'lloc_id', label: 'Lloc', type: 'ref', ref: 'llocs', dependsOn: 'client_id', filter: (r, f) => Number(r.client_id) === Number(f.client_id) },
         { key: 'data', label: 'Data', type: 'date', required: true, default: 'avui' },
@@ -5798,7 +5810,7 @@ function formHTML(td, row) {
   td.fields.forEach(f => {
     if (f.nomesOficina && APP_NOMES_TASQUES) return;   // camps que a l'app no toquen (p. ex. la notificació d'un report: la marca la seguidora)
     if (f.nomesCompta && !potVeureCompta()) return;     // camps de comptabilitat: només l'oficina els veu (i, si no es pinten, no es desen)
-    if (f.mostra && !f.mostra()) return;                // (v68) camps que depenen d'un SQL (si encara no s'ha executat, no es pinten)
+    if (f.mostra && !f.mostra(row)) return;             // (v68) camps que depenen d'un SQL (si encara no s'ha executat, no es pinten); (v74) o del registre (null: un de nou)
     if (f.grup) {
       if (grupObert !== f.grup) { if (grupObert) trossos.push('</div>'); trossos.push(`<div class="f wide chks" data-grup="${f.grup}">`); grupObert = f.grup; }
       trossos.push(unCamp(f));
@@ -5857,7 +5869,7 @@ function childrenHTML(td, row) {
         : `<label class="f" style="flex:${f.ample || 1} 1 0"><span class="l">${h(f.label)}${f.required ? ' <b>*</b>' : ''}</span>${inputHTML(f, {}, null)}</label>`).join('')}
       <button type="button" class="btn small" data-add="${ch.table}">Afegeix</button>
     </div>`;
-    return `<div class="children"><h3>${h(ch.label)}</h3>${tbl}${add}</div>`;
+    return `<div class="children"><h3>${h(ch.label)}</h3>${tbl}${add}${ch.extra ? ch.extra(row) : ''}</div>`;   // (v74) ch.extra: un bloc més, a sota
   }).join('');
 }
 
@@ -6401,7 +6413,7 @@ async function save(td, frm) {
       state.editing = null; toast(avisDesat(td, abans) || 'Canvis desats');
     } else if ((td.children || td.obreEnCrear) && res.data && res.data.id) {
       // el registre acabat de crear queda obert perquè s'hi puguin afegir els aparells (o les fotos d'un report)
-      state.editing = res.data.id; state.keep = {}; toast(td.obreEnCrear || 'Desat. Ara pots afegir-hi els aparells.');
+      state.editing = res.data.id; state.keep = {}; toast((typeof td.obreEnCrear === 'function' ? td.obreEnCrear(res.data.id) : td.obreEnCrear) || 'Desat. Ara pots afegir-hi els aparells.');
     } else {
       // en entrada de dades, conserva les referències per encadenar entrades
       state.keep = {};
@@ -6915,6 +6927,104 @@ async function facturaPressupost(id) {
   await Promise.all([loadTable('pressupostos_tasca'), loadTable('factures'), loadTable('factura_linies')]);
   toast('Factura esborrany creada');
   state.mode = 'consulta'; state.table = 'factures'; state.editing = Number(data); renderApp(); window.scrollTo({ top: 0 });
+}
+
+// (v74) Copiar totes les línies d'un altre pressupost de tasca, tal com són (producte, descripció, quantitat, preu i descompte). El
+// pressupost es troba pel número: el comptador (3131), el comptador i l'any (313126) o sencer (C·313126·X), o triat de la llista.
+const liniesPressupostTasca = id => C.rows('pressupost_tasca_linies').filter(l => l.actiu && Number(l.pressupost_id) === Number(id)).sort((a, b) => (a.ordre - b.ordre) || (a.id - b.id));
+const xifresPressupost = num => String(num || '').replace(/\D/g, '');   // 'C·313126·X' → '313126'
+function trobaPressupostTasca(text) {
+  const t = String(text || '').split(' — ')[0].trim();   // (de la llista: «C·313126·X — títol · client»)
+  if (!t) return null;
+  const d = xifresPressupost(t);
+  if (!d) return { error: `«${t}» no és un número de pressupost (p. ex. 3131 o C·313126·X).` };
+  const net = x => String(x || '').toUpperCase().replace(/[\s·.•\-_/]/g, '');
+  const tots = C.rows('pressupostos_tasca').filter(p => p.numero);
+  let c = tots.filter(p => net(p.numero) === net(t));                                       // sencer
+  if (!c.length) c = tots.filter(p => xifresPressupost(p.numero) === d);                    // comptador i any
+  if (!c.length) c = tots.filter(p => xifresPressupost(p.numero).slice(0, -2) === d);       // només el comptador
+  const actius = c.filter(p => p.actiu);
+  if (actius.length === 1) return { p: actius[0] };
+  if (actius.length > 1) return { error: `Hi ha més d’un pressupost amb «${t}» (${actius.map(p => p.numero).join(', ')}): escriu-lo sencer.` };
+  if (c.length) return { error: `El ${c[0].numero} està eliminat.` };
+  return { error: `No hi ha cap pressupost amb el número «${t}».` };
+}
+// la llista per triar-lo: els que tenen línies, els més nous primer
+function opcionsCopiaPressupost(excepte) {
+  const amb = new Set(C.rows('pressupost_tasca_linies').filter(l => l.actiu).map(l => Number(l.pressupost_id)));
+  return C.rows('pressupostos_tasca').filter(p => p.actiu && p.numero && amb.has(Number(p.id)) && Number(p.id) !== Number(excepte || 0))
+    .sort((a, b) => String(b.data || '').localeCompare(String(a.data || '')) || b.id - a.id).slice(0, 400)
+    .map(p => `${p.numero} — ${p.titol || ''}${p.client_id ? ' · ' + L('clients', p.client_id) : ''}`);
+}
+// el que es copiarà (o per què no): sota el camp
+function notaCopiaPressupost(text, desti) {
+  const r = trobaPressupostTasca(text);
+  if (!r) return {};
+  if (r.error) return { text: r.error, classe: 'v-no' };
+  if (desti && Number(r.p.id) === Number(desti)) return { text: 'És aquest mateix pressupost.', classe: 'v-no' };
+  const ls = liniesPressupostTasca(r.p.id);
+  if (!ls.length) return { text: `El ${r.p.numero} no té línies.`, classe: 'v-no' };
+  // (els preus es copien tal com són: si el producte ara té un altre preu, que es vegi)
+  const altre = ls.filter(l => { const pr = l.producte_id ? C.get('productes', l.producte_id) : null; return pr && pr.pvp != null && Math.abs(Number(pr.pvp) - Number(l.preu_unitari)) >= 0.005; }).length;
+  return { text: `Se n’hi copiaran ${ls.length === 1 ? 'la línia' : 'les ' + ls.length + ' línies'} del ${r.p.numero} «${r.p.titol || ''}»${r.p.client_id ? ' (' + L('clients', r.p.client_id) + ')' : ''}: ${eur(ls.reduce((t, l) => t + Number(l.base || 0), 0))} sense IVA`
+      + (altre ? `. Amb els preus d’aquell pressupost: ${altre === 1 ? '1 línia té' : altre + ' línies tenen'} un producte que ara té un altre preu.` : '.'),
+    classe: altre ? '' : 'v-ok' };
+}
+function comprovaCopiaPressupost(text) {
+  const r = trobaPressupostTasca(text);
+  if (!r) return null;
+  if (r.error) throw new Error('Copia les línies: ' + r.error);
+  if (!liniesPressupostTasca(r.p.id).length) throw new Error(`Copia les línies: el ${r.p.numero} no té línies.`);
+  return r.p;
+}
+async function copiaLiniesPressupost(origen, desti) {
+  const ls = liniesPressupostTasca(origen);
+  if (!ls.length) throw new Error('Aquest pressupost no té línies');
+  const { error } = await sb.from('pressupost_tasca_linies').insert(ls.map(l => ({ pressupost_id: Number(desti), ordre: l.ordre, producte_id: l.producte_id ?? null,
+    descripcio: l.descripcio, quantitat: l.quantitat, preu_unitari: l.preu_unitari, dte: l.dte ?? null })));   // (en l'ordre d'allà: al final de les que ja hi hagi)
+  if (error) throw error;
+  await Promise.all([loadTable('pressupost_tasca_linies'), loadTable('pressupostos_tasca')]);
+  return ls.length;
+}
+let copiaPressupostMsg = null;
+async function copiaPressupostEnCrear(id, frm) {
+  copiaPressupostMsg = null;
+  const el = frm && frm.querySelector('[name="_copia_de"]');
+  const p = el ? comprovaCopiaPressupost(el.value) : null; if (!p) return;
+  const n = await copiaLiniesPressupost(p.id, id);
+  copiaPressupostMsg = `Desat, amb ${n === 1 ? 'la línia' : 'les ' + n + ' línies'} del ${p.numero}: a sota les pots canviar o afegir-n’hi més.`;
+}
+// en un pressupost que ja existeix: a sota de les línies
+function copiaPressupostBoxHTML(row) {
+  return `<div class="copia-linies" data-copia-linies="${row.id}">
+    <label class="f"><span class="l">Copia les línies d’un altre pressupost</span>
+      <input type="text" name="_copia_linies" lang="ca" list="dl-copia-linies" autocomplete="off" placeholder="el número (p. ex. 3131) o tria’l de la llista">
+      <datalist id="dl-copia-linies">${opcionsCopiaPressupost(row.id).map(x => `<option value="${h(x)}"></option>`).join('')}</datalist>
+      <span class="hint nota" data-copia-nota hidden></span></label>
+    <button type="button" class="btn ghost small" data-copia-fes>Copia-les</button>
+  </div>`;
+}
+function bindCopiaPressupost(frm) {
+  const box = document.querySelector('#main [data-copia-linies]'); if (!box) return;
+  const td = SCHEMA.tables.pressupostos_tasca, desti = Number(box.dataset.copiaLinies);
+  const inp = box.querySelector('input'), nota = box.querySelector('[data-copia-nota]'), btn = box.querySelector('[data-copia-fes]');
+  const pinta = () => { const n = notaCopiaPressupost(inp.value, desti); nota.textContent = n.text || ''; nota.hidden = !n.text; nota.className = 'hint nota' + (n.classe ? ' n-' + n.classe.replace('v-', '') : ''); return n; };
+  inp.addEventListener('input', pinta); inp.addEventListener('change', pinta);
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); btn.click(); } });
+  btn.addEventListener('click', async () => {
+    const r = trobaPressupostTasca(inp.value);
+    if (!r) { nota.textContent = 'Escriu el número del pressupost (p. ex. 3131) o tria’l de la llista.'; nota.hidden = false; nota.className = 'hint nota n-no'; inp.focus(); return; }
+    if (pinta().classe === 'v-no') { inp.focus(); return; }
+    const ls = liniesPressupostTasca(r.p.id), ja = liniesPressupostTasca(desti).length;
+    if (ja && !confirm(`Aquest pressupost ja té ${ja === 1 ? '1 línia' : ja + ' línies'}: ${ls.length === 1 ? 'la del' : 'les ' + ls.length + ' del'} ${r.p.numero} s’afegiran al final. Continuar?`)) return;
+    btn.disabled = true;
+    try {
+      if (!(await desaFormulari(td, frm))) { btn.disabled = false; return; }   // primer, el que s'hagi canviat a dalt (si no, es perdria)
+      const n = await copiaLiniesPressupost(r.p.id, desti);
+      toast(`Copiades ${n === 1 ? '1 línia' : n + ' línies'} del ${r.p.numero}`);
+      renderMain();
+    } catch (e) { btn.disabled = false; showFormError(friendly(e)); }
+  });
 }
 
 /* ---------- Pressupostos d'agrupació: clàusules de text i PDF ---------- */
