@@ -2,7 +2,7 @@
 <html lang="ca">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-dc8F5+AulG11bNjaOp6bPGSQOzEelSHcxoiHfBvbjxU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co https://tile.openstreetmap.org; media-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co; connect-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co wss://rafgewuvokjldxbyiqai.supabase.co; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'self' blob:; object-src 'self' blob:; manifest-src 'self'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IOSiQyaW7R8t5Zq4Wawt2/JX4Q6CKDanGEZyRiTAuHQ='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co https://tile.openstreetmap.org; media-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co; connect-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co wss://rafgewuvokjldxbyiqai.supabase.co; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'self' blob:; object-src 'self' blob:; manifest-src 'self'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gestió de manteniment</title>
 <meta name="theme-color" content="#2f7d4a">
@@ -496,11 +496,14 @@
   .portal .pt-filtres .pt-actualitza{ flex:0 0 auto; }
   .portal .pt-inc{ display:block; background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin-bottom:10px; text-decoration:none; color:inherit; }
   .portal .pt-inc:hover{ border-color:var(--green); box-shadow:0 1px 6px rgba(0,0,0,.06); }
-  .portal .pt-inc-cap{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; font-size:14px; } .portal .pt-data{ margin-left:auto; color:var(--ink-3); font-size:13px; }
-  .portal .pt-inc-titol{ font-size:17px; font-weight:600; margin:4px 0 2px; } .portal .pt-inc-lloc, .portal .pt-det-lloc{ color:var(--ink-2); font-size:14px; }
+  .portal .pt-inc-cap{ display:flex; gap:10px; align-items:baseline; font-size:14px; } .portal .pt-data{ margin-left:auto; flex:none; color:var(--ink-3); font-size:13px; }
+  .portal .pt-inc-client{ flex:1 1 auto; min-width:0; color:var(--ink-2); } .portal .pt-inc-client b, .portal .pt-det-client b{ color:var(--ink); }
+  .portal .pt-inc-titol{ font-size:19px; font-weight:700; line-height:1.3; margin:5px 0 2px; } .portal .pt-det-lloc{ color:var(--ink-2); font-size:14px; }
+  .portal .pt-det-client{ margin:0 0 6px; color:var(--ink-2); font-size:15px; }
   .portal .pt-estat{ font-size:12px; padding:2px 9px; border-radius:10px; font-weight:600; }
   .portal .pt-estat.oberta{ background:#fff3cd; color:#7a5b00; } .portal .pt-estat.tancada{ background:var(--green-2); color:var(--green); }
-  .portal .pt-ara{ margin-top:8px; font-size:14px; padding:6px 10px; border-radius:6px; background:var(--bg-2); }
+  .portal .pt-ara{ margin-top:8px; font-size:14px; padding:6px 10px; border-radius:6px; background:var(--bg-2); display:flex; gap:8px; align-items:baseline; }
+  .portal .pt-ara .pt-estat{ flex:none; } .portal .pt-ara > span:last-child{ flex:1 1 auto; min-width:0; }   /* (v77) l'etiqueta i el text, a la mateixa línia */
   .portal .pt-ara.vostra, .portal .pt-situacio.vostra{ background:#fdecdf; color:#8a3d0a; font-weight:600; }
   .portal .pt-torna{ display:inline-block; margin:0 0 12px; text-decoration:none; color:var(--green); font-weight:600; }
   .portal .pt-det-cap{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; } .portal .pt-det-lloc{ margin:6px 0 12px; }
@@ -511,12 +514,16 @@
   .portal .pt-fil li::before{ content:''; position:absolute; left:-8px; top:3px; width:14px; height:14px; border-radius:50%; background:var(--green); box-sizing:border-box; }
   .portal .pt-fil li.pendent::before{ background:#fff; border:3px solid #d9742b; } .portal .pt-fil li.vostra::before{ border-color:#c0560f; }
   .portal .pt-fil li.tanca::before{ background:var(--ink); }
+  .portal .pt-fil li.ara::before{ background:#fff; border:3px solid var(--green); width:18px; height:18px; left:-10px; top:1px; }   /* (v77) on som ara */
+  .portal .pt-fil li.passat{ color:var(--ink-2); } .portal .pt-fil li.passat .pt-qui-fa, .portal .pt-fil li.passat .pt-fil-estat{ color:var(--ink-3); }
+  .portal .pt-fil .pt-fletxa{ position:absolute; left:-7px; top:24px; width:0; height:0; border-left:6px solid transparent; border-right:6px solid transparent; border-bottom:9px solid var(--ink-3); }
   .portal .pt-fil-cap{ display:flex; gap:8px; flex-wrap:wrap; align-items:baseline; } .portal .pt-qui-fa{ color:var(--ink-2); font-size:13px; }
-  .portal .pt-fil-data{ color:var(--ink-3); font-size:13px; margin-left:auto; }
-  .portal .pt-fil-text, .portal .pt-fil-res{ margin-top:4px; white-space:pre-wrap; } .portal .pt-fil li.vostra .pt-fil-data{ color:#c0560f; font-weight:600; }
+  .portal .pt-fil-data{ font-weight:600; font-variant-numeric:tabular-nums; }
+  .portal .pt-fil-estat{ color:var(--ink-3); font-size:13px; margin-left:auto; } .portal .pt-h3-nota{ font-weight:400; font-size:13px; color:var(--ink-3); }
+  .portal .pt-fil-text, .portal .pt-fil-res{ margin-top:4px; white-space:pre-wrap; } .portal .pt-fil li.vostra .pt-fil-estat{ color:#c0560f; font-weight:600; }
   .portal .ic-thumbs{ margin-top:8px; }
   .portal .pt-peu{ margin-top:28px; padding-top:12px; border-top:1px solid var(--line); color:var(--ink-2); font-size:13px; }
-  @media (max-width:600px){ .portal .pt-qui{ text-align:left; } .portal .pt-data, .portal .pt-fil-data{ margin-left:0; width:100%; } }
+  @media (max-width:600px){ .portal .pt-qui{ text-align:left; } .portal .pt-fil-estat{ margin-left:0; width:100%; } }
   /* (v75) l'enllaç del portal a la fitxa del contacte */
   .portal-contacte{ margin-top:22px; padding:14px 16px; border:1px solid var(--line); border-radius:10px; background:var(--bg-2); }
   .portal-contacte h3{ margin:0 0 6px; font-size:16px; } .portal-contacte .pc-enllac{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:8px 0; }
@@ -12869,21 +12876,26 @@ function errorPortal(err) {
   if (/ja no és vàlid/.test(m)) desaPortal('');
   $('#app').innerHTML = `<div class="portal"><div class="pt-error"><div class="pt-marca">Outdoor</div><h1>Incidències</h1><p>${h(m)}</p></div></div>`;
 }
+// (v77) el pas on som ara: el que espera la resposta del client o, si no, l'últim pas obert (cap, si està tancada)
+function pasActualPortal(i) {
+  if (i.estat === 'tancada') return null;
+  const obertes = (i.passos || []).filter(p => p.estat !== 'finalitzada' && !['tancar', 'reobrir'].includes(p.tipus));
+  return obertes.find(p => p.carril === 'client') || obertes[obertes.length - 1] || null;
+}
 // què passa ara: el que s'espera del client, el que està programat o en curs; o el tancament
 function situacioPortal(i) {
   if (i.estat === 'tancada') return { text: `Tancada el ${dataPortal(i.data_tancament)}${i.motiu_tancament ? ' · ' + etiquetaOpt(INC.motiusTancament, i.motiu_tancament) : ''}`, cl: 'tancada' };
-  const obertes = (i.passos || []).filter(p => p.estat !== 'finalitzada' && !['tancar', 'reobrir'].includes(p.tipus));
-  const client = obertes.find(p => p.carril === 'client');
-  if (client) return { text: `Esperant la vostra resposta: ${nomPasPortal(client)}`, cl: 'vostra' };
-  if (obertes.length) {
-    const p = obertes[obertes.length - 1];
-    return { text: `${nomPasPortal(p)} · ${futur(p.inici) ? 'programat per al ' + dataPortal(p.inici) : p.estat === 'en_curs' ? 'en curs' : 'pendent'}`, cl: 'curs' };
-  }
+  const p = pasActualPortal(i);
+  if (p && p.carril === 'client') return { text: `Esperant la vostra resposta: ${nomPasPortal(p)}`, cl: 'vostra' };
+  if (p) return { text: `${nomPasPortal(p)} · ${futur(p.inici) ? 'programat per al ' + dataPortal(p.inici) : p.estat === 'en_curs' ? 'en curs' : 'pendent'}`, cl: 'curs' };
   return { text: 'En tràmit: Outdoor hi està treballant', cl: 'curs' };
 }
 const darrerCanviPortal = i => [i.data_obertura, i.data_tancament, ...(i.passos || []).flatMap(p => [p.creat_el, p.finalitzada_el]), ...(i.avisos || []).map(a => a.data)]
   .filter(Boolean).map(String).sort().pop() || '';
 const llocPortal = i => [i.lloc && i.lloc.nom, i.lloc && [i.lloc.adreca, i.lloc.poblacio].filter(Boolean).join(', ')].filter(Boolean).join(' — ');
+// (v77) el codi (el nom del lloc, p. ex. «G2-CF») i el client, sense l'adreça; i l'etiqueta oberta / tancada
+const clientPortalHTML = i => { const codi = (i.lloc && i.lloc.nom) || '', cl = i.client || ''; return [codi ? `<b>${h(codi)}</b>` : '', cl && cl !== codi ? h(cl) : ''].filter(Boolean).join(' — '); };
+const estatPortalHTML = i => `<span class="pt-estat ${i.estat}">${i.estat === 'oberta' ? 'Oberta' : 'Tancada'}</span>`;
 
 function renderPortal() {
   const d = PORTAL.dades || {}, totes = d.incidencies || [];
@@ -12895,6 +12907,7 @@ function renderPortal() {
   if (inc) { $('#app').innerHTML = `<div class="portal">${cap}${detallPortalHTML(inc)}${peu}</div>`; bindPortal(); ompleMiniatures($('#app')); return; }
   const n = k => totes.filter(i => k === 'totes' || (k === 'obertes') === (i.estat === 'oberta')).length;
   const llocs = [...new Set(totes.map(i => (i.lloc && i.lloc.nom) || ''))].filter(Boolean).sort((a, b) => a.localeCompare(b, 'ca'));
+  const clientDe = {}; totes.forEach(i => { if (i.lloc && i.lloc.nom && i.client) clientDe[i.lloc.nom] = i.client; });
   const q = PORTAL.q.trim().toLowerCase();
   const vis = totes.filter(i => (PORTAL.estat === 'totes' || (PORTAL.estat === 'obertes') === (i.estat === 'oberta'))
     && (!PORTAL.lloc || (i.lloc && i.lloc.nom) === PORTAL.lloc)
@@ -12903,38 +12916,44 @@ function renderPortal() {
   $('#app').innerHTML = `<div class="portal">${cap}
     <div class="pt-filtres">
       ${[['obertes', 'Obertes'], ['tancades', 'Tancades'], ['totes', 'Totes']].map(([k, t]) => `<button type="button" data-pt-estat="${k}" class="${PORTAL.estat === k ? 'on' : ''}">${t} <span>${n(k)}</span></button>`).join('')}
-      ${llocs.length > 1 ? `<select id="pt-lloc"><option value="">Tots els llocs (${llocs.length})</option>${llocs.map(l => `<option ${PORTAL.lloc === l ? 'selected' : ''}>${h(l)}</option>`).join('')}</select>` : ''}
+      ${llocs.length > 1 ? `<select id="pt-lloc"><option value="">Tots els clients (${llocs.length})</option>${llocs.map(l => `<option value="${h(l)}" ${PORTAL.lloc === l ? 'selected' : ''}>${h(l)}${clientDe[l] && clientDe[l] !== l ? ' — ' + h(clientDe[l]) : ''}</option>`).join('')}</select>` : ''}
       <input type="search" id="pt-q" placeholder="Cerca…" value="${h(PORTAL.q)}">
       <button type="button" class="pt-actualitza" id="pt-actualitza" title="Torna a carregar">↻ Actualitza</button>
     </div>
     <div class="pt-llista">${vis.length ? vis.map(i => { const s = situacioPortal(i); return `<a href="#" class="pt-inc" data-pt-inc="${i.id}">
-        <div class="pt-inc-cap"><b>${h(i.numero || '')}</b><span class="pt-estat ${i.estat}">${i.estat === 'oberta' ? 'Oberta' : 'Tancada'}</span><span class="pt-data">${dataPortal(i.data_obertura)}</span></div>
+        <div class="pt-inc-cap"><span class="pt-inc-client">${clientPortalHTML(i)}</span><span class="pt-data">${dataPortal(i.data_obertura)}</span></div>
         <div class="pt-inc-titol">${h(i.titol || '')}</div>
-        <div class="pt-inc-lloc">${h(llocPortal(i))}${i.client && i.client !== (i.lloc && i.lloc.nom) ? ' · ' + h(i.client) : ''}</div>
-        <div class="pt-ara ${s.cl}">${h(s.text)}</div></a>`; }).join('')
+        <div class="pt-ara ${s.cl}">${estatPortalHTML(i)}<span>${h(i.estat === 'tancada' ? s.text.replace(/^Tancada /, '') : s.text)}</span></div></a>`; }).join('')
       : `<p class="pt-buit">${totes.length ? 'Cap incidència amb aquests filtres.' : 'Encara no hi ha cap incidència.'}</p>`}</div>${peu}</div>`;
   bindPortal();
 }
-// tot el que ha passat, per ordre: els avisos, l'obertura, cada pas (el que es demana i el que s'ha fet) i el tancament
+// tot el que ha passat: els avisos, l'obertura, cada pas (el que es demana i el que s'ha fet) i el tancament. (v77) Del més recent (a dalt) al
+// més antic (a baix), amb fletxes cap amunt; cada fila comença pel dia i l'hora que comença el pas; el pas on som ara, amb una rodona verda
+// buida (si no n'hi ha cap d'obert, una fila «Ara» a dalt); els passats, en un color més suau.
 function detallPortalHTML(i) {
-  const s = situacioPortal(i), ev = [];
+  const s = situacioPortal(i), actual = pasActualPortal(i), ev = [];
   (i.avisos || []).forEach(a => ev.push({ data: a.data, que: 'Avís' + (a.qui ? ' · ' + a.qui : ''), text: a.descripcio, adjunts: a.adjunts, fet: true }));
   if (i.descripcio || (i.adjunts_obertura || []).length) ev.push({ data: i.data_obertura, que: 'Obertura de la incidència', text: i.descripcio, adjunts: i.adjunts_obertura, fet: true });
   (i.passos || []).forEach(p => {
     const fet = p.estat === 'finalitzada', qui = p.carril === 'client' ? 'Client' + (p.contacte ? ' · ' + p.contacte : '') : (CARRIL_PORTAL[p.carril] || '');
-    const estat = fet ? 'fet el ' + dmyhm(p.finalitzada_el || p.creat_el) : p.carril === 'client' ? 'esperant la vostra resposta' : futur(p.inici) ? 'programat per al ' + dataPortal(p.inici) : p.estat === 'en_curs' ? 'en curs' : 'pendent';
+    const estat = fet ? 'fet el ' + dmyhm(p.finalitzada_el || p.creat_el) : p.carril === 'client' ? 'esperant la vostra resposta' : futur(p.inici) ? 'programat' : p.estat === 'en_curs' ? 'en curs' : 'pendent';
     const resultat = [p.decisio ? DECISIO_PORTAL[p.decisio] || p.decisio : '', p.resultat || ''].filter(Boolean).join(': ');
-    ev.push({ data: p.creat_el, que: nomPasPortal(p), qui, estat, text: p.descripcio, resultat, obs: p.observacions, adjunts: p.adjunts, fet, client: p.carril === 'client' && !fet });
+    ev.push({ data: p.inici || p.creat_el, que: nomPasPortal(p), qui, estat, text: p.descripcio, resultat, obs: p.observacions, adjunts: p.adjunts, fet, client: p.carril === 'client' && !fet, ara: p === actual });
   });
-  if (i.estat === 'tancada') ev.push({ data: i.data_tancament, que: 'Tancament' + (i.motiu_tancament ? ' · ' + etiquetaOpt(INC.motiusTancament, i.motiu_tancament) : ''), text: i.resultat_final, fet: true, tanca: true });
-  ev.sort((a, b) => String(a.data || '').localeCompare(String(b.data || '')));
+  if (i.estat === 'tancada') ev.push({ data: i.data_tancament, que: 'Tancament' + (i.motiu_tancament ? ' · ' + etiquetaOpt(INC.motiusTancament, i.motiu_tancament) : ''), text: i.resultat_final, fet: true, tanca: true, ara: true });
+  const quan = x => { const t = Date.parse(x.data || ''); return isNaN(t) ? 0 : t; };
+  ev.forEach((x, k) => { x.k = k; });
+  ev.sort((a, b) => quan(b) - quan(a) || b.k - a.k);   // el més recent, a dalt
+  if (i.estat !== 'tancada' && !actual) ev.unshift({ que: s.text, ara: true, araSol: true });   // oberta, sense cap pas obert: on som ara
+  const classe = x => [x.ara ? 'ara' : x.fet ? 'passat' : 'pendent', x.client ? 'vostra' : '', x.tanca ? 'tanca' : ''].filter(Boolean).join(' ');
   return `<a href="#" class="pt-torna" id="pt-torna">← Totes les incidències</a>
-    <div class="pt-det-cap"><h2>${h(i.numero || '')} · ${h(i.titol || '')}</h2><span class="pt-estat ${i.estat}">${i.estat === 'oberta' ? 'Oberta' : 'Tancada'}</span></div>
-    <p class="pt-det-lloc">${h(llocPortal(i))}${i.client ? ' · ' + h(i.client) : ''}<br>Oberta el ${dmyhm(i.data_obertura)}</p>
+    <p class="pt-det-client">${clientPortalHTML(i)}</p>
+    <div class="pt-det-cap"><h2>${h(i.numero || '')} · ${h(i.titol || '')}</h2>${estatPortalHTML(i)}</div>
+    <p class="pt-det-lloc">Oberta el ${dmyhm(i.data_obertura)}</p>
     <div class="pt-situacio ${s.cl}"><b>Ara:</b> ${h(s.text)}</div>
-    <h3>Com ha anat</h3>
-    <ol class="pt-fil">${ev.map(x => `<li class="${x.fet ? 'fet' : 'pendent'}${x.client ? ' vostra' : ''}${x.tanca ? ' tanca' : ''}">
-        <div class="pt-fil-cap"><b>${h(x.que)}</b>${x.qui ? ` <span class="pt-qui-fa">${h(x.qui)}</span>` : ''}<span class="pt-fil-data">${dmyhm(x.data)}${x.estat ? ' · ' + h(x.estat) : ''}</span></div>
+    <h3>Com ha anat <span class="pt-h3-nota">· el més recent, a dalt</span></h3>
+    <ol class="pt-fil">${ev.map((x, k) => `<li class="${classe(x)}">${k < ev.length - 1 ? '<span class="pt-fletxa" aria-hidden="true"></span>' : ''}
+        <div class="pt-fil-cap"><span class="pt-fil-data">${x.araSol ? 'Ara' : dmyhm(x.data)}</span><b>${h(x.que)}</b>${x.qui ? ` <span class="pt-qui-fa">${h(x.qui)}</span>` : ''}${x.estat ? `<span class="pt-fil-estat">${h(x.estat)}</span>` : ''}</div>
         ${x.text ? `<div class="pt-fil-text">${h(x.text)}</div>` : ''}
         ${x.resultat ? `<div class="pt-fil-res"><b>Resultat:</b> ${h(x.resultat)}</div>` : ''}
         ${x.obs ? `<div class="pt-fil-text">${h(x.obs)}</div>` : ''}
