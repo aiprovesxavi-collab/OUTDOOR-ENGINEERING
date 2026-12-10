@@ -2,7 +2,7 @@
 <html lang="ca">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sTXxNIeesZ00HZJ6iRtG8pdexiv1G5mW/P4W+sGUpHg='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co https://tile.openstreetmap.org; media-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co; connect-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co wss://rafgewuvokjldxbyiqai.supabase.co; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'self' blob:; object-src 'self' blob:; manifest-src 'self'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-dc8F5+AulG11bNjaOp6bPGSQOzEelSHcxoiHfBvbjxU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co https://tile.openstreetmap.org; media-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co; connect-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co wss://rafgewuvokjldxbyiqai.supabase.co; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'self' blob:; object-src 'self' blob:; manifest-src 'self'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gestió de manteniment</title>
 <meta name="theme-color" content="#2f7d4a">
@@ -6557,12 +6557,12 @@ const basePaper = (pt, y = PAPER.dalt) => Math.round((y + pt * 0.3528 * 0.905) *
 const limitPaper = pt => PAPER.baix + pt * 0.3528 * (1.38 - 0.212);
 function logoPaper(doc, tema) { const lw = PAPER.logoAmple, lh = lw * LOGO_RATIO; doc.addImage(LOGOS[tema] || LOGOS.blau, 'JPEG', PAPER.mig - lw / 2, PAPER.logoDalt, lw, lh); }
 // les dades de l'empresa (Arial 7,5 en gris, centrades; l'última línia a 8 mm de baix) i, si cal, el número de pàgina a la dreta, a sobre
-function peuPaper(doc, emp, pagina) {
+function peuPaper(doc, emp, pagina, baixa = 0) {   // (v76) «baixa»: mm més avall que PAPER.peu
   const l1 = [emp.nom, emp.nif ? 'NIF: ' + emp.nif : '', [emp.adreca, [emp.cp, emp.poblacio].filter(Boolean).join(' ')].filter(Boolean).join(' '), emp.telefon ? 'Tel: ' + emp.telefon : ''].filter(Boolean).join(' | ');
   doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(125, 125, 125);
   const ls = doc.splitTextToSize(l1, 180), pas = 7.5 * 0.3528 * 1.25;
-  ls.forEach((l, i) => doc.text(l, PAPER.mig, PAPER.peu - (ls.length - 1 - i) * pas, { align: 'center' }));
-  if (pagina) doc.text(String(pagina), PAPER.dre, PAPER.peu - (ls.length - 1) * pas - 4.5, { align: 'right' });
+  ls.forEach((l, i) => doc.text(l, PAPER.mig, PAPER.peu + baixa - (ls.length - 1 - i) * pas, { align: 'center' }));
+  if (pagina) doc.text(String(pagina), PAPER.dre, PAPER.peu + baixa - (ls.length - 1) * pas - 4.5, { align: 'right' });
 }
 // «SANT CUGAT DEL VALLÈS» → «Sant Cugat del Vallès»; «XAVIER AMAT URGELL» → «Xavier Amat Urgell» (si ja té minúscules, tal com és)
 const PARTICULES_NOM = new Set(['de', 'del', 'dels', 'la', 'les', 'el', 'els', 'i', 'a', 'al', 'als', 'en']);
@@ -6903,16 +6903,19 @@ function pdfPressupost(pr) {
   const M = PAPER.esq, R = PAPER.dre, W = PAPER.ample;
   const text = (t, x, y, size, style, color, opt) => { doc.setTextColor(...(color || ink)); doc.setFont('helvetica', style || 'normal'); doc.setFontSize(size || 10); doc.text(t, x, y, opt); };
   const wrap = (t, w, size, style) => { doc.setFont('helvetica', style || 'normal'); doc.setFontSize(size); return doc.splitTextToSize(String(t || ''), w); };
-  const peu = () => peuPaper(doc, emp);
-  // condicions, sempre a baix de tot de l'última pàgina (l'última línia, al marge de baix); les línies del pressupost, fins a 16 mm més amunt
-  const valL = wrap(pr.validesa, W - 48, 10.5), yCond = PAPER.baix - 1 - 14 - (valL.length - 1) * 10.5 * 0.3528 * 1.15, LIMIT = yCond - 16;
+  const peu = () => peuPaper(doc, emp, null, 5);   // (v76) el nom de l'empresa, 5 mm més avall
+  // condicions, sempre a baix de tot de l'última pàgina (l'última línia, al marge de baix). Les línies del pressupost, fins just a sobre de
+  // les condicions (v76: 15 mm més avall que abans); el subtotal, just després de les línies si hi cap a sobre de les condicions (LIMIT_SUB)
+  const valL = wrap(pr.validesa, W - 48, 10.5), yCond = PAPER.baix - 1 - 14 - (valL.length - 1) * 10.5 * 0.3528 * 1.15;
+  const LIMIT = yCond - 1, LIMIT_SUB = yCond - 19;
   const condicions = () => {
     let cy = yCond;
     text(pr.nota_iva || '', M, cy, 10.5); cy += 7;
     text('FORMA DE PAGAMENT:', M, cy, 10.5); text(pr.forma_pagament || '', M + 44, cy, 10.5); cy += 7;
     text('VALIDESA DE LA OFERTA:', M, cy, 10.5); text(valL, M + 48, cy, 10.5);
   };
-  const novaPagina = () => { peu(); doc.addPage(); logoPaper(doc, tema); return basePaper(12); };
+  let primera = true;   // (v76) la línia que es pinta és la primera de la pàgina
+  const novaPagina = () => { peu(); doc.addPage(); logoPaper(doc, tema); primera = true; return basePaper(12); };
   const capcalera = () => {
     logoPaper(doc, tema);
     const y = basePaper(10) + 3;   // (el client, a la dreta, comença al marge de dalt)
@@ -6933,23 +6936,24 @@ function pdfPressupost(pr) {
   // capçalera de la taula
   const ambDte = linies.some(l => l.dte != null && l.dte !== '' && Number(l.dte) > 0);
   const cx = ambDte ? { qty: M + 7, desc: M + 13, preu: 148, dte: 167, tot: R - 2 } : { qty: M + 7, desc: M + 13, preu: 165, tot: R - 2 };
-  y += 8; text('PREU UNIT', cx.preu, y, 11, 'normal', grey, { align: 'right' });
+  y += pr.descripcio ? 3 : 8; text('PREU UNIT', cx.preu, y, 11, 'normal', grey, { align: 'right' });   // (v76) 5 mm menys després de la descripció
   if (ambDte) text('DTE', cx.dte, y, 11, 'normal', grey, { align: 'right' });
   text('TOTAL', cx.tot, y, 11, 'normal', grey, { align: 'right' }); y += 7;
   const descW = cx.preu - 28 - cx.desc;
-  for (const l of linies) {
+  linies.forEach((l, i) => {
     const dL = wrap(l.descripcio, descW, 12);
     const rh = dL.length * 5.6 + 3.5;
-    if (y + rh > LIMIT) y = novaPagina();
+    // (v76) l'última línia, si després el subtotal ja no hi cabria, passa amb ell a la pàgina següent (si no és la primera de la pàgina)
+    if (y + rh > LIMIT || (i === linies.length - 1 && y + rh > LIMIT_SUB && !primera)) y = novaPagina();
     text(String(Number(l.quantitat)).replace('.', ','), cx.qty, y, 12, 'normal', ink, { align: 'right' });
     text(dL, cx.desc, y, 12);
     text(fmtEur(l.preu_unitari).replace(' €', ''), cx.preu, y, 12, 'normal', ink, { align: 'right' });
     if (ambDte) text(l.dte != null && l.dte !== '' && Number(l.dte) > 0 ? String(Number(l.dte)).replace('.', ',') + ' %' : '', cx.dte, y, 12, 'normal', ink, { align: 'right' });
     text(fmtEur(l.base).replace(' €', ''), cx.tot, y, 12, 'normal', ink, { align: 'right' });
-    y += rh;
-  }
-  // subtotal
-  if (y + 14 > LIMIT) y = novaPagina();
+    y += rh; primera = false;
+  });
+  // subtotal (v76: just després de les línies, si hi cap a sobre de les condicions)
+  if (y > LIMIT_SUB) y = novaPagina();
   y += 5; doc.setDrawColor(...ink); doc.setLineWidth(0.4); doc.rect(cx.preu - 26, y - 6.5, R - (cx.preu - 26), 10.5);
   text('SUBTOTAL', cx.preu - 22, y, 12.5, 'bold'); text(fmtEur(pr.base_imponible).replace(' €', ''), cx.tot, y, 12.5, 'bold', ink, { align: 'right' });
   condicions();
