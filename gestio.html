@@ -2,7 +2,7 @@
 <html lang="ca">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-c7g6Ypc9z4y7LK8KjG+FBdKP6WKvUTwYxVeJ1AuR/a8='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co https://tile.openstreetmap.org; media-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co; connect-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co wss://rafgewuvokjldxbyiqai.supabase.co; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'self' blob:; object-src 'self' blob:; manifest-src 'self'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-meMaVe8cL9AfMN+zNEXDIBc8ZDEZCHQMrqsFIUgCw+8='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co https://tile.openstreetmap.org; media-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co; connect-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co wss://rafgewuvokjldxbyiqai.supabase.co; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'self' blob:; object-src 'self' blob:; manifest-src 'self'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gestió de manteniment</title>
 <meta name="theme-color" content="#2f7d4a">
@@ -732,6 +732,9 @@
   .pa-editor .multi{ display:flex; flex-wrap:wrap; gap:4px 14px; }
   .pa-editor .seg{ margin-bottom:6px; }
   .pa-canviada{ font-size:11.5px; color:var(--ink-2); font-weight:400; }
+  .pa-taula td.pa-client{ min-width:170px; }
+  .pa-taula td.pa-client .pa-igual{ color:var(--ink-3); font-style:italic; }
+  .pa-taula td.pa-client .hint{ font-size:12px; color:var(--ink-3); }
   .ic-fase{ display:inline-block; font-size:10.5px; font-weight:600; color:var(--ink-2); border:1px solid var(--line-2); border-radius:4px; padding:0 4px; margin-right:3px; vertical-align:1px; background:#fff; }
   .ic-titol{ margin-top:2px; }
   .ic-qui{ color:var(--ink); margin-top:3px; font-weight:600; }
@@ -12062,21 +12065,22 @@ const carrilsPermesos = tipus => {
    Una fila per funció (F0–F6, la taula del Xavier): el nom de l'acció, qui envia la caixa, a quins carrils pot anar (i per tant qui respon:
    l'operari, el tècnic o la seguidora; d'un proveïdor, d'un subcontractista o del client, n'entra la resposta qui l'ha enviada), d'on pot
    venir i el pas que es proposa després. Es desa a la taula accions_panell (SQL 094) i el poden canviar els tècnics i l'oficina, des de
-   «Panell d'accions»; si la taula encara no hi és, valen aquests valors (els de la taula original). */
+   «Panell d'accions»; si la taula encara no hi és, valen aquests valors (els de la taula original). (v79) nom_client: com la veu el client
+   (al portal; SQL 115); buit, el nostre. */
 const PANELL_DEFECTE = [
-  { clau: 'obrir', codi: 'F1', nom: 'Obrir incidència', qui: ['tecnic', 'oficina'], carrils: ['seguidora'], ve_de: ['inici'], seguent: 'diagnosticar' },
-  { clau: 'diagnosticar', codi: 'F2A', nom: 'Anar a veure què passa', qui: ['tecnic', 'oficina'], carrils: ['operari', 'tecnic', 'subcontractista'], ve_de: ['tots'], seguent: 'demanar_preu' },
-  { clau: 'demanar_preu', codi: 'F2B', nom: 'Demanar preu/disponibilitat', qui: ['tecnic', 'oficina'], carrils: ['subcontractista', 'proveidor'], ve_de: ['tots'], seguent: 'pressupost' },
-  { clau: 'consulta_client', codi: 'F2C', nom: 'Demanar aclaració client', qui: ['tecnic', 'oficina'], carrils: ['client'], ve_de: ['tots'], seguent: 'pressupost' },
-  { clau: 'autoritzar_actuacio', codi: 'F2D', nom: 'Autoritzar execució (sense pressupost)', qui: ['tecnic', 'oficina'], carrils: ['tecnic'], ve_de: ['tots'], seguent: 'executar' },
-  { clau: 'pressupost', codi: 'F2E', nom: 'Elaborar pressupost', qui: ['tecnic', 'oficina'], carrils: ['tecnic'], ve_de: ['tots'], seguent: 'decisio_client' },
-  { clau: 'traspassar', codi: 'F2F', nom: 'Traspassar acció a tècnic o oficina', qui: ['tecnic', 'oficina'], carrils: ['tecnic'], ve_de: ['tots'], seguent: null },   // (v65, SQL 109)
-  { clau: 'decisio_client', codi: 'F3', nom: 'Decisió de client', qui: ['tecnic', 'oficina'], carrils: ['client'], ve_de: ['tots'], seguent: 'executar' },
-  { clau: 'executar', codi: 'F4E', nom: 'Execució feina', qui: ['tecnic', 'oficina', 'subcontractista'], carrils: ['operari', 'tecnic', 'subcontractista'], ve_de: ['tots'], seguent: 'albarans' },
-  { clau: 'demanar_material', codi: 'F4D', nom: 'Demanar material/permisos', qui: ['tecnic', 'oficina'], carrils: ['subcontractista', 'proveidor'], ve_de: ['tots'], seguent: 'executar' },
-  { clau: 'albarans', codi: 'F5', nom: 'Convertir en albarà', qui: ['tecnic', 'oficina'], carrils: ['tecnic'], ve_de: ['tots'], seguent: 'tancar' },
-  { clau: 'tancar', codi: 'F6', nom: 'Tancar incidència', qui: ['seguidora'], carrils: ['seguidora'], ve_de: ['tots'], seguent: null },
-  { clau: 'assignar_seguidora', codi: 'F0', nom: 'Reassignar seguidor', qui: ['tecnic', 'oficina'], carrils: ['seguidora'], ve_de: ['qualsevol'], seguent: null },
+  { clau: 'obrir', codi: 'F1', nom: 'Obrir incidència', nom_client: 'Obertura de la incidència', qui: ['tecnic', 'oficina'], carrils: ['seguidora'], ve_de: ['inici'], seguent: 'diagnosticar' },
+  { clau: 'diagnosticar', codi: 'F2A', nom: 'Anar a veure què passa', nom_client: 'Comprovació de quin és el problema', qui: ['tecnic', 'oficina'], carrils: ['operari', 'tecnic', 'subcontractista'], ve_de: ['tots'], seguent: 'demanar_preu' },
+  { clau: 'demanar_preu', codi: 'F2B', nom: 'Demanar preu/disponibilitat', nom_client: 'Demanar disponibilitat i preu al proveïdor', qui: ['tecnic', 'oficina'], carrils: ['subcontractista', 'proveidor'], ve_de: ['tots'], seguent: 'pressupost' },
+  { clau: 'consulta_client', codi: 'F2C', nom: 'Demanar aclaració client', nom_client: 'Demanda d’alguna aclaració al client', qui: ['tecnic', 'oficina'], carrils: ['client'], ve_de: ['tots'], seguent: 'pressupost' },
+  { clau: 'autoritzar_actuacio', codi: 'F2D', nom: 'Autoritzar execució (sense pressupost)', nom_client: 'Autorització pròpia de la resolució de la incidència sense pressupost', qui: ['tecnic', 'oficina'], carrils: ['tecnic'], ve_de: ['tots'], seguent: 'executar' },
+  { clau: 'pressupost', codi: 'F2E', nom: 'Elaborar pressupost', nom_client: 'Elaboració del pressupost', qui: ['tecnic', 'oficina'], carrils: ['tecnic'], ve_de: ['tots'], seguent: 'decisio_client' },
+  { clau: 'traspassar', codi: 'F2F', nom: 'Traspassar acció a tècnic o oficina', nom_client: 'Traspàs d’acció al tècnic o a l’oficina', qui: ['tecnic', 'oficina'], carrils: ['tecnic'], ve_de: ['tots'], seguent: null },   // (v65, SQL 109)
+  { clau: 'decisio_client', codi: 'F3', nom: 'Decisió de client', nom_client: 'Demanda de decisió al client del pressupost o de la resolució de la incidència', qui: ['tecnic', 'oficina'], carrils: ['client'], ve_de: ['tots'], seguent: 'executar' },
+  { clau: 'executar', codi: 'F4E', nom: 'Execució feina', nom_client: 'Execució de la feina', qui: ['tecnic', 'oficina', 'subcontractista'], carrils: ['operari', 'tecnic', 'subcontractista'], ve_de: ['tots'], seguent: 'albarans' },
+  { clau: 'demanar_material', codi: 'F4D', nom: 'Demanar material/permisos', nom_client: 'Demanda de permisos i/o materials', qui: ['tecnic', 'oficina'], carrils: ['subcontractista', 'proveidor'], ve_de: ['tots'], seguent: 'executar' },
+  { clau: 'albarans', codi: 'F5', nom: 'Convertir en albarà', nom_client: '', qui: ['tecnic', 'oficina'], carrils: ['tecnic'], ve_de: ['tots'], seguent: 'tancar' },
+  { clau: 'tancar', codi: 'F6', nom: 'Tancar incidència', nom_client: 'Tancament de la incidència', qui: ['seguidora'], carrils: ['seguidora'], ve_de: ['tots'], seguent: null },
+  { clau: 'assignar_seguidora', codi: 'F0', nom: 'Reassignar seguidor', nom_client: 'Reassignació del seguidor', qui: ['tecnic', 'oficina'], carrils: ['seguidora'], ve_de: ['qualsevol'], seguent: null },
 ];
 const PANELL_QUI = [['tecnic', 'Tècnic'], ['oficina', 'Oficina'], ['seguidora', 'Seguidora'], ['subcontractista', 'Subcontractista']];
 const PANELL_CARRILS = [['operari', 'Operari'], ['tecnic', 'Tècnic / oficina'], ['seguidora', 'Seguidora'], ['subcontractista', 'Subcontractista'], ['proveidor', 'Proveïdor'], ['client', 'Client']];
@@ -12092,10 +12096,16 @@ function filesPanell() {
   return PANELL_DEFECTE.map(d => {
     const r = desades.find(x => x.clau === d.clau); if (!r) return { ...d, desada: false };
     const carrils = llistaText(r.carrils, d.carrils), veDe = llistaText(r.ve_de, d.ve_de);
-    return { ...d, nom: String(r.nom || '').trim() || d.nom, qui: llistaText(r.qui_envia, d.qui), carrils: carrils.length ? carrils : d.carrils.slice(), ve_de: veDe.length ? veDe : d.ve_de.slice(),
+    return { ...d, nom: String(r.nom || '').trim() || d.nom, nom_client: r.nom_client === undefined ? d.nom_client : String(r.nom_client || '').trim(), qui: llistaText(r.qui_envia, d.qui), carrils: carrils.length ? carrils : d.carrils.slice(), ve_de: veDe.length ? veDe : d.ve_de.slice(),
              seguent: r.seguent === undefined ? d.seguent : (r.seguent || null), desada: true, actualitzat_el: r.actualitzat_el, actualitzat_per: r.actualitzat_per };
   });
 }
+// (v79) el nom d'un pas tal com el veu el client (columna «Com la veu el client» del panell; si no en té, el nostre). La columna és del 115
+const teNomClientPanell = () => C.rows('accions_panell').some(x => Object.prototype.hasOwnProperty.call(x, 'nom_client'));
+const nomClientTipus = k => { const r = filaPanell(k); return (r && String(r.nom_client || '').trim()) || nomTipus(k); };
+const nomVistaTipus = k => state.inc && state.inc.capa === 'client' ? nomClientTipus(k) : nomTipus(k);   // a la «Vista del client», el seu
+// on surt al client cada pas (al panell)
+const notaClientPanell = k => ['assignar_seguidora', 'traspassar'].includes(k) ? 'no surt mai al portal' : (INC.tipus[k] || {}).visibleClient === false ? 'al portal només hi surt si l’acció és visible al client (per defecte, no)' : '';
 // aplica el panell a les regles de les incidències: els noms, qui envia cada caixa i d'on pot venir (la matriu de transicions)
 function aplicaPanell() {
   PANELL = filesPanell();
@@ -12105,8 +12115,9 @@ function aplicaPanell() {
   // del tancament, d'una reassignació de seguidora o d'una «informació al client» antiga no en surt res
   for (const k of Object.keys(INC.tipus))
     INC.transicions[k] = ['consultar', 'tancar', 'assignar_seguidora', 'visibilitat_client', 'traspassar'].includes(k) ? [] : passos.filter(r => r.ve_de.includes('tots') || r.ve_de.includes(k)).map(r => r.clau);
-  // el primer pas que es pot triar en obrir la incidència: el que pot sortir de l'obertura i va a una persona de la casa
-  INC.primers = (INC.transicions.obrir || []).filter(k => carrilsPermesos(k).some(c => ['operari', 'tecnic', 'seguidora'].includes(c)));
+  // el primer pas que es pot triar en obrir la incidència: (v79) qualsevol dels que poden sortir de l'obertura, també els que van a un
+  // subcontractista, a un proveïdor o al client
+  INC.primers = (INC.transicions.obrir || []).slice();
 }
 // (v42) tancar la incidència (F6): qui ho pot fer segons el panell (per defecte, només la seguidora) i des de quines caixes
 function potTancarInc(inc, des) {
@@ -12290,7 +12301,7 @@ function carrilsPanellHTML(r) {
   return r.carrils.map(c => `<span class="pa-carril" style="--lc:${colorCarril(c)}">${h(nomCarrilPanell(c))}</span>`).join(' ') + (respon ? `<span class="hint">${h(respon)}</span>` : '');
 }
 const igualsPanell = (a, b) => JSON.stringify((a || []).slice().sort()) === JSON.stringify((b || []).slice().sort());
-const canviadaPanell = r => { const d = PANELL_DEFECTE.find(x => x.clau === r.clau); return !!d && (d.nom !== r.nom || !igualsPanell(d.qui, r.qui) || !igualsPanell(d.carrils, r.carrils) || !igualsPanell(d.ve_de, r.ve_de) || (d.seguent || null) !== (r.seguent || null)); };
+const canviadaPanell = r => { const d = PANELL_DEFECTE.find(x => x.clau === r.clau); return !!d && (d.nom !== r.nom || (d.nom_client || '') !== (r.nom_client || '') || !igualsPanell(d.qui, r.qui) || !igualsPanell(d.carrils, r.carrils) || !igualsPanell(d.ve_de, r.ve_de) || (d.seguent || null) !== (r.seguent || null)); };
 function renderPanellAccions(main) {
   const st = state.panell || (state.panell = { edita: null, form: null }), pot = potEditarPanell(), desades = C.rows('accions_panell').length > 0;
   if (!pot) { st.edita = null; st.form = null; }
@@ -12299,11 +12310,12 @@ function renderPanellAccions(main) {
   const files = PANELL.map(r => {
     const funcio = r.codi.slice(0, 2), sub = r.codi.length > 2 ? r.codi : '', nova = funcio !== fAnt; fAnt = funcio;
     const cel = nova ? h(funcio) : '';
-    if (st.edita === r.clau) return `<tr class="pa-edita ${nova ? 'pa-nova-f' : ''}" data-clau="${r.clau}"><td class="pa-f">${cel}</td><td class="pa-f">${h(sub)}</td><td colspan="${pot ? 6 : 5}">${editorPanellHTML(r)}</td></tr>`;
+    if (st.edita === r.clau) return `<tr class="pa-edita ${nova ? 'pa-nova-f' : ''}" data-clau="${r.clau}"><td class="pa-f">${cel}</td><td class="pa-f">${h(sub)}</td><td colspan="${pot ? 7 : 6}">${editorPanellHTML(r)}</td></tr>`;
     const seg = r.seguent ? filaPanell(r.seguent) : null;
     return `<tr class="${nova ? 'pa-nova-f' : ''}" data-clau="${r.clau}">
       <td class="pa-f">${cel}</td><td class="pa-f">${h(sub)}</td>
       <td><b>${h(r.nom)}</b>${canviadaPanell(r) ? '<br><span class="pa-canviada">(canviada respecte de la taula original)</span>' : ''}</td>
+      <td class="pa-client">${r.nom_client ? h(r.nom_client) : '<span class="pa-igual">el mateix que el nostre</span>'}${notaClientPanell(r.clau) ? `<span class="hint">${h(notaClientPanell(r.clau))}</span>` : ''}</td>
       <td>${r.qui.length ? r.qui.map(k => `<span class="pa-qui">${h(nomQuiPanell(k))}</span>`).join(' ') : '<span class="v-no">ningú</span>'}</td>
       <td>${carrilsPanellHTML(r)}</td>
       <td>${h(veDeText(r))}</td>
@@ -12315,8 +12327,8 @@ function renderPanellAccions(main) {
     <p class="sub">Les regles que mouen les accions dins de les incidències: qui envia cada caixa, a quin carril va (i qui respon), d’on pot venir i quin pas es proposa després. ${pot ? 'El poden canviar els tècnics i l’oficina: el canvi val de seguida per a les accions noves (les que ja hi ha no es toquen) i queda registrat.' : 'El poden canviar els tècnics i l’oficina.'}</p>
     ${!desades ? `<div class="msg">Encara falta executar el fitxer <b>094_panell_accions.sql</b>: ara valen els valors de la taula original${pot ? ' i els canvis no es poden desar' : ''}.</div>` : ''}
     <div id="ferr"></div>
-    <div class="pa-wrap"><table class="tbl pa-taula"><thead><tr><th>Funció</th><th>Subfunció</th><th>Nom de l’acció</th><th>Qui envia el calaix</th><th>A quin carril va (i qui respon)</th><th>D’on ve</th><th>Predeterminat després</th>${pot ? '<th></th>' : ''}</tr></thead><tbody>${files}</tbody></table></div>
-    <p class="hint">L’operari no envia mai cap caixa: respon les que li arriben. ${h(codiTipus('traspassar'))} «${h(nomTipus('traspassar'))}»: des d’una caixa oberta d’un tècnic, de l’oficina o de la seguidora, la mateixa feina passa a una altra d’aquestes persones (la caixa d’abans queda finalitzada). El subcontractista no entra a l’app: el que envia ho entra el tècnic o l’oficina que li porta la feina. «De tots els F»: es pot encarregar des de qualsevol caixa (de «${h(nomTipus('obrir'))}», només el primer pas).${ultim ? ` Últim canvi: ${dmyhm(ultim.actualitzat_el)}, ${h(nomTreballador(C.get('treballadors', ultim.actualitzat_per)))} (${h(ultim.codi)}).` : ''}</p>`;
+    <div class="pa-wrap"><table class="tbl pa-taula"><thead><tr><th>Funció</th><th>Subfunció</th><th>Nom de l’acció</th><th>Com la veu el client</th><th>Qui envia el calaix</th><th>A quin carril va (i qui respon)</th><th>D’on ve</th><th>Predeterminat després</th>${pot ? '<th></th>' : ''}</tr></thead><tbody>${files}</tbody></table></div>
+    <p class="hint">L’operari no envia mai cap caixa: respon les que li arriben. ${h(codiTipus('traspassar'))} «${h(nomTipus('traspassar'))}»: des d’una caixa oberta d’un tècnic, de l’oficina o de la seguidora, la mateixa feina passa a una altra d’aquestes persones (la caixa d’abans queda finalitzada). El subcontractista no entra a l’app: el que envia ho entra el tècnic o l’oficina que li porta la feina. «De tots els F»: es pot encarregar des de qualsevol caixa (de «${h(nomTipus('obrir'))}», només el primer pas). «Com la veu el client»: el nom del pas al portal del client (buit: el nostre).${ultim ? ` Últim canvi: ${dmyhm(ultim.actualitzat_el)}, ${h(nomTreballador(C.get('treballadors', ultim.actualitzat_per)))} (${h(ultim.codi)}).` : ''}</p>`;
   bindPanellAccions(main);
 }
 function editorPanellHTML(r) {
@@ -12326,6 +12338,7 @@ function editorPanellHTML(r) {
   const seguents = PANELL.filter(x => !['obrir', 'assignar_seguidora', 'traspassar'].includes(x.clau) && x.clau !== r.clau);
   return `<div class="pa-editor">
     <div class="f"><span class="l">Nom de l’acció</span><input type="text" id="pa-nom" value="${h(f.nom != null ? f.nom : r.nom)}"></div>
+    <div class="f"><span class="l">Com la veu el client</span><input type="text" id="pa-nom-client" value="${h(f.nom_client != null ? f.nom_client : r.nom_client || '')}" ${teNomClientPanell() ? '' : 'disabled'}><span class="hint">${teNomClientPanell() ? 'el nom que surt al portal del client; buit = el mateix que el nostre' : 'per poder-lo canviar, cal executar el fitxer 115_noms_per_al_client.sql'}${notaClientPanell(r.clau) ? ' · ' + h(notaClientPanell(r.clau)) : ''}</span></div>
     <div class="f"><span class="l">Qui envia el calaix</span><div class="multi">${PANELL_QUI.map(([k, n]) => `<label><input type="checkbox" name="pa-qui" value="${k}" ${qui.includes(k) ? 'checked' : ''}><span>${h(n)}</span></label>`).join('')}</div><span class="hint">la seguidora: la de cada incidència. L’operari no n’envia mai; el subcontractista no entra a l’app</span></div>
     <div class="f"><span class="l">A quin carril va</span>${fixa ? `<div class="info">${h(fixa.map(nomCarrilPanell).join(', '))} (sempre)</div>` : `<div class="multi">${PANELL_CARRILS.map(([k, n]) => `<label><input type="checkbox" name="pa-carril" value="${k}" ${carrils.includes(k) ? 'checked' : ''}><span>${h(n)}</span></label>`).join('')}</div><span class="hint">operari, tècnic/oficina o seguidora: respon qui la rep (on hi ha tècnic/oficina, també hi pot anar la seguidora) · proveïdor, subcontractista o client: n’entra la resposta qui l’ha enviada</span>`}</div>
     <div class="f"><span class="l">D’on ve</span>${r.clau === 'obrir' || r.clau === 'assignar_seguidora' ? `<div class="info">${h(veDeText(r))} (sempre)</div>`
@@ -12339,6 +12352,7 @@ function bindPanellAccions(main) {
   const llegeix = () => {   // el que hi ha escrit al formulari, perquè no es perdi en repintar
     if (!st.edita) return; const f = st.form || (st.form = {}), q = s => main.querySelector(s), tots = s => [...main.querySelectorAll(s)].map(e => e.value);
     if (q('#pa-nom')) f.nom = q('#pa-nom').value;
+    if (q('#pa-nom-client') && !q('#pa-nom-client').disabled) f.nom_client = q('#pa-nom-client').value;
     f.qui = tots('[name=pa-qui]:checked');
     if (q('[name=pa-carril]')) f.carrils = tots('[name=pa-carril]:checked');
     if (q('[name=pa-vede]')) f.ve_de = tots('[name=pa-vede]:checked');
@@ -12350,7 +12364,7 @@ function bindPanellAccions(main) {
   }));
   const orig = main.querySelector('#pa-original'); if (orig) orig.addEventListener('click', () => {
     const d = PANELL_DEFECTE.find(x => x.clau === st.edita); if (!d) return;
-    st.form = { nom: d.nom, qui: d.qui.slice(), carrils: d.carrils.slice(), ve_de: d.ve_de.slice(), seguent: d.seguent }; renderMain();
+    st.form = { nom: d.nom, nom_client: d.nom_client || '', qui: d.qui.slice(), carrils: d.carrils.slice(), ve_de: d.ve_de.slice(), seguent: d.seguent }; renderMain();
     toast('Hi ha els valors de la taula original: desa-ho per aplicar-los.');
   });
   const desa = main.querySelector('#pa-desa'); if (desa) desa.addEventListener('click', async () => {
@@ -12359,6 +12373,7 @@ function bindPanellAccions(main) {
       carrils: carrilFixPanell(r.clau) || (f.carrils || r.carrils),
       ve_de: r.clau === 'obrir' ? ['inici'] : r.clau === 'assignar_seguidora' ? ['qualsevol'] : (f.ve_de || r.ve_de),
       seguent: ['tancar', 'assignar_seguidora', 'traspassar'].includes(r.clau) ? null : (f.seguent !== undefined ? f.seguent : r.seguent) || null };
+    if (teNomClientPanell()) dades.nom_client = String(f.nom_client != null ? f.nom_client : r.nom_client || '').trim();   // (v79) buit: el client hi veu el nostre
     if (!dades.nom) { showFormError('Posa el nom de l’acció.'); return; }
     if (!dades.carrils.length) { showFormError('Tria com a mínim un carril.'); return; }
     if (!dades.ve_de.length) { showFormError('Tria de quines caixes pot venir (o «De tots els F»).'); return; }
@@ -12627,8 +12642,25 @@ function renderNovaIncidencia(main) {
   const seguidores = treballadors.filter(x => x.rol !== 'operari');
   const segSel = seguidores.some(x => x.id === Number(n.seguidora_id)) ? Number(n.seguidora_id) : t && seguidores.some(x => x.id === t.id) ? t.id : (seguidores[0] || {}).id;
   const primers = INC.primers, pasDef = (filaPanell('obrir') || {}).seguent, pTipus = primers.includes(n.p_tipus) ? n.p_tipus : primers.includes(pasDef) ? pasDef : primers[0];
-  const respPermesos = pTipus ? treballadors.filter(x => carrilsPermesos(pTipus).includes(carrilDeResponsable({ seguidora_id: segSel }, x.id))) : [];
-  const pResp = respPermesos.some(x => x.id === Number(n.p_resp)) ? Number(n.p_resp) : t && respPermesos.some(x => x.id === t.id) ? t.id : (respPermesos[0] || {}).id;
+  // (v79) a qui: la gent de la casa, els subcontractistes, els proveïdors o les persones del client, segons els carrils que el panell permet
+  const tpP = INC.tipus[pTipus] || {}, permesos = pTipus ? carrilsPermesos(pTipus) : [];
+  const respPermesos = pTipus ? treballadors.filter(x => permesos.includes(carrilDeResponsable({ seguidora_id: segSel }, x.id))) : [];
+  const provs = C.rows('proveidors').filter(x => x.actiu).sort((a, b) => String(a.nom || '').localeCompare(String(b.nom || ''), 'ca'));
+  const grupsQui = [['Outdoor', respPermesos.map(x => ({ k: 't:' + x.id, nom: nomTreballador(x) }))],
+    ['Subcontractistes', permesos.includes('subcontractista') ? provs.filter(p => p.subcontractista).map(p => ({ k: 's:' + p.id, nom: p.nom })) : []],
+    ['Proveïdors', permesos.includes('proveidor') ? provs.filter(p => !p.subcontractista).map(p => ({ k: 'p:' + p.id, nom: p.nom })) : []],
+    ['Persones del client', permesos.includes('client') ? contactes.map(c => ({ k: 'c:' + c.id, nom: c.nom + (c.carrec ? ' (' + c.carrec + ')' : '') })) : []]].filter(g => g[1].length);
+  const opQui = grupsQui.flatMap(g => g[1]), cDef = contactes.find(c => marcats.has(c.id)) || contactes[0];
+  // per defecte: al client, la primera persona marcada; a un proveïdor, cap (cal triar-lo); a la casa, qui l'obre (si hi pot anar)
+  const quiDef = tpP.carril === 'client' ? (cDef ? 'c:' + cDef.id : '') : tpP.carril === 'proveidor' ? '' : t && respPermesos.some(x => x.id === t.id) ? 't:' + t.id : respPermesos[0] ? 't:' + respPermesos[0].id : '';
+  const pQui = opQui.some(o => o.k === n.p_qui) ? n.p_qui : opQui.some(o => o.k === quiDef) ? quiDef : '';
+  // a fora (o, si encara no s'ha triat ningú, un pas que només pot anar a fora): qui ho gestiona; al client, sense dates
+  const totFora = permesos.length > 0 && permesos.every(c => CARRILS_EXTERNS.includes(c)), totClient = permesos.length > 0 && permesos.every(c => c === 'client');
+  const qTipus = pQui.split(':')[0], pExtern = ['s', 'p', 'c'].includes(qTipus) || (!pQui && totFora), pClient = qTipus === 'c' || (!pQui && totClient);
+  const etiquetaQui = totClient ? 'Persona del client' : totFora ? 'Proveïdor o subcontractista' : 'Responsable';
+  const hintQui = permesos.includes('client') && !n.lloc_id && !opQui.length ? 'tria primer el lloc: hi sortiran les persones del client'
+    : permesos.includes('client') && !opQui.length ? 'aquest lloc no té persones de contacte (afegeix-les a la fitxa del client)'
+    : pClient ? 'al client no se li posa termini; la resposta l’entra qui ho gestiona' : pExtern ? 'no entra a l’app: la resposta l’entra qui ho gestiona' : '';
   main.innerHTML = `
     <h1>Nova incidència</h1>
     <div class="panel"><div id="ferr"></div>
@@ -12641,11 +12673,13 @@ function renderNovaIncidencia(main) {
         <div class="ic-primera">
           <h4>Primer pas: a qui s’encarrega i amb quin termini</h4>
           <label class="f"><span class="l">Què s’encarrega <b>*</b></span><select name="p_tipus">${primers.map(k => `<option value="${k}" ${pTipus === k ? 'selected' : ''}>${h(codiTipus(k))} · ${h(INC.tipus[k].nom)}</option>`).join('')}</select></label>
-          <label class="f"><span class="l">Responsable <b>*</b></span><select name="p_resp">${respPermesos.map(x => `<option value="${x.id}" ${pResp === x.id ? 'selected' : ''}>${h(nomTreballador(x))}</option>`).join('')}</select></label>
-          <label class="f"><span class="l">Es pot començar</span><input type="datetime-local" name="p_inici" value="${h(n.p_inici || '')}"><span class="hint">buit = de seguida; amb data, queda programada fins llavors</span></label>
+          <label class="f"><span class="l">${etiquetaQui} <b>*</b></span><select name="p_qui">${pQui ? '' : '<option value="">Tria…</option>'}${grupsQui.map(([g, ops]) => {
+            const o = ops.map(x => `<option value="${x.k}" ${x.k === pQui ? 'selected' : ''}>${h(x.nom)}</option>`).join(''); return grupsQui.length > 1 ? `<optgroup label="${h(g)}">${o}</optgroup>` : o; }).join('')}</select>${hintQui ? `<span class="hint">${hintQui}</span>` : ''}</label>
+          ${pExtern ? `<label class="f"><span class="l">Qui ho gestiona i n’entra la resposta</span><select name="p_gestor">${treballadors.map(x => `<option value="${x.id}" ${Number(n.p_gestor || (t && t.id)) === x.id ? 'selected' : ''}>${h(nomTreballador(x))}</option>`).join('')}</select></label>` : ''}
+          ${pClient ? '' : `<label class="f"><span class="l">Es pot començar</span><input type="datetime-local" name="p_inici" value="${h(n.p_inici || '')}"><span class="hint">buit = de seguida; amb data, queda programada fins llavors</span></label>
           <label class="f"><span class="l">Grup de termini <b>*</b></span><select name="p_grup">${INC.grups.map(g => `<option value="${g[0]}" ${g[0] === grup ? 'selected' : ''}>${h(g[1])}</option>`).join('')}</select></label>
-          <label class="f"><span class="l">Termini final (venciment) <b>*</b></span><input type="datetime-local" name="p_venc" value="${h(venc)}"></label>
-          <label class="f wide"><span class="l">Instruccions per a qui ho fa</span><textarea lang="ca" spellcheck="true" name="p_desc">${h(n.p_desc || '')}</textarea></label>
+          <label class="f"><span class="l">Termini final (venciment) <b>*</b></span><input type="datetime-local" name="p_venc" value="${h(venc)}"></label>`}
+          <label class="f wide"><span class="l">${pExtern ? 'Què se li demana' : 'Instruccions per a qui ho fa'}</span><textarea lang="ca" spellcheck="true" name="p_desc">${h(n.p_desc || '')}</textarea></label>
         </div>
         <div class="f wide"><span class="l">Informació a disposició de (client, administrador, president…)</span>
           <div class="multi" id="inc-contactes">${contactes.length ? contactes.map(c => `<label><input type="checkbox" name="contactes" value="${c.id}" ${marcats.has(c.id) ? 'checked' : ''}><span>${h(c.nom)}${c.carrec ? ' (' + h(c.carrec) + ')' : ''}${c.administrador_id ? ' · ' + h(L('administradors', c.administrador_id)) : ''}</span></label>`).join('') : '<span class="hint">tria el lloc per veure’n les persones</span>'}</div>
@@ -12654,18 +12688,26 @@ function renderNovaIncidencia(main) {
       </div>
       <div class="actions"><button class="btn endavant" id="inc-crea">Obre la incidència</button></div>
     </div>`;
-  const guarda = () => { n.titol = $('[name=titol]').value; n.descripcio = $('[name=descripcio]').value; n.seguidora_id = Number($('[name=seguidora_id]').value) || null; n.p_tipus = $('[name=p_tipus]').value; n.p_resp = Number($('[name=p_resp]').value); n.p_grup = $('[name=p_grup]').value; n.grup = n.p_grup; n.p_inici = $('[name=p_inici]').value; n.venciment = $('[name=p_venc]').value; n.p_desc = $('[name=p_desc]').value; n.observacions_internes = $('[name=observacions_internes]').value; n.contactes = [...document.querySelectorAll('[name=contactes]:checked')].map(e => Number(e.value)); };
+  const guarda = () => { n.titol = $('[name=titol]').value; n.descripcio = $('[name=descripcio]').value; n.seguidora_id = Number($('[name=seguidora_id]').value) || null; n.p_tipus = $('[name=p_tipus]').value; n.p_qui = $('[name=p_qui]').value;
+    if ($('[name=p_gestor]')) n.p_gestor = Number($('[name=p_gestor]').value) || null;   // (v79) al client no hi ha dates: es conserven les d'abans
+    if ($('[name=p_grup]')) { n.p_grup = $('[name=p_grup]').value; n.grup = n.p_grup; n.p_inici = $('[name=p_inici]').value; n.venciment = $('[name=p_venc]').value; }
+    n.p_desc = $('[name=p_desc]').value; n.observacions_internes = $('[name=observacions_internes]').value; n.contactes = [...document.querySelectorAll('[name=contactes]:checked')].map(e => Number(e.value)); };
   $('[name=lloc_id]').addEventListener('change', e => { guarda(); n.lloc_id = Number(e.target.value) || null; n.contactes = null; renderMain(); });
-  $('[name=p_grup]').addEventListener('change', () => { guarda(); n.venciment = ''; renderMain(); });
+  if ($('[name=p_grup]')) $('[name=p_grup]').addEventListener('change', () => { guarda(); n.venciment = ''; renderMain(); });
   $('[name=seguidora_id]').addEventListener('change', () => { guarda(); renderMain(); });   // (v42) el carril del primer pas depèn de qui és la seguidora
   $('[name=p_tipus]').addEventListener('change', () => { guarda(); renderMain(); });          // (v42) els responsables, segons els carrils del panell
-  $('[name=p_inici]').addEventListener('change', () => { guarda(); n.venciment = ''; renderMain(); });
+  $('[name=p_qui]').addEventListener('change', () => { guarda(); renderMain(); });            // (v79) a fora: qui ho gestiona; al client: sense dates
+  if ($('[name=p_inici]')) $('[name=p_inici]').addEventListener('change', () => { guarda(); n.venciment = ''; renderMain(); });
   $('#inc-crea').addEventListener('click', async () => {
     guarda();
     const lloc_id = Number($('[name=lloc_id]').value), titol = n.titol.trim(), seguidora_id = n.seguidora_id;
     if (!lloc_id || !titol || !seguidora_id) { showFormError('Falten el lloc, el títol o la seguidora.'); return; }
-    if (!n.p_tipus || !n.p_resp || !n.venciment) { showFormError('Cal encarregar el primer pas: què, a qui i amb quin venciment.'); return; }
-    if (n.p_inici && new Date(n.p_inici) > new Date(n.venciment)) { showFormError('La data en què es pot començar no pot ser després del venciment.'); return; }
+    // (v79) a qui: t (algú de la casa), s (subcontractista), p (proveïdor) o c (persona del client)
+    const qk = String(n.p_qui || '').split(':')[0], qId = Number(String(n.p_qui || '').split(':')[1]) || null;
+    const carril = qk === 't' ? carrilDeResponsable({ seguidora_id }, qId) : { s: 'subcontractista', p: 'proveidor', c: 'client' }[qk] || null, extern = qk !== 't', alClient = carril === 'client';
+    if (!n.p_tipus || !qId || !carril || (!alClient && !n.venciment)) { showFormError('Cal encarregar el primer pas: què, a qui i amb quin venciment.'); return; }
+    if (!carrilsPermesos(n.p_tipus).includes(carril)) { showFormError('Segons el panell d’accions, «' + nomTipus(n.p_tipus) + '» no pot anar a ' + etiquetaOpt(INC.carrils, carril).toLowerCase() + '.'); return; }
+    if (!alClient && n.p_inici && new Date(n.p_inici) > new Date(n.venciment)) { showFormError('La data en què es pot començar no pot ser després del venciment.'); return; }
     $('#inc-crea').disabled = true;
     try {
       const ins = await sb.from('incidencies').insert({ lloc_id, titol, descripcio: n.descripcio.trim() || null, seguidora_id, contactes_autoritzats: n.contactes, observacions_internes: n.observacions_internes.trim() || null }).select('id').single();
@@ -12673,14 +12715,19 @@ function renderNovaIncidencia(main) {
       const incId = ins.data.id, ara = new Date().toISOString();
       const obrir = await sb.from('incidencia_accions').insert({ incidencia_id: incId, tipus: 'obrir', carril: 'seguidora', titol: 'Obertura de la incidència', descripcio: n.descripcio.trim() || null, creat_per: t.id, responsable_treballador_id: seguidora_id, estat: 'finalitzada', finalitzada_el: ara, finalitzada_per: t.id, resultat: rep ? 'Oberta a partir del report de ' + quiReporta(rep) + ' (' + dmyhm(rep.data_hora) + ')' : 'Oberta', adjunts: [], visible_client: true }).select('id').single();
       if (obrir.error) throw obrir.error;
-      const tp = INC.tipus[n.p_tipus], incTmp = { seguidora_id };
-      const carril = carrilDeResponsable(incTmp, n.p_resp);
-      const dadesPrimer = { incidencia_id: incId, tipus: n.p_tipus, carril, titol: tp.nom, descripcio: n.p_desc.trim() || null, creat_per: t.id, responsable_treballador_id: n.p_resp, estat: 'pendent', grup_termini: n.p_grup, venciment: deLocalDT(n.venciment), inici: n.p_inici ? deLocalDT(n.p_inici) : null, origen_accio_id: obrir.data.id, es_peticio: false, visible_client: tp.visibleClient !== false };
+      const tp = INC.tipus[n.p_tipus];
+      // (v79) a fora (subcontractista, proveïdor o client), com des de «Nova acció»: la resposta l'entra qui ho gestiona; les peticions (preu,
+      // material, aclaració o decisió del client) són peticions; al client, sense termini
+      const dadesPrimer = { incidencia_id: incId, tipus: n.p_tipus, carril, titol: tp.nom, descripcio: n.p_desc.trim() || null, creat_per: t.id,
+        responsable_treballador_id: extern ? null : qId, responsable_proveidor_id: qk === 's' || qk === 'p' ? qId : null, responsable_contacte_id: alClient ? qId : null, gestor_id: extern ? (Number(n.p_gestor) || t.id) : null,
+        estat: 'pendent', grup_termini: alClient ? null : n.p_grup, venciment: alClient ? null : deLocalDT(n.venciment), inici: !alClient && n.p_inici ? deLocalDT(n.p_inici) : null,
+        origen_accio_id: obrir.data.id, es_peticio: extern && !!tp.peticio, visible_client: tp.visibleClient !== false };
       const primer = await sb.from('incidencia_accions').insert(dadesPrimer).select('id').single();
       if (primer.error) throw primer.error;
       if (rep) { await sb.from('incidencia_reports').update({ estat: 'incidencia', incidencia_id: incId }).eq('id', rep.id); }
       await eventInc(incId, obrir.data.id, 'obertura', 'Incidència oberta' + (rep ? ' des del report ' + rep.id : ''));
-      await eventInc(incId, primer.data.id, 'nova_accio', tp.nom + ' → ' + nomTreballador(C.get('treballadors', n.p_resp)) + ' · venç ' + dmyhm(n.venciment));
+      const nomQui = qk === 't' ? nomTreballador(C.get('treballadors', qId)) : qk === 'c' ? (C.get('contactes', qId) || {}).nom : (C.get('proveidors', qId) || {}).nom;
+      await eventInc(incId, primer.data.id, 'nova_accio', tp.nom + ' → ' + (nomQui || '') + (dadesPrimer.venciment ? ' · venç ' + dmyhm(n.venciment) : ''));
       const nomsC = n.contactes.map(id => (C.get('contactes', id) || {}).nom).filter(Boolean).join(', ');
       await eventInc(incId, null, 'informacio_client', nomsC ? 'Informació a disposició de: ' + nomsC : 'Cap persona del client marcada');
       await recarregaInc();
@@ -12846,7 +12893,10 @@ const clauPortalUrl = () => { const m = /^#portal=([0-9a-f]{64})$/i.exec(locatio
 const enllacPortal = t => location.origin + location.pathname.replace(/[^/]*$/, '') + '#portal=' + t;
 const CARRIL_PORTAL = { client: 'Client', operari: 'Outdoor · operari', seguidora: 'Outdoor · seguiment', tecnic: 'Outdoor · tècnic', subcontractista: 'Subcontractista', proveidor: 'Proveïdor' };
 const dataPortal = v => v ? dmy(String(v).slice(0, 10)) : '';
-const nomPasPortal = p => { const nom = p.tipus_nom || (INC.tipus[p.tipus] || {}).nom || p.tipus; return nom + (p.titol && p.titol !== nom && !esNomTipus(p.tipus, p.titol) ? ' · ' + p.titol : ''); };
+// (v79) el nom de cada pas tal com el veu el client («Com la veu el client» del panell, que arriba amb les incidències: SQL 115; sense el 115,
+// els de la taula). Si un pas no en té (la F5), el nostre. Si el títol de l'acció no és el nom del tipus, al costat
+const nomClientPortal = tipus => { const m = (PORTAL.dades || {}).noms_client; return String((m && typeof m === 'object' ? m[tipus] : (PANELL_DEFECTE.find(r => r.clau === tipus) || {}).nom_client) || '').trim(); };
+const nomPasPortal = p => { const nostre = p.tipus_nom || (INC.tipus[p.tipus] || {}).nom || p.tipus, nom = nomClientPortal(p.tipus) || nostre; return nom + (p.titol && p.titol !== nostre && p.titol !== nom && !esNomTipus(p.tipus, p.titol) ? ' · ' + p.titol : ''); };
 const futur = v => !!v && new Date(v) > new Date();
 const DECISIO_PORTAL = { aprovat: 'Aprovat', rebutjat: 'Rebutjat', modificacions: 'Modificacions demanades' };
 
@@ -12935,7 +12985,7 @@ function detallPortalHTML(i) {
   const s = situacioPortal(i), actual = pasActualPortal(i), ev = [];
   // (v78) els reports (el primer és on comença tot) i l'obertura, sempre
   (i.avisos || []).forEach(a => ev.push({ data: a.data, que: 'Report' + (a.qui ? ' ' + deNom(a.qui) : ''), text: a.descripcio, adjunts: a.adjunts, fet: true }));
-  ev.push({ data: i.data_obertura, que: 'Obertura de la incidència', text: i.descripcio, adjunts: i.adjunts_obertura, fet: true });
+  ev.push({ data: i.data_obertura, que: nomClientPortal('obrir') || 'Obertura de la incidència', text: i.descripcio, adjunts: i.adjunts_obertura, fet: true });
   // (v78) el tancament ja surt a baix (amb el motiu i el resultat): el pas «Tancar incidència» d'aquest tancament, no
   const ultimTancar = i.estat === 'tancada' ? [...(i.passos || [])].reverse().find(p => p.tipus === 'tancar') : null;
   (i.passos || []).filter(p => p !== ultimTancar).forEach(p => {
@@ -12944,7 +12994,7 @@ function detallPortalHTML(i) {
     const resultat = [p.decisio ? DECISIO_PORTAL[p.decisio] || p.decisio : '', p.resultat || ''].filter(Boolean).join(': ');
     ev.push({ data: p.inici || p.creat_el, que: nomPasPortal(p), qui, estat, text: p.descripcio, resultat, obs: p.observacions, adjunts: p.adjunts, fet, client: p.carril === 'client' && !fet, ara: p === actual });
   });
-  if (i.estat === 'tancada') ev.push({ data: i.data_tancament, que: 'Tancament' + (i.motiu_tancament ? ' · ' + etiquetaOpt(INC.motiusTancament, i.motiu_tancament) : ''), text: i.resultat_final, fet: true, tanca: true, ara: true });
+  if (i.estat === 'tancada') ev.push({ data: i.data_tancament, que: (nomClientPortal('tancar') || 'Tancament') + (i.motiu_tancament ? ' · ' + etiquetaOpt(INC.motiusTancament, i.motiu_tancament) : ''), text: i.resultat_final, fet: true, tanca: true, ara: true });
   const quan = x => { const t = Date.parse(x.data || ''); return isNaN(t) ? 0 : t; };
   ev.forEach((x, k) => { x.k = k; });
   ev.sort((a, b) => quan(b) - quan(a) || b.k - a.k);   // el més recent, a dalt
@@ -13030,8 +13080,8 @@ async function bindPortalContacte() {
 // correu a qui va fer el report, amb l'estat actual (el client de correu de l'ordinador; de moment no s'envia res sol)
 function enllacCorreuReport(inc) {
   const r = reportsInc(inc).find(x => correuReporta(x)); if (!r) return '';
-  const obertes = accionsInc(inc).filter(a => a.estat !== 'finalitzada');
-  const cos = `Hola ${quiReporta(r)},\n\nSobre el que ens vau comunicar el ${dmyhm(r.data_hora)} (${String(r.descripcio || '').split('\n')[0]}):\n\nIncidència ${inc.numero} · ${inc.titol}\nEstat: ${inc.estat === 'oberta' ? 'oberta' : 'tancada el ' + dmyhm(inc.data_tancament) + ' (' + etiquetaOpt(INC.motiusTancament, inc.motiu_tancament) + ')'}\n${obertes.length ? 'Ara mateix: ' + obertes.map(a => nomTipus(a.tipus) + ' (' + nomResponsable(a) + (a.venciment ? ', previst ' + dmyhm(a.venciment) : '') + ')').join('; ') : ''}\n\nSalutacions,\n${nomTreballador(trebInc())}\nOutdoor Engineering Solutions`;
+  const obertes = accionsInc(inc).filter(a => a.estat !== 'finalitzada' && a.visible_client);   // (v79) només el que veu el client, amb els seus noms
+  const cos = `Hola ${quiReporta(r)},\n\nSobre el que ens vau comunicar el ${dmyhm(r.data_hora)} (${String(r.descripcio || '').split('\n')[0]}):\n\nIncidència ${inc.numero} · ${inc.titol}\nEstat: ${inc.estat === 'oberta' ? 'oberta' : 'tancada el ' + dmyhm(inc.data_tancament) + ' (' + etiquetaOpt(INC.motiusTancament, inc.motiu_tancament) + ')'}\n${obertes.length ? 'Ara mateix: ' + obertes.map(a => nomClientTipus(a.tipus) + ' (' + nomResponsable(a) + (a.venciment ? ', previst ' + dmyhm(a.venciment) : '') + ')').join('; ') : ''}\n\nSalutacions,\n${nomTreballador(trebInc())}\nOutdoor Engineering Solutions`;
   return `<a class="btn ghost small" href="${enllacMailto(correuReporta(r), 'Incidència ' + inc.numero + ' · ' + inc.titol, cos)}" title="${h(correuReporta(r))}">Escriu a ${h(quiReporta(r))}</a>`;
 }
 
@@ -13085,7 +13135,7 @@ function caixaHTML(a, fila) {
   const consOb = consultaOberta(a), pend = a.estat === 'finalitzada' ? 0 : peticionsPendents(a).filter(x => !esConsulta(x)).length;   // (v43) acabada, ja no espera res
   const qui = cons ? nomCurtTreballador(C.get('treballadors', a.creat_per)) : '';
   return `<div class="ic-caixa e-${ee} ${fora ? 'fora' : ''} ${cons || cc ? 'consulta' : ''} ${state.inc.sel === a.id ? 'sel' : ''}" data-accio="${a.id}" style="grid-row:${fila}; grid-column:${col}; --lc:${colorCarril(a.carril)}">
-    <div class="ic-tipus"><span class="ic-fase">${h(codiDe(a))}</span> ${h(tp.nom)}${cons && qui ? ' de ' + h(qui) : ''}</div>
+    <div class="ic-tipus"><span class="ic-fase">${h(codiDe(a))}</span> ${h(cons ? tp.nom : nomVistaTipus(a.tipus))}${cons && qui ? ' de ' + h(qui) : ''}</div>
     ${!esNomTipus(a.tipus, a.titol) && !cons ? `<div class="ic-titol">${h(a.titol)}</div>` : ''}
     <div class="ic-qui">${cons || cc ? 'contesta ' : ''}${h(nomResponsable(a)) || (cc ? 'el client' : '')}${a.gestor_id && !client ? ` <span class="hint">· gestiona ${h(nomCurtTreballador(C.get('treballadors', a.gestor_id)))}</span>` : ''}</div>
     <div class="ic-pills"><span class="pill e-${ee}">${INC.estats[ee]}</span>${esReoberta(a) ? '<span class="pill dep">ha tornat: cal el pas següent</span>' : ''}${fora ? '<span class="pill fora">Fora de termini</span>' : ''}${consOb ? `<span class="pill dep">consulta a ${h(nomCurtTreballador(C.get('treballadors', consOb.responsable_treballador_id)))}</span>` : ''}${pend ? `<span class="pill dep">espera ${pend} ${pend === 1 ? 'resposta' : 'respostes'}</span>` : ''}${amp && !client ? '<span class="pill dep">ampliació demanada</span>' : ''}${a.decisio ? `<span class="pill dec">${h(etiquetaOpt(INC.decisions, a.decisio).replace('Demana ', ''))}</span>` : ''}</div>
@@ -13161,13 +13211,13 @@ function bindVinculaDocs(inc, a, cont, err, abans) {
 function araDepenHTML(inc, acc) {
   const totes = acc.filter(a => a.estat !== 'finalitzada'), obertes = totes.filter(activa).sort((a, b) => String(a.venciment || '9').localeCompare(String(b.venciment || '9')));
   const programades = totes.filter(iniciFutur).sort((a, b) => String(a.inici).localeCompare(String(b.inici)));
-  const progHtml = programades.length ? `<span class="prog">${obertes.length ? '· ' : ''}${programades.length === 1 ? 'programada' : programades.length + ' programades'}: ${programades.map(a => `<b>${h(nomResponsable(a))}</b> · ${h(nomTipus(a.tipus))} ${textInici(a)}`).join(' · ')}</span>` : '';
+  const progHtml = programades.length ? `<span class="prog">${obertes.length ? '· ' : ''}${programades.length === 1 ? 'programada' : programades.length + ' programades'}: ${programades.map(a => `<b>${h(nomResponsable(a))}</b> · ${h(nomVistaTipus(a.tipus))} ${textInici(a)}`).join(' · ')}</span>` : '';
   if (inc.estat === 'tancada') return `<div class="ic-ara"><span class="l">Tancada el ${dmyhm(inc.data_tancament)}:</span> <b>${h(etiquetaOpt(INC.motiusTancament, inc.motiu_tancament))}</b>${inc.resultat_final ? ` <span class="hint">· ${h(inc.resultat_final)}</span>` : ''}</div>`;
   if (!obertes.length && programades.length) return `<div class="ic-ara"><span class="l">En espera:</span> ${progHtml}</div>`;
   if (!obertes.length) return `<div class="ic-ara"><span class="cap">Cap acció oberta: cal encarregar el següent pas (Nova acció) o tancar la incidència.</span></div>`;
   const ext = vistaExterna();
   return `<div class="ic-ara"><span class="l">Ara depèn de:</span>${obertes.map(a => { const pt = ext ? '' : pestanyaDemanant(inc, a);   // (v44) la pestanya de qui l'ha encarregada
-    const xip = `<span class="qui ${foraTermini(a) ? 'fora' : ''}" data-ara="${a.id}" style="--lc:${colorCarril(a.carril)}" title="${h(etiquetaOpt(INC.carrils, a.carril))}"><i></i>${h(nomResponsable(a))} <small>· ${h(nomTipus(a.tipus))}${a.venciment ? ' · ' + (foraTermini(a) ? 'fora de termini des de ' : 'venç ') + dmyhm(a.venciment) : ''}${estatEfectiu(a) === 'esperant' ? ' · esperant resposta' : ''}</small></span>`;
+    const xip = `<span class="qui ${foraTermini(a) ? 'fora' : ''}" data-ara="${a.id}" style="--lc:${colorCarril(a.carril)}" title="${h(etiquetaOpt(INC.carrils, a.carril))}"><i></i>${h(nomResponsable(a))} <small>· ${h(nomVistaTipus(a.tipus))}${a.venciment ? ' · ' + (foraTermini(a) ? 'fora de termini des de ' : 'venç ') + dmyhm(a.venciment) : ''}${estatEfectiu(a) === 'esperant' ? ' · esperant resposta' : ''}</small></span>`;
     return pt ? `<span class="xip-grup">${xip}${pt}</span>` : xip; }).join('')}${progHtml}</div>`;
 }
 function renderDiagramaInc(main) {
@@ -13542,7 +13592,7 @@ function panellHTML(inc) {
   if (formOp && formOp.tipus === 'ampliacio') formHtml = `<div class="ic-form"><h4>Ampliació de termini</h4><p class="sub">Termini actual: ${dmyhm(a.venciment)}. La decideix la seguidora; mentrestant el termini continua comptant.</p>
       <div class="f"><span class="l">Nou termini</span><input type="datetime-local" id="amp-venc" value="${aLocalDT(a.venciment)}"></div><div class="f"><span class="l">Motiu</span><textarea lang="ca" spellcheck="true" id="amp-motiu"></textarea></div>
       <div class="actions"><button class="btn" id="amp-ok">Demana</button></div></div>`;
-  return `<div class="ic-propi ${a.visible_client && !client ? 'vis' : ''}"><h3 class="ic-titol">${h(tp.nom)}${cons ? ' de ' + h(nomCurtTreballador(C.get('treballadors', a.creat_per))) : !esNomTipus(a.tipus, a.titol) ? ' · ' + h(a.titol) : ''}</h3>
+  return `<div class="ic-propi ${a.visible_client && !client ? 'vis' : ''}"><h3 class="ic-titol">${h(cons ? tp.nom : nomVistaTipus(a.tipus))}${cons ? ' de ' + h(nomCurtTreballador(C.get('treballadors', a.creat_per))) : !esNomTipus(a.tipus, a.titol) ? ' · ' + h(a.titol) : ''}</h3>
     <div class="capsal"><span>Funció <b>${h(codiDe(a))}</b></span><span>Carril <b>${h(etiquetaOpt(INC.carrils, a.carril))}</b></span><span>Estat <b>${INC.estats[ee]}</b></span>${foraTermini(a) ? '<span><b class="v-no">Fora de termini</b></span>' : ''}</div>
     <div class="ic-detall">
       ${cons || cc ? `<div class="ic-preg-gran"><span class="l">Pregunta</span>${h(a.descripcio || '')}</div>` : ''}
