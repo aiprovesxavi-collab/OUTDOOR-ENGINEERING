@@ -2,7 +2,7 @@
 <html lang="ca">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-LEDyZeZc9eiLBOYoOhAbV8Enc6lDL130rrixoMfOUrk='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co https://tile.openstreetmap.org; media-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co; connect-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co wss://rafgewuvokjldxbyiqai.supabase.co; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'self' blob:; object-src 'self' blob:; manifest-src 'self'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9XOzz8KN9W4bklreaH62rhz25zPFf+P0yoNn9a7mFC8='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co https://tile.openstreetmap.org; media-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co; connect-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co wss://rafgewuvokjldxbyiqai.supabase.co; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'self' blob:; object-src 'self' blob:; manifest-src 'self'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gestió de manteniment</title>
 <meta name="theme-color" content="#2f7d4a">
@@ -12769,7 +12769,8 @@ function entradesFil(inc, actual, opts) {
   const treb = id => { const t = id ? C.get('treballadors', id) : null; return t ? { ini: inicialsTreballador(t) || nomCurtTreballador(t), nom: nomTreballador(t) } : null; };
   const quiFa = x => x.responsable_treballador_id ? treb(x.responsable_treballador_id) : { ini: nomResponsable(x) || '?', nom: nomResponsable(x) || '' };
   const aQui = x => x.responsable_treballador_id ? (treb(x.responsable_treballador_id) || {}).ini : nomResponsable(x);
-  reportsInc(inc).forEach(r => e.push({ data: r.data_hora, ini: 'Avís', nom: quiReporta(r), text: (quiReporta(r) ? quiReporta(r) + ': ' : '') + String(r.descripcio || ''), adjunts: Array.isArray(r.adjunts) ? r.adjunts : [], que: 'Report', vis: true }));
+  // (v78) els reports: el primer és on comença la incidència
+  reportsInc(inc).forEach((r, k) => e.push({ data: r.data_hora, ini: 'Report', nom: quiReporta(r), text: (quiReporta(r) ? quiReporta(r) + ': ' : '') + String(r.descripcio || ''), adjunts: Array.isArray(r.adjunts) ? r.adjunts : [], que: k === 0 ? 'inici de la incidència' : 'Report', vis: true }));
   const tots = accionsVisibles(inc), obrir = tots.find(x => x.tipus === 'obrir');
   const seg = treb(obrir && obrir.creat_per ? obrir.creat_per : inc.seguidora_id) || { ini: '—', nom: '' };
   const adjObrir = obrir && Array.isArray(obrir.adjunts) ? obrir.adjunts : [];
@@ -12838,7 +12839,7 @@ function renderCodisQR(main) {
    deixen obrir les d'aquests passos. A l'oficina, l'enllaç es gestiona des de la fitxa del contacte (QUI · ON › Contactes).
    ===================================================================== */
 const PORTAL_KEY = 'outdoor_portal_clau';
-const PORTAL = { dades: null, estat: 'obertes', lloc: '', q: '', inc: null };
+const PORTAL = { dades: null, estat: 'obertes', client: '', q: '', inc: null };
 const portalDesat = () => { try { return localStorage.getItem(PORTAL_KEY) || ''; } catch (e) { return ''; } };
 const desaPortal = t => { try { if (t) localStorage.setItem(PORTAL_KEY, t); else localStorage.removeItem(PORTAL_KEY); } catch (e) { /* sense emmagatzematge: només aquesta vegada */ } };
 const clauPortalUrl = () => { const m = /^#portal=([0-9a-f]{64})$/i.exec(location.hash || ''); return m ? m[1].toLowerCase() : null; };
@@ -12893,8 +12894,8 @@ function situacioPortal(i) {
 const darrerCanviPortal = i => [i.data_obertura, i.data_tancament, ...(i.passos || []).flatMap(p => [p.creat_el, p.finalitzada_el]), ...(i.avisos || []).map(a => a.data)]
   .filter(Boolean).map(String).sort().pop() || '';
 const llocPortal = i => [i.lloc && i.lloc.nom, i.lloc && [i.lloc.adreca, i.lloc.poblacio].filter(Boolean).join(', ')].filter(Boolean).join(' — ');
-// (v77) el codi (el nom del lloc, p. ex. «G2-CF») i el client, sense l'adreça; i l'etiqueta oberta / tancada
-const clientPortalHTML = i => { const codi = (i.lloc && i.lloc.nom) || '', cl = i.client || ''; return [codi ? `<b>${h(codi)}</b>` : '', cl && cl !== codi ? h(cl) : ''].filter(Boolean).join(' — '); };
+// (v78) el número de client (codi_client, si en té) i el nom del client; el lloc no (el seu nom és un codi intern); i l'etiqueta oberta / tancada
+const clientPortalHTML = i => { const codi = String(i.client_codi || '').trim(), cl = i.client || ''; return [codi ? `<b>${h(codi)}</b>` : '', h(cl)].filter(Boolean).join(' — '); };
 const estatPortalHTML = i => `<span class="pt-estat ${i.estat}">${i.estat === 'oberta' ? 'Oberta' : 'Tancada'}</span>`;
 
 function renderPortal() {
@@ -12906,17 +12907,17 @@ function renderPortal() {
   const peu = `<footer class="pt-peu">Només de consulta${e.telefon || e.email ? ': per a qualsevol cosa, truqueu-nos' + (e.telefon ? ` al <a href="tel:${h(String(e.telefon).replace(/\s+/g, ''))}">${h(e.telefon)}</a>` : '') + (e.email ? `${e.telefon ? ' o escriviu-nos a' : ' escriviu-nos a'} <a href="mailto:${h(e.email)}">${h(e.email)}</a>` : '') : ''}.</footer>`;
   if (inc) { $('#app').innerHTML = `<div class="portal">${cap}${detallPortalHTML(inc)}${peu}</div>`; bindPortal(); ompleMiniatures($('#app')); return; }
   const n = k => totes.filter(i => k === 'totes' || (k === 'obertes') === (i.estat === 'oberta')).length;
-  const llocs = [...new Set(totes.map(i => (i.lloc && i.lloc.nom) || ''))].filter(Boolean).sort((a, b) => a.localeCompare(b, 'ca'));
-  const clientDe = {}; totes.forEach(i => { if (i.lloc && i.lloc.nom && i.client) clientDe[i.lloc.nom] = i.client; });
+  const clients = [...new Set(totes.map(i => i.client || ''))].filter(Boolean).sort((a, b) => a.localeCompare(b, 'ca'));
+  const codiDe = {}; totes.forEach(i => { if (i.client && String(i.client_codi || '').trim()) codiDe[i.client] = String(i.client_codi).trim(); });
   const q = PORTAL.q.trim().toLowerCase();
   const vis = totes.filter(i => (PORTAL.estat === 'totes' || (PORTAL.estat === 'obertes') === (i.estat === 'oberta'))
-    && (!PORTAL.lloc || (i.lloc && i.lloc.nom) === PORTAL.lloc)
-    && (!q || [i.numero, i.titol, i.client, llocPortal(i)].join(' ').toLowerCase().includes(q)))
+    && (!PORTAL.client || i.client === PORTAL.client)
+    && (!q || [i.numero, i.titol, i.client, i.client_codi].join(' ').toLowerCase().includes(q)))
     .sort((a, b) => (a.estat === 'oberta' ? 0 : 1) - (b.estat === 'oberta' ? 0 : 1) || darrerCanviPortal(b).localeCompare(darrerCanviPortal(a)));
   $('#app').innerHTML = `<div class="portal">${cap}
     <div class="pt-filtres">
       ${[['obertes', 'Obertes'], ['tancades', 'Tancades'], ['totes', 'Totes']].map(([k, t]) => `<button type="button" data-pt-estat="${k}" class="${PORTAL.estat === k ? 'on' : ''}">${t} <span>${n(k)}</span></button>`).join('')}
-      ${llocs.length > 1 ? `<select id="pt-lloc"><option value="">Tots els clients (${llocs.length})</option>${llocs.map(l => `<option value="${h(l)}" ${PORTAL.lloc === l ? 'selected' : ''}>${h(l)}${clientDe[l] && clientDe[l] !== l ? ' — ' + h(clientDe[l]) : ''}</option>`).join('')}</select>` : ''}
+      ${clients.length > 1 ? `<select id="pt-client"><option value="">Tots els clients (${clients.length})</option>${clients.map(c => `<option value="${h(c)}" ${PORTAL.client === c ? 'selected' : ''}>${codiDe[c] ? h(codiDe[c]) + ' — ' : ''}${h(c)}</option>`).join('')}</select>` : ''}
       <input type="search" id="pt-q" placeholder="Cerca…" value="${h(PORTAL.q)}">
       <button type="button" class="pt-actualitza" id="pt-actualitza" title="Torna a carregar">↻ Actualitza</button>
     </div>
@@ -12932,9 +12933,12 @@ function renderPortal() {
 // buida (si no n'hi ha cap d'obert, una fila «Ara» a dalt); els passats, en un color més suau.
 function detallPortalHTML(i) {
   const s = situacioPortal(i), actual = pasActualPortal(i), ev = [];
-  (i.avisos || []).forEach(a => ev.push({ data: a.data, que: 'Avís' + (a.qui ? ' · ' + a.qui : ''), text: a.descripcio, adjunts: a.adjunts, fet: true }));
-  if (i.descripcio || (i.adjunts_obertura || []).length) ev.push({ data: i.data_obertura, que: 'Obertura de la incidència', text: i.descripcio, adjunts: i.adjunts_obertura, fet: true });
-  (i.passos || []).forEach(p => {
+  // (v78) els reports (el primer és on comença tot) i l'obertura, sempre
+  (i.avisos || []).forEach(a => ev.push({ data: a.data, que: 'Report' + (a.qui ? ' ' + deNom(a.qui) : ''), text: a.descripcio, adjunts: a.adjunts, fet: true }));
+  ev.push({ data: i.data_obertura, que: 'Obertura de la incidència', text: i.descripcio, adjunts: i.adjunts_obertura, fet: true });
+  // (v78) el tancament ja surt a baix (amb el motiu i el resultat): el pas «Tancar incidència» d'aquest tancament, no
+  const ultimTancar = i.estat === 'tancada' ? [...(i.passos || [])].reverse().find(p => p.tipus === 'tancar') : null;
+  (i.passos || []).filter(p => p !== ultimTancar).forEach(p => {
     const fet = p.estat === 'finalitzada', qui = p.carril === 'client' ? 'Client' + (p.contacte ? ' · ' + p.contacte : '') : (CARRIL_PORTAL[p.carril] || '');
     const estat = fet ? 'fet el ' + dmyhm(p.finalitzada_el || p.creat_el) : p.carril === 'client' ? 'esperant la vostra resposta' : futur(p.inici) ? 'programat' : p.estat === 'en_curs' ? 'en curs' : 'pendent';
     const resultat = [p.decisio ? DECISIO_PORTAL[p.decisio] || p.decisio : '', p.resultat || ''].filter(Boolean).join(': ');
@@ -12944,6 +12948,7 @@ function detallPortalHTML(i) {
   const quan = x => { const t = Date.parse(x.data || ''); return isNaN(t) ? 0 : t; };
   ev.forEach((x, k) => { x.k = k; });
   ev.sort((a, b) => quan(b) - quan(a) || b.k - a.k);   // el més recent, a dalt
+  if (ev.length) ev[ev.length - 1].inici = true;   // (v78) a baix de tot, on comença: el primer report (o l'obertura)
   if (i.estat !== 'tancada' && !actual) ev.unshift({ que: s.text, ara: true, araSol: true });   // oberta, sense cap pas obert: on som ara
   const classe = x => [x.ara ? 'ara' : x.fet ? 'passat' : 'pendent', x.client ? 'vostra' : '', x.tanca ? 'tanca' : ''].filter(Boolean).join(' ');
   return `<a href="#" class="pt-torna" id="pt-torna">← Totes les incidències</a>
@@ -12953,7 +12958,7 @@ function detallPortalHTML(i) {
     <div class="pt-situacio ${s.cl}"><b>Ara:</b> ${h(s.text)}</div>
     <h3>Com ha anat <span class="pt-h3-nota">· el més recent, a dalt</span></h3>
     <ol class="pt-fil">${ev.map((x, k) => `<li class="${classe(x)}">${k < ev.length - 1 ? '<span class="pt-fletxa" aria-hidden="true"></span>' : ''}
-        <div class="pt-fil-cap"><span class="pt-fil-data">${x.araSol ? 'Ara' : dmyhm(x.data)}</span><b>${h(x.que)}</b>${x.qui ? ` <span class="pt-qui-fa">${h(x.qui)}</span>` : ''}${x.estat ? `<span class="pt-fil-estat">${h(x.estat)}</span>` : ''}</div>
+        <div class="pt-fil-cap"><span class="pt-fil-data">${x.araSol ? 'Ara' : dmyhm(x.data)}</span><b>${x.inici ? 'Inici · ' : ''}${h(x.que)}</b>${x.qui ? ` <span class="pt-qui-fa">${h(x.qui)}</span>` : ''}${x.estat ? `<span class="pt-fil-estat">${h(x.estat)}</span>` : ''}</div>
         ${x.text ? `<div class="pt-fil-text">${h(x.text)}</div>` : ''}
         ${x.resultat ? `<div class="pt-fil-res"><b>Resultat:</b> ${h(x.resultat)}</div>` : ''}
         ${x.obs ? `<div class="pt-fil-text">${h(x.obs)}</div>` : ''}
@@ -12973,7 +12978,7 @@ function bindPortal() {
   const torna = $('#pt-torna');
   if (torna) torna.addEventListener('click', ev => { ev.preventDefault(); if (history.state && history.state.portalInc) history.back(); else { PORTAL.inc = null; renderPortal(); } });
   document.querySelectorAll('[data-pt-estat]').forEach(b => b.addEventListener('click', () => { PORTAL.estat = b.dataset.ptEstat; renderPortal(); }));
-  const ll = $('#pt-lloc'); if (ll) ll.addEventListener('change', () => { PORTAL.lloc = ll.value; renderPortal(); });
+  const cl = $('#pt-client'); if (cl) cl.addEventListener('change', () => { PORTAL.client = cl.value; renderPortal(); });
   const q = $('#pt-q'); if (q) q.addEventListener('input', () => { PORTAL.q = q.value; const pos = q.selectionStart; renderPortal(); const q2 = $('#pt-q'); if (q2) { q2.focus(); try { q2.setSelectionRange(pos, pos); } catch (e) { /* */ } } });
   const act = $('#pt-actualitza');
   if (act) act.addEventListener('click', async () => { act.disabled = true; act.textContent = 'Carregant…'; try { await carregaPortal(); } catch (err) { errorPortal(err); } });
@@ -13099,6 +13104,59 @@ function pressupostosDelLloc(inc) {
     .forEach(p => out.push({ taula: 'pressupostos_agrupacio', id: p.id, data: p.data, text: (p.numero || 'esborrany') + ' · manteniment ' + inclouText(p) + (p.pdf ? '' : ' (sense PDF: es genera)'), path: p.pdf, nom: (p.numero || 'pressupost-' + p.id) + ' manteniment' }));
   return out.sort((a, b) => String(b.data || '').localeCompare(String(a.data || '')));
 }
+// (v78) els informes desats del lloc de la incidència (amb PDF o per fer-lo), per vincular-los a una acció com els pressupostos
+function informesDelLloc(inc) {
+  return C.rows('informes_lloc').filter(r => r.actiu && Number(r.lloc_id) === Number(inc.lloc_id))
+    .map(r => ({ id: r.id, data: r.data, text: (r.titol || 'Informe') + (r.concepte ? ' · ' + r.concepte : '') + (r.pdf ? '' : ' (sense PDF: es genera)'), path: r.pdf }))
+    .sort((a, b) => String(b.data || '').localeCompare(String(a.data || '')));
+}
+// (v78) «Elaborar pressupost» porta el pressupost: un de desat (vinculat) o un PDF pujat
+const tePressupostAdjunt = a => (Array.isArray(a.adjunts) ? a.adjunts : []).some(x => x && (x.pressupost || x.tipus === 'document' || /\.pdf$/i.test(String(x.path || ''))));
+// (v78) els pressupostos i els informes desats es carreguen el primer cop que calen (a l'app no hi són de sortida)
+let docsIncCarregant = false;
+function asseguraDocsInc() {
+  const falten = ['pressupostos_tasca', 'pressupostos_agrupacio', 'informes_lloc'].filter(t => !cache[t]);
+  if (!falten.length || docsIncCarregant) return;
+  docsIncCarregant = true;
+  Promise.all(falten.map(t => loadTable(t).catch(() => { cache[t] = cache[t] || []; }))).then(() => { docsIncCarregant = false; renderMain(); });
+}
+// (v78) vincular a l'acció un pressupost desat del lloc (només a «Elaborar pressupost») o un informe desat del lloc (a qualsevol)
+function vinculaDocsHTML(inc, a, app) {
+  asseguraDocsInc();
+  const ja = new Set((Array.isArray(a.adjunts) ? a.adjunts : []).map(x => x && x.path).filter(Boolean));
+  const pres = a.tipus === 'pressupost' ? pressupostosDelLloc(inc).filter(p => !ja.has(p.path)) : [];
+  const infs = informesDelLloc(inc).filter(p => !ja.has(p.path));
+  const camp = (l, sel, cos, hint) => app ? `<div class="ao-bloc"><div class="f"><span class="l">${l}</span>${sel.replace('>', '>' + cos)}${hint ? `<span class="hint">${hint}</span>` : ''}</div></div>`
+    : `<div><span class="l">${l}</span>${sel.replace('>', '>' + cos)}${hint ? `<span class="hint">${hint}</span>` : ''}</div>`;
+  const falta = a.tipus === 'pressupost' && a.estat !== 'finalitzada' && !tePressupostAdjunt(a);
+  return (falta ? `<p class="v-no ic-falta-pres">Cal adjuntar-hi el pressupost per poder finalitzar: tria’l aquí${app ? '' : ' sota'} o puja’l com a document.</p>` : '')
+    + (pres.length ? camp('Pressupost desat d’aquest lloc', '<select id="adj-pressupost" style="width:100%"></select>',
+      `<option value="">Vincula un pressupost desat…</option>${pres.map(p => `<option value="${p.taula}:${p.id}">${dmy(p.data)} · ${h(p.text)}</option>`).join('')}`, 'el PDF del pressupost queda adjunt a l’acció: el veuen l’oficina, els tècnics, els operaris i el client') : '')
+    + (infs.length ? camp('Informe desat d’aquest lloc', '<select id="adj-informe" style="width:100%"></select>',
+      `<option value="">Vincula un informe desat…</option>${infs.map(p => `<option value="${p.id}">${dmy(p.data)} · ${h(p.text)}</option>`).join('')}`, 'el PDF de l’informe queda adjunt a l’acció') : '');
+}
+function bindVinculaDocs(inc, a, cont, err, abans) {
+  const t = trebInc();
+  const vincula = (sel, fer) => { if (!sel) return; sel.addEventListener('change', async () => {
+    if (!sel.value) return; sel.disabled = true;
+    try {
+      if (abans) abans();
+      const v = await fer(sel.value), ara = C.get('incidencia_accions', a.id) || a;
+      const r = await sb.from('incidencia_accions').update({ adjunts: [...(Array.isArray(ara.adjunts) ? ara.adjunts : []), v.adj] }).eq('id', a.id); if (r.error) throw r.error;
+      await eventInc(inc.id, a.id, 'adjunts', v.text + ' vinculat'); await recarregaInc(); toast(v.toast); renderMain();
+    } catch (e) { sel.disabled = false; err(friendly(e), sel); }
+  }); };
+  vincula(cont.querySelector('#adj-pressupost'), async val => {
+    const [taula, id] = val.split(':'); let pr = C.get(taula, Number(id)); if (!pr) throw new Error('No trobo el pressupost.');
+    if (!pr.pdf) { toast('Generant el PDF del pressupost…'); if (taula === 'pressupostos_tasca') await generaPdfPressupost(pr.id, { obrir: false }); else await generaPdfPressupostAgrupacio(pr.id, { obrir: false }); pr = C.get(taula, Number(id)); }
+    return { adj: { path: pr.pdf, nom: (pr.numero || 'pressupost-' + pr.id) + '.pdf', tipus: 'document', pressupost: taula + ':' + pr.id, per: t ? t.id : null }, text: 'Pressupost ' + (pr.numero || pr.id), toast: 'Pressupost vinculat a l’acció' };
+  });
+  vincula(cont.querySelector('#adj-informe'), async val => {
+    let inf = C.get('informes_lloc', Number(val)); if (!inf) throw new Error('No trobo l’informe.');
+    if (!inf.pdf) { toast('Generant el PDF de l’informe…'); await generaPdfInforme(inf.id, { obrir: false }); inf = C.get('informes_lloc', Number(val)); }
+    return { adj: { path: inf.pdf, nom: (inf.titol || 'Informe').replace(/[\\/:*?"<>|]+/g, '-') + '.pdf', tipus: 'document', informe: inf.id, per: t ? t.id : null }, text: 'Informe «' + (inf.titol || inf.id) + '»', toast: 'Informe vinculat a l’acció' };
+  });
+}
 // de qui depèn el següent pas: les accions obertes, per venciment
 function araDepenHTML(inc, acc) {
   const totes = acc.filter(a => a.estat !== 'finalitzada'), obertes = totes.filter(activa).sort((a, b) => String(a.venciment || '9').localeCompare(String(b.venciment || '9')));
@@ -13153,8 +13211,11 @@ function renderDiagramaInc(main) {
       <button class="btn ghost small" id="inc-galeria">Fotos i documents (${nAdj})</button>
       ${!extern ? enllacCorreuReport(inc) : ''}
       <button class="btn ghost small" id="inc-print">Imprimeix</button>
-      ${!extern ? `<details class="ic-hist noprint" style="margin:0"><summary>Historial (${events.length})</summary>
-        <table class="tbl informe" style="font-size:12.5px"><tbody>${events.map(e => `<tr><td>${dmyhm(e.data)}</td><td>${h(nomCurtTreballador(C.get('treballadors', e.treballador_id)))}</td><td>${h(e.tipus)}</td><td>${h(e.detall || '')}</td></tr>`).join('')}</tbody></table></details>` : ''}
+      ${!extern ? (() => { const files = [...events.map(e => ({ d: e.data, html: `<tr><td>${dmyhm(e.data)}</td><td>${h(nomCurtTreballador(C.get('treballadors', e.treballador_id)))}</td><td>${h(e.tipus)}</td><td>${h(e.detall || '')}</td></tr>` })),
+          ...reports.map((r, k) => ({ d: r.data_hora, html: `<tr class="ic-hist-report"><td>${dmyhm(r.data_hora)}</td><td>${h(quiReporta(r))}</td><td>${k === 0 ? 'report · inici' : 'report'}</td><td>${h(r.descripcio || '')}</td></tr>` }))]
+          .sort((x, y) => String(y.d || '').localeCompare(String(x.d || '')));   // (v78) amb els reports: a baix de tot, on comença
+        return `<details class="ic-hist noprint" style="margin:0"><summary>Historial (${files.length})</summary>
+        <table class="tbl informe" style="font-size:12.5px"><tbody>${files.map(x => x.html).join('')}</tbody></table></details>`; })() : ''}
     </div>
     <div id="ferr"></div>
     <div class="ic-diagrama" id="ic-diagrama"><div class="ic-zoomwrap" id="ic-zoomwrap"><div class="ic-zoom" id="ic-zoom"><div class="ic-grid" id="ic-grid">${capcaleres}${fons}${cossos}</div><svg class="ic-fletxes" id="ic-fletxes"></svg></div></div></div>
@@ -13238,8 +13299,13 @@ const participaInc = (inc, t) => !!t && (Number(inc.seguidora_id) === t.id || C.
   || C.rows('incidencia_reports').some(r => Number(r.incidencia_id) === inc.id && [r.treballador_comunica_id, r.registrat_per].some(x => Number(x) === t.id)));
 // línia de temps de tota la incidència per a l'app: totes les accions, de la més nova a la més antiga, amb el color del carril
 function liniaTempsIncHTML(inc, t) {
-  const acc = ordenaAccions(accionsVisibles(inc));
-  if (!acc.length) return '';
+  const acc = ordenaAccions(accionsVisibles(inc)), reps = reportsInc(inc);
+  if (!acc.length && !reps.length) return '';
+  // (v78) els reports, amb les accions per data (el més nou a dalt): el primer, a baix de tot, és on comença tot
+  const filaReport = (r, k) => `<div class="ic-targeta ic-report" style="border-left-color:var(--ink-3)">
+      <span class="l">${k === 0 ? 'Inici · ' : ''}Report · ${dmyhm(r.data_hora)}</span><br><b>Report ${h(deNom(quiReporta(r) || '—'))}</b>
+      ${r.descripcio ? `<div class="res">${h(String(r.descripcio).slice(0, 240))}</div>` : ''}${Array.isArray(r.adjunts) && r.adjunts.length ? `<div class="ic-thumbs">${miniaturesHTML(r.adjunts, 4)}</div>` : ''}
+    </div>`;
   const fila = a => { const ee = estatEfectiu(a), meva = t && (Number(a.responsable_treballador_id) === t.id || Number(a.gestor_id) === t.id);
     return `<div class="ic-targeta ${meva ? 'meva' : ''} ${foraTermini(a) && a.estat !== 'finalitzada' ? 'fora' : ''}" style="border-left-color:${colorCarril(a.carril)}">
       <span class="l">${h(etiquetaOpt(INC.carrils, a.carril))} · ${dmyhm(a.creat_el)}</span><br>
@@ -13247,7 +13313,8 @@ function liniaTempsIncHTML(inc, t) {
       <span class="pill e-${ee}">${INC.estats[ee]}</span>${a.es_peticio && !esConsulta(a) ? ' <span class="pill dep">petició</span>' : ''}${a.estat === 'finalitzada' ? ` <span class="hint">feta el ${dmyhm(a.finalitzada_el)}</span>` : (a.venciment ? ` <span class="${foraTermini(a) ? 'v-no' : 'hint'}">venç ${dmyhm(a.venciment)}</span>` : '')}
       ${a.descripcio ? `<div class="res">${h(String(a.descripcio).slice(0, 240))}</div>` : ''}${a.resultat && a.estat === 'finalitzada' ? `<div class="res"><b>${a.es_peticio ? 'Resposta' : 'Resultat'}:</b> ${h(String(a.resultat).slice(0, 300))}</div>` : ''}
     </div>`; };
-  return acc.map(fila).join('');
+  return [...acc.map(a => ({ d: a.creat_el, n: 1, html: fila(a) })), ...reps.map((r, k) => ({ d: r.data_hora, n: 0, html: filaReport(r, k) }))]
+    .map((x, k) => ({ ...x, k })).sort((x, y) => String(y.d || '').localeCompare(String(x.d || '')) || (y.n - x.n) || (x.k - y.k)).map(x => x.html).join('');
 }
 function renderAccioOperari(main) {
   const st = state.inc, inc = C.get('incidencies', st.id), t = trebInc();
@@ -13323,6 +13390,8 @@ function accioOperariHTML(inc, a) {
   if (potConsultarClient(inc)) html.push(consultaClientAppHTML(inc, a.id));   // (v65) si la fas d'aquí, aquesta acció queda finalitzada
   // (v65) TRASPASSA-LA (F2F): un tècnic o l'oficina passa la seva acció a un altre tècnic o a l'oficina
   if (perActuar && Number(a.responsable_treballador_id) === (t || {}).id && potTraspassar(inc, a)) html.push(traspasAppHTML(inc, a));
+  // (v78) un pressupost (a «Elaborar pressupost») o un informe desats del lloc, per vincular-los (els tècnics; els operaris, no)
+  if (potPujarAdj(inc, a) && (trebInc() || {}).rol !== 'operari') html.push(vinculaDocsHTML(inc, a, true));
   // les fotos i els vídeos: un sol lloc (les antigues del full de treball s'hi veuen també)
   html.push(caixaMediaHTML(a, potPujarAdj(inc, a), { extres: full && Array.isArray(full.adjunts) ? full.adjunts : [] }));
   // FULL DE TREBALL (opcional: només si cal apuntar-hi jornades o material)
@@ -13357,6 +13426,7 @@ function bindAccioOperari(inc, a, main) {
     const r = v('fin-resultat'), c = v('cons-text'), q = v('cons-resposta') != null ? v('cons-resposta') : v('cc-resposta'), d = v('fin-decisio');
     if (r == null && c == null && q == null) return; st.form = Object.assign(st.form && st.form.accio === a.id ? st.form : { accio: a.id }, r != null ? { resultat: r } : {}, c != null ? { text: c } : {}, q != null ? { resposta: q } : {}, d != null ? { decisio: d } : {}); };
   main.querySelectorAll('[data-retira]').forEach(el => el.addEventListener('click', async e => { e.preventDefault(); const x = C.get('incidencia_accions', Number(el.dataset.retira)); if (x) await retiraAccio(inc, x); }));
+  bindVinculaDocs(inc, a, main, err, desaEscrit);   // (v78) pressupostos i informes desats
   const desf = $('#ao-desfes'); if (desf) desf.addEventListener('click', async e => { e.preventDefault(); try { await desfesFinalitzat(inc, a); st.form = null; toast(esConsulta(a) || a.es_peticio ? 'La resposta torna a estar oberta' : 'Desfet: l’acció torna a estar oberta'); renderMain(); } catch (e2) { err(friendly(e2), desf); } });
   const co = $('#cons-obre'); if (co) co.addEventListener('click', () => { desaEscrit(); st.form = Object.assign(st.form && st.form.accio === a.id ? st.form : { accio: a.id }, { tipus: 'consulta' }); renderMain(); const tx = $('#cons-text'); if (tx) { tx.focus(); if (tx.scrollIntoView) tx.scrollIntoView({ block: 'center' }); } });
   const cc = $('#cons-cancel'); if (cc) cc.addEventListener('click', e => { e.preventDefault(); desaEscrit(); if (st.form) { st.form.tipus = null; st.form.text = ''; } renderMain(); });
@@ -13494,7 +13564,7 @@ function panellHTML(inc) {
     </div></div>
     ${(() => { if (client) return ''; const fil = filIncHTML(inc, sobre ? [a, sobre] : a); return fil ? `<div class="ic-fil"><span class="l">Fins ara</span>${fil}</div>` : ''; })()}
     <div class="ic-detall">
-      ${potActuar && a.tipus === 'pressupost' && pressupostosDelLloc(inc).length ? `<div><span class="l">Pressupost desat d’aquest lloc</span><select id="adj-pressupost" style="width:100%"><option value="">Vincula un pressupost desat…</option>${pressupostosDelLloc(inc).filter(p => !(a.adjunts || []).some(x => x.path && x.path === p.path)).map(p => `<option value="${p.taula}:${p.id}">${dmy(p.data)} · ${h(p.text)}</option>`).join('')}</select><span class="hint">el PDF del pressupost queda adjunt a l’acció sense haver-lo de pujar</span></div>` : ''}
+      ${potActuar ? vinculaDocsHTML(inc, a, false) : ''}
     </div>
     ${caixaMediaHTML(a, !client && potPujarAdj(inc, a), { classe: 'ic-docs', titol: false, cats: !cons, boto: cons ? 'Afegeix una foto o un document a la consulta' : 'Afegeix fotos, vídeos o documents', buit: cons ? '' : '<div class="ic-docs"><span class="hint">Cap foto ni document en aquesta acció.</span></div>' })}
     ${formOp && formOp.tipus !== 'finalitza' ? '' : (ops ? `<div class="actions ic-ops">${ops}</div>` : '')}
@@ -13634,17 +13704,7 @@ function bindPanell(inc) {
       await recarregaInc(); toast(dec === 'aprovada' ? 'Ampliació aprovada' : 'Ampliació rebutjada'); renderMain();
     } catch (e) { errorInc(friendly(e)); }
   }));
-  const adjP = $('#adj-pressupost'); if (adjP) adjP.addEventListener('change', async () => {
-    const a = C.get('incidencia_accions', st.sel), [taula, id] = adjP.value.split(':'); if (!taula) return;
-    adjP.disabled = true;
-    try {
-      let pr = C.get(taula, Number(id)); if (!pr) throw new Error('No trobo el pressupost.');
-      if (!pr.pdf) { toast('Generant el PDF del pressupost…'); if (taula === 'pressupostos_tasca') await generaPdfPressupost(pr.id, { obrir: false }); else await generaPdfPressupostAgrupacio(pr.id, { obrir: false }); pr = C.get(taula, Number(id)); }
-      const nou = { path: pr.pdf, nom: (pr.numero || 'pressupost-' + pr.id) + '.pdf', tipus: 'document', pressupost: taula + ':' + pr.id, per: t ? t.id : null };
-      const r = await sb.from('incidencia_accions').update({ adjunts: [...(a.adjunts || []), nou] }).eq('id', a.id); if (r.error) throw r.error;
-      await eventInc(inc.id, a.id, 'adjunts', 'Pressupost ' + (pr.numero || pr.id) + ' vinculat'); await recarregaInc(); toast('Pressupost vinculat a l’acció'); desaForm(); renderMain();
-    } catch (e) { adjP.disabled = false; errorInc(friendly(e)); }
-  });
+  { const a = C.get('incidencia_accions', st.sel); if (a) bindVinculaDocs(inc, a, p, m => errorInc(m), () => desaForm()); }   // (v78) pressupostos i informes desats
   p.querySelectorAll('[data-adj-fitxers]').forEach(adj => adj.addEventListener('change', async () => {
     const a = C.get('incidencia_accions', st.sel), fitxers = [...adj.files]; if (!fitxers.length) return;
     try { desaForm(); const n = await afegeixAdjuntsAccio(inc, a, fitxers, adj.dataset.cat || null); toast(n + (n === 1 ? ' fitxer pujat' : ' fitxers pujats')); renderMain(); }
@@ -14131,6 +14191,7 @@ function consultaClientAccioHTML(inc, a) {
    torna a qui la va encarregar; una consulta contestada torna la feina a qui la va fer; el pressupost va al client. Torna què ha passat. */
 async function finalitzaAccio(inc, a, o) {
   o = o || {};
+  if (a.tipus === 'pressupost' && !o.passa && !tePressupostAdjunt(a)) throw new Error('Cal adjuntar-hi el pressupost abans de finalitzar «' + nomTipus('pressupost') + '»: tria’l a «Pressupost desat d’aquest lloc» o puja’l com a document.');   // (v78)
   const t = trebInc(), ara = new Date().toISOString();
   let resultat = String(o.resultat || '').trim();
   const fullA = !a.es_peticio ? fullDeAccio(a) : null, fullAmbJornades = !!fullA && jornadesFull(fullA.id).length > 0;
