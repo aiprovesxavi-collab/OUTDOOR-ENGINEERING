@@ -2,7 +2,7 @@
 <html lang="ca">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-meMaVe8cL9AfMN+zNEXDIBc8ZDEZCHQMrqsFIUgCw+8='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co https://tile.openstreetmap.org; media-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co; connect-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co wss://rafgewuvokjldxbyiqai.supabase.co; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'self' blob:; object-src 'self' blob:; manifest-src 'self'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-jNyzr8ygBMCPdEHMcbAYpEGB0bW0ScR/aWz10jD6t3E='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co https://tile.openstreetmap.org; media-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co; connect-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co wss://rafgewuvokjldxbyiqai.supabase.co; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'self' blob:; object-src 'self' blob:; manifest-src 'self'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gestió de manteniment</title>
 <meta name="theme-color" content="#2f7d4a">
@@ -509,6 +509,13 @@
   .portal .pt-det-cap{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; } .portal .pt-det-lloc{ margin:6px 0 12px; }
   .portal .pt-situacio{ background:#fff; border:1px solid var(--line); border-radius:8px; padding:10px 12px; }
   .portal .pt-situacio.tancada{ background:var(--green-2); border-color:var(--green-2); }
+  /* (v80) els pressupostos i els informes de la incidència */
+  .portal .pt-docs{ display:flex; flex-direction:column; gap:8px; margin:12px 0 4px; }
+  .portal .pt-doc{ display:block; padding:10px 12px; border-radius:8px; border:1px solid #bcdcc6; background:#eef7f0; color:var(--ink); text-decoration:none; }
+  .portal .pt-doc.informe{ border-color:#c3d3e8; background:#eef3fa; }
+  .portal .pt-doc-t{ display:block; font-size:12px; font-weight:800; letter-spacing:.07em; text-transform:uppercase; color:#1f6b3a; }
+  .portal .pt-doc.informe .pt-doc-t{ color:#24507e; }
+  .portal .pt-doc-nom{ font-weight:600; overflow-wrap:anywhere; } .portal .pt-doc-data{ display:block; color:var(--ink-2); font-size:13px; margin-top:2px; }
   .portal .pt-fil{ list-style:none; padding:0; margin:0 0 0 7px; border-left:2px solid var(--line-2); }
   .portal .pt-fil li{ position:relative; padding:0 0 18px 20px; }
   .portal .pt-fil li::before{ content:''; position:absolute; left:-8px; top:3px; width:14px; height:14px; border-radius:50%; background:var(--green); box-sizing:border-box; }
@@ -672,6 +679,30 @@
   .ic-capinc h1{ font-size:21px; margin:0; }
   .ic-capinc .capsal{ margin:0; }
   .ic-ara{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; margin:6px 0 8px; font-size:14px; }
+  /* (v80) els pressupostos i els informes de la incidència, a dalt */
+  .ic-docsinc{ display:flex; flex-direction:column; gap:6px; margin:4px 0 10px; max-width:820px; }
+  .ic-docinc{ position:relative; display:flex; align-items:center; flex-wrap:wrap; gap:3px 12px; padding:8px 40px 8px 12px; border-radius:8px; border:1px solid #bcdcc6; background:#eef7f0; font-size:14.5px; }
+  .ic-docinc.informe{ border-color:#c3d3e8; background:#eef3fa; }
+  .ic-docinc-t{ font-size:12px; font-weight:800; letter-spacing:.07em; color:#1f6b3a; white-space:nowrap; }
+  .ic-docinc.informe .ic-docinc-t{ color:#24507e; }
+  .ic-docinc-a{ color:var(--ink); font-weight:600; text-decoration:none; overflow-wrap:anywhere; } a.ic-docinc-a:hover{ text-decoration:underline; }
+  .ic-docinc-x{ position:absolute; right:8px; top:50%; transform:translateY(-50%); border:0; background:transparent; font-size:20px; line-height:1; color:var(--ink-3); cursor:pointer; padding:2px 4px; }
+  .ic-docinc-x:hover{ color:#b8432b; }
+  .ic-docinc-vincula{ display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; }
+  .ic-docinc-vincula select{ max-width:100%; width:auto; min-width:260px; }
+  .ic-docinc-form{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; padding:8px 12px; border:1px dashed var(--line-2); border-radius:8px; background:#fff; }
+  .ic-docinc-form-t{ flex:1 1 100%; font-size:12px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-2); }
+  .ic-docinc-nom{ display:flex; align-items:center; gap:8px; flex:1 1 260px; min-width:0; margin:0; } .ic-docinc-nom input{ flex:1 1 auto; min-width:0; }
+  .ic-docinc-et{ color:var(--ink-2); font-size:13px; } .ic-docinc-fitxer{ font-weight:600; overflow-wrap:anywhere; }
+  .ic-docinc-radio{ display:inline-flex; align-items:center; flex-wrap:wrap; gap:6px 14px; } .ic-docinc-radio label{ margin:0; padding:0; display:inline-flex; align-items:center; gap:5px; }
+  .ic-docinc-radio input[type=radio]{ margin:0; width:16px; height:16px; accent-color:var(--mode); } .ic-docinc-botons{ display:inline-flex; gap:6px; }
+  .ic-docsinc.app{ max-width:none; margin:10px 0; } .ic-docsinc.app .ic-docinc{ font-size:16px; padding:10px 40px 10px 12px; } .ic-docsinc.app .ic-docinc-x{ top:8px; transform:none; }
+  .ic-marca-doc{ display:inline-block; font-size:10.5px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:#1f6b3a; background:#e4f1e8; border-radius:8px; padding:1px 7px; margin-left:4px; vertical-align:1px; }
+  .ic-marca-doc.inf{ color:#24507e; background:#e6eef8; } .ic-docsinc.app .ic-docinc-vincula select{ width:100%; min-width:0; font-size:16px; }
+  .doc-incs .doc-incs-llista{ display:flex; flex-wrap:wrap; gap:6px; margin:2px 0 6px; }
+  .doc-inc{ display:inline-flex; align-items:center; gap:2px; padding:3px 4px 3px 10px; border:1px solid var(--line-2); border-radius:14px; background:#fff; font-size:13.5px; }
+  .doc-inc a{ color:var(--ink); text-decoration:none; } .doc-inc a:hover{ text-decoration:underline; }
+  .doc-inc button{ border:0; background:transparent; font-size:17px; line-height:1; color:var(--ink-3); cursor:pointer; padding:0 4px; } .doc-inc button:hover{ color:#b8432b; }
   .ic-ara .l{ color:var(--ink-2); }
   .ic-ara .qui{ display:inline-block; border:2px solid var(--lc, var(--ink-2)); color:var(--lc, var(--ink)); border-radius:20px; padding:3px 12px 3px 8px; font-weight:600; background:#fff; cursor:pointer; line-height:1.4; }
   .ic-ara .qui i{ display:inline-block; width:11px; height:11px; border-radius:50%; background:var(--lc, var(--ink-2)); margin-right:6px; vertical-align:-1px; }
@@ -2002,7 +2033,7 @@ const SCHEMA = {
       filtres: [{ key: 'lloc_id', tipus: 'ref', ref: 'llocs', label: 'Lloc' }, { key: 'data', tipus: 'dates', label: 'Data' }],
       obreEnCrear: 'Informe desat. Ara hi pots posar més fotos, previsualitzar el PDF o generar-lo.',
       // les fotos (amb el peu): al final de la fitxa; en un informe nou, es pugen en desar-lo; el peu es desa amb la resta
-      extrasFinal: informeFotosHTML, bindExtras: informeFotosBind, despresCrear: pujaFotosInformeNou,
+      extrasFinal: r => informeFotosHTML(r) + incidenciesDocHTML('informes_lloc', r), bindExtras: (frm, td) => { informeFotosBind(frm, td); bindIncidenciesDoc(); }, despresCrear: pujaFotosInformeNou,   // (v80) i a quines incidències és
       abansDesar: (payload, id) => { if (id && document.querySelector('#inf-fotos [data-peu]')) payload.fotos = fotosDelFormulari(C.get('informes_lloc', id)); },
       actions: r => [
         { label: 'Previsualitza el PDF', run: () => generaPdfInforme(r.id, { obrir: true, desa: false }).catch(e => showFormError(friendly(e))) },
@@ -2517,7 +2548,8 @@ const SCHEMA = {
       abansDesar: (p, id) => { if (!id) comprovaCopiaPressupost(($('#frm [name="_copia_de"]') || {}).value); },
       despresCrear: (id, p, frm) => copiaPressupostEnCrear(id, frm),
       obreEnCrear: () => { const m = copiaPressupostMsg; copiaPressupostMsg = null; return m || 'Desat. Ara pots afegir-hi les línies.'; },
-      bindExtras: frm => bindCopiaPressupost(frm),
+      bindExtras: frm => { bindCopiaPressupost(frm); bindIncidenciesDoc(); },
+      extrasFinal: r => incidenciesDocHTML('pressupostos_tasca', r),   // (v80) a quines incidències és
       actions: r => [
         { label: r.pdf ? 'Regenera el PDF' : 'Genera el PDF', run: () => generaPdfPressupost(r.id).then(() => { toast('PDF desat'); renderMain(); }).catch(e => showFormError(friendly(e))) },
         ...(r.pdf ? [{ label: 'Obre el PDF desat', noDesa: true, run: () => obreFitxer(r.pdf) }] : []),
@@ -2587,6 +2619,7 @@ const SCHEMA = {
       },
       filtres: [{ key: 'data', tipus: 'dates', label: 'Data' }, { key: 'lloc_id', tipus: 'ref', ref: 'llocs', label: 'Lloc' }],
       validate: p => (p.inclou_jardi || p.inclou_piscina || p.inclou_aigues_grises) ? null : 'Marca almenys una part: jardí, piscina o aigües grises.',
+      extrasFinal: r => incidenciesDocHTML('pressupostos_agrupacio', r), bindExtras: () => bindIncidenciesDoc(),   // (v80) a quines incidències és
       actions: r => [
         { label: r.pdf ? 'Regenera el PDF' : 'Genera el PDF', run: () => generaPdfPressupostAgrupacio(r.id).then(() => { toast('PDF desat'); renderMain(); }).catch(e => showFormError(friendly(e))) },
         ...(r.pdf ? [{ label: 'Obre el PDF desat', noDesa: true, run: () => obreFitxer(r.pdf) }] : []),
@@ -2932,6 +2965,7 @@ const SCHEMA = {
     incidencia_accions: { label: 'Accions d’incidència', nou: '', order: 'id', display: r => r.titol || '', list: ['titol'], fields: [] },
     incidencia_ampliacions: { label: 'Ampliacions de termini', nou: '', order: 'id', display: r => r.motiu || '', list: ['motiu'], fields: [] },
     incidencia_events: { label: 'Historial d’incidències', nou: '', order: 'id', display: r => r.tipus || '', list: ['tipus'], fields: [] },
+    incidencia_documents: { label: 'Pressupostos i informes de les incidències', nou: '', order: 'id', display: r => '', list: [], fields: [] },   // (v80) SQL 116
     tasques_piscina: {
       label: 'Tasques de piscina', nou: 'Nova tasca de piscina', order: 'data', desc: true,
       display: (r, L) => dmy(r.data) + ' — ' + L('piscines', r.piscina_id),
@@ -3371,7 +3405,7 @@ async function start() {
   let faltes = [];
   // per a les alarmes: l'aigua i les que ja s'han llegit, alhora que les taules (no en depenen)
   const pAigua = carregaDadesAigua(), pLlegides = sb.from('alarmes_llegides').select('clau').then(r => r, e => ({ error: e }));
-  try { faltes = await loadAll(); aplicaPanell(); }   // (v42) les regles de les incidències, del panell d'accions
+  try { faltes = await loadAll(); aplicaPanell(); await carregaDocsInc(); }   // (v42) les regles de les incidències, del panell d'accions
   catch (e) { renderLogin('No s’han pogut carregar les taules: ' + friendly(e)); return; }
   await aplicaPreusSiToca().catch(() => 0);   // (v53) els preus de tarifa programats per a avui
   await Promise.all([carregaComptaInici(), carregaAlarmes(pAigua, pLlegides).catch(() => {})]);
@@ -12390,7 +12424,7 @@ function bindPanellAccions(main) {
     } catch (e) { desa.disabled = false; showFormError(friendly(e)); }
   });
 }
-async function recarregaInc() { await Promise.all(['incidencies', 'incidencia_accions', 'incidencia_ampliacions', 'incidencia_events', 'incidencia_reports'].map(loadTable)); }
+async function recarregaInc() { await Promise.all(['incidencies', 'incidencia_accions', 'incidencia_ampliacions', 'incidencia_events', 'incidencia_reports'].map(loadTable).concat([loadTable('incidencia_documents').catch(() => {}), carregaDocsInc()])); }
 
 /* ---------- fotos lleugeres: abans de pujar-les, les fotos es redueixen (el costat llarg a 1.600 px i JPEG de qualitat 0,82; les de
    documents, a 2.200 px i 0,85, perquè es llegeixin bé). Una foto de mòbil passa d'uns 3-5 MB a uns 200-400 KB, i es veu bé a la
@@ -12616,7 +12650,7 @@ function renderIncidencies(main) {
     </div>
     ${llista.length && APP_NOMES_TASQUES ? targetesIncHTML(llista) : llista.length ? `<table class="tbl"><thead><tr><th>Número</th><th>Lloc</th><th>Títol</th><th>Seguidora</th><th>Obertura</th><th>Estat</th><th>Ara</th></tr></thead><tbody>
       ${llista.map(i => { const acc = accionsInc(i), obertes = acc.filter(a => a.estat !== 'finalitzada').sort((x, y) => (iniciFutur(x) === iniciFutur(y) ? 0 : iniciFutur(x) ? 1 : -1)), fora = obertes.filter(foraTermini).length;
-        return `<tr class="row" data-inc="${i.id}"><td>${h(i.numero)}</td><td>${h(llocInc(i).nom)} <span class="hint">${h(clientInc(i).nom || '')}</span></td><td>${h(i.titol)}</td><td>${h(nomCurtTreballador(C.get('treballadors', i.seguidora_id)))}</td><td>${dmyhm(i.data_obertura)}</td><td>${i.estat === 'oberta' ? '<span class="xip ok">oberta</span>' : '<span class="xip">tancada ' + dmy(i.data_tancament) + '</span>'}</td><td>${obertes.length ? obertes.map(a => `${pestanyaDemanant(i, a) ? '<span class="xip-grup">' : ''}<span class="xip carril ${foraTermini(a) ? 'fora' : ''} ${iniciFutur(a) ? 'prog' : ''}" style="--lc:${colorCarril(a.carril)}" title="${h(etiquetaOpt(INC.carrils, a.carril))}"><i></i>${h(nomResponsable(a))} <small>· ${h(nomTipus(a.tipus))}${iniciFutur(a) ? ' · ' + textInici(a) : ''}</small></span>${pestanyaDemanant(i, a) ? pestanyaDemanant(i, a) + '</span>' : ''}`).join(' ') : (i.estat === 'oberta' ? `<span class="xip carril" style="--lc:${colorCarril('seguidora')}" title="${h(ultimaFeta(i))}"><i></i>${h(nomCurtTreballador(C.get('treballadors', i.seguidora_id)))} <small>· cal encarregar el pas següent o tancar</small></span>` : '')}${fora ? ` <b class="v-no">${fora} fora de termini</b>` : ''}</td></tr>`; }).join('')}
+        return `<tr class="row" data-inc="${i.id}"><td>${h(i.numero)}</td><td>${h(llocInc(i).nom)} <span class="hint">${h(clientInc(i).nom || '')}</span></td><td>${h(i.titol)}${marquesDocsIncHTML(i)}</td><td>${h(nomCurtTreballador(C.get('treballadors', i.seguidora_id)))}</td><td>${dmyhm(i.data_obertura)}</td><td>${i.estat === 'oberta' ? '<span class="xip ok">oberta</span>' : '<span class="xip">tancada ' + dmy(i.data_tancament) + '</span>'}</td><td>${obertes.length ? obertes.map(a => `${pestanyaDemanant(i, a) ? '<span class="xip-grup">' : ''}<span class="xip carril ${foraTermini(a) ? 'fora' : ''} ${iniciFutur(a) ? 'prog' : ''}" style="--lc:${colorCarril(a.carril)}" title="${h(etiquetaOpt(INC.carrils, a.carril))}"><i></i>${h(nomResponsable(a))} <small>· ${h(nomTipus(a.tipus))}${iniciFutur(a) ? ' · ' + textInici(a) : ''}</small></span>${pestanyaDemanant(i, a) ? pestanyaDemanant(i, a) + '</span>' : ''}`).join(' ') : (i.estat === 'oberta' ? `<span class="xip carril" style="--lc:${colorCarril('seguidora')}" title="${h(ultimaFeta(i))}"><i></i>${h(nomCurtTreballador(C.get('treballadors', i.seguidora_id)))} <small>· cal encarregar el pas següent o tancar</small></span>` : '')}${fora ? ` <b class="v-no">${fora} fora de termini</b>` : ''}</td></tr>`; }).join('')}
     </tbody></table>` : '<div class="empty">Cap incidència amb aquests filtres.</div>'}`;
   if ($('#inc-nova')) $('#inc-nova').addEventListener('click', () => { st.vista = 'nova'; st.nova = {}; renderMain(); });
   $('#inc-estat').addEventListener('change', e => { st.filtre.estat = e.target.value; renderMain(); });
@@ -13006,6 +13040,7 @@ function detallPortalHTML(i) {
     <div class="pt-det-cap"><h2>${h(i.numero || '')} · ${h(i.titol || '')}</h2>${estatPortalHTML(i)}</div>
     <p class="pt-det-lloc">Oberta el ${dmyhm(i.data_obertura)}</p>
     <div class="pt-situacio ${s.cl}"><b>Ara:</b> ${h(s.text)}</div>
+    ${docsPortalHTML(i)}
     <h3>Com ha anat <span class="pt-h3-nota">· el més recent, a dalt</span></h3>
     <ol class="pt-fil">${ev.map((x, k) => `<li class="${classe(x)}">${k < ev.length - 1 ? '<span class="pt-fletxa" aria-hidden="true"></span>' : ''}
         <div class="pt-fil-cap"><span class="pt-fil-data">${x.araSol ? 'Ara' : dmyhm(x.data)}</span><b>${x.inici ? 'Inici · ' : ''}${h(x.que)}</b>${x.qui ? ` <span class="pt-qui-fa">${h(x.qui)}</span>` : ''}${x.estat ? `<span class="pt-fil-estat">${h(x.estat)}</span>` : ''}</div>
@@ -13145,22 +13180,7 @@ function caixaHTML(a, fila) {
     ${Array.isArray(a.adjunts) && a.adjunts.length ? `<div class="ic-thumbs">${miniaturesHTML(a.adjunts, 4)}</div>` : ''}
   </div>`;
 }
-// pressupostos desats del lloc de la incidència (de tasca i d'agrupació), per vincular-los a una acció sense tornar a pujar el fitxer
-function pressupostosDelLloc(inc) {
-  const lloc = llocInc(inc), out = [];
-  C.rows('pressupostos_tasca').filter(p => p.actiu && (Number(p.lloc_id) === Number(inc.lloc_id) || (!p.lloc_id && Number(p.client_id) === Number(lloc.client_id))))
-    .forEach(p => out.push({ taula: 'pressupostos_tasca', id: p.id, data: p.data, text: (p.numero || 'esborrany') + ' · ' + (p.titol || '') + (p.base_imponible != null ? ' · ' + eur(p.base_imponible) : '') + (p.pdf ? '' : ' (sense PDF: es genera)'), path: p.pdf, nom: (p.numero || 'pressupost-' + p.id) + ' ' + (p.titol || '') }));
-  C.rows('pressupostos_agrupacio').filter(p => p.actiu && (Number(p.lloc_id) === Number(inc.lloc_id) || (!p.lloc_id && Number(p.client_id) === Number(lloc.client_id))))
-    .forEach(p => out.push({ taula: 'pressupostos_agrupacio', id: p.id, data: p.data, text: (p.numero || 'esborrany') + ' · manteniment ' + inclouText(p) + (p.pdf ? '' : ' (sense PDF: es genera)'), path: p.pdf, nom: (p.numero || 'pressupost-' + p.id) + ' manteniment' }));
-  return out.sort((a, b) => String(b.data || '').localeCompare(String(a.data || '')));
-}
-// (v78) els informes desats del lloc de la incidència (amb PDF o per fer-lo), per vincular-los a una acció com els pressupostos
-function informesDelLloc(inc) {
-  return C.rows('informes_lloc').filter(r => r.actiu && Number(r.lloc_id) === Number(inc.lloc_id))
-    .map(r => ({ id: r.id, data: r.data, text: (r.titol || 'Informe') + (r.concepte ? ' · ' + r.concepte : '') + (r.pdf ? '' : ' (sense PDF: es genera)'), path: r.pdf }))
-    .sort((a, b) => String(b.data || '').localeCompare(String(a.data || '')));
-}
-// (v78) «Elaborar pressupost» porta el pressupost: un de desat (vinculat) o un PDF pujat
+// (v78) «Elaborar pressupost» porta el pressupost: un PDF adjunt a l'acció (o, v80, un pressupost vinculat a la incidència)
 const tePressupostAdjunt = a => (Array.isArray(a.adjunts) ? a.adjunts : []).some(x => x && (x.pressupost || x.tipus === 'document' || /\.pdf$/i.test(String(x.path || ''))));
 // (v78) els pressupostos i els informes desats es carreguen el primer cop que calen (a l'app no hi són de sortida)
 let docsIncCarregant = false;
@@ -13170,42 +13190,201 @@ function asseguraDocsInc() {
   docsIncCarregant = true;
   Promise.all(falten.map(t => loadTable(t).catch(() => { cache[t] = cache[t] || []; }))).then(() => { docsIncCarregant = false; renderMain(); });
 }
-// (v78) vincular a l'acció un pressupost desat del lloc (només a «Elaborar pressupost») o un informe desat del lloc (a qualsevol)
-function vinculaDocsHTML(inc, a, app) {
-  asseguraDocsInc();
-  const ja = new Set((Array.isArray(a.adjunts) ? a.adjunts : []).map(x => x && x.path).filter(Boolean));
-  const pres = a.tipus === 'pressupost' ? pressupostosDelLloc(inc).filter(p => !ja.has(p.path)) : [];
-  const infs = informesDelLloc(inc).filter(p => !ja.has(p.path));
-  const camp = (l, sel, cos, hint) => app ? `<div class="ao-bloc"><div class="f"><span class="l">${l}</span>${sel.replace('>', '>' + cos)}${hint ? `<span class="hint">${hint}</span>` : ''}</div></div>`
-    : `<div><span class="l">${l}</span>${sel.replace('>', '>' + cos)}${hint ? `<span class="hint">${hint}</span>` : ''}</div>`;
-  const falta = a.tipus === 'pressupost' && a.estat !== 'finalitzada' && !tePressupostAdjunt(a);
-  return (falta ? `<p class="v-no ic-falta-pres">Cal adjuntar-hi el pressupost per poder finalitzar: tria’l aquí${app ? '' : ' sota'} o puja’l com a document.</p>` : '')
-    + (pres.length ? camp('Pressupost desat d’aquest lloc', '<select id="adj-pressupost" style="width:100%"></select>',
-      `<option value="">Vincula un pressupost desat…</option>${pres.map(p => `<option value="${p.taula}:${p.id}">${dmy(p.data)} · ${h(p.text)}</option>`).join('')}`, 'el PDF del pressupost queda adjunt a l’acció: el veuen l’oficina, els tècnics, els operaris i el client') : '')
-    + (infs.length ? camp('Informe desat d’aquest lloc', '<select id="adj-informe" style="width:100%"></select>',
-      `<option value="">Vincula un informe desat…</option>${infs.map(p => `<option value="${p.id}">${dmy(p.data)} · ${h(p.text)}</option>`).join('')}`, 'el PDF de l’informe queda adjunt a l’acció') : '');
+/* ---------- (v80) Els pressupostos i els informes de cada incidència (SQL 116) ----------
+   Es vinculen a la incidència, no a una acció: a dalt de la incidència («Vincula un pressupost o un informe…») o des del mateix pressupost o
+   informe. També un PDF de la incidència (un de pujat a una acció, o un de nou), dient si és un pressupost o un informe i amb un nom. Surten
+   a dalt de tot, «PRESSUPOST VINCULAT» o «INFORME VINCULAT», a l'oficina, a l'app (també als operaris) i al portal del client.
+   Per mostrar-los, la funció documents_incidencies: els operaris no llegeixen la taula dels informes, però sí el títol i el PDF dels que són
+   d'una incidència. */
+async function carregaDocsInc() {
+  try { const { data, error } = await sb.rpc('documents_incidencies'); if (error) throw error; cache.docs_inc = Array.isArray(data) ? data : []; }
+  catch (e) { cache.docs_inc = cache.docs_inc || []; }
 }
-function bindVinculaDocs(inc, a, cont, err, abans) {
-  const t = trebInc();
-  const vincula = (sel, fer) => { if (!sel) return; sel.addEventListener('change', async () => {
-    if (!sel.value) return; sel.disabled = true;
-    try {
+const COL_DOC = { pressupostos_tasca: 'pressupost_tasca_id', pressupostos_agrupacio: 'pressupost_agrupacio_id', informes_lloc: 'informe_id' };
+// primer els pressupostos i després els informes; cadascun, per data
+const docsInc = inc => (cache.docs_inc || []).filter(d => Number(d.incidencia_id) === Number(inc.id))
+  .sort((a, b) => (a.tipus === b.tipus ? 0 : a.tipus === 'pressupost' ? -1 : 1) || String(a.data || '').localeCompare(String(b.data || '')) || a.id - b.id);
+const tePressupostVinculat = incId => (cache.docs_inc || []).some(d => Number(d.incidencia_id) === Number(incId) && d.tipus === 'pressupost');
+const potVincularDocs = () => { const t = trebInc(); return !!t && ['admin', 'oficina', 'tecnic'].includes(t.rol); };   // com la regla del 116
+const textDocInc = d => [d.numero, d.titol].filter(Boolean).join(' · ') + (d.data ? ' · ' + dmy(d.data) : '');
+const titolDocInc = d => d.tipus === 'informe' ? 'INFORME VINCULAT' : 'PRESSUPOST VINCULAT';
+// el que es pot vincular: els pressupostos del lloc; els del client (d'un altre lloc o sense lloc); els informes del lloc
+function opcionsVinculaDocs(inc) {
+  const lloc = llocInc(inc), ja = new Set(docsInc(inc).map(d => d.taula + ':' + d.document_id));
+  const op = (taula, p, text) => ({ v: taula + ':' + p.id, data: p.data, text: dmy(p.data) + ' · ' + text + (p.pdf ? '' : ' (sense PDF: es genera)') });
+  const nomPres = (taula, p) => taula === 'pressupostos_tasca' ? (p.numero || 'esborrany') + ' · ' + (p.titol || '') + (p.base_imponible != null ? ' · ' + eur(p.base_imponible) : '')
+    : (p.numero || 'esborrany') + ' · manteniment ' + inclouText(p);
+  const delLloc = [], delClient = [];
+  ['pressupostos_tasca', 'pressupostos_agrupacio'].forEach(taula => C.rows(taula).filter(p => p.actiu && !ja.has(taula + ':' + p.id)).forEach(p => {
+    if (Number(p.lloc_id) === Number(inc.lloc_id)) delLloc.push(op(taula, p, nomPres(taula, p)));
+    else if (Number(p.client_id) === Number(lloc.client_id)) delClient.push(op(taula, p, nomPres(taula, p) + (p.lloc_id ? ' · ' + ((C.get('llocs', p.lloc_id) || {}).nom || '') : ' · sense lloc')));
+  }));
+  const infs = C.rows('informes_lloc').filter(r => r.actiu && Number(r.lloc_id) === Number(inc.lloc_id) && !ja.has('informes_lloc:' + r.id)).map(r => op('informes_lloc', r, r.titol || 'Informe'));
+  const ordena = l => l.sort((a, b) => String(b.data || '').localeCompare(String(a.data || '')));
+  return [['Pressupostos d’aquest lloc', ordena(delLloc)], ['Pressupostos del client (d’un altre lloc o sense lloc)', ordena(delClient)], ['Informes d’aquest lloc', ordena(infs)],
+    ['PDF ja pujats a aquesta incidència', ordena(fitxersPujatsInc(inc).map(f => ({ v: 'fitxer:' + f.path, data: f.data, text: f.nom + ' · ' + f.on + ' · ' + dmy(f.data) })))]].filter(g => g[1].length);
+}
+// els PDF (i els documents) pujats a les accions de la incidència (de la seva carpeta) que encara no s'han vinculat
+function fitxersPujatsInc(inc) {
+  const ja = new Set(docsInc(inc).filter(d => d.taula === 'fitxer').map(d => d.pdf)), out = new Map();
+  accionsInc(inc).forEach(a => (Array.isArray(a.adjunts) ? a.adjunts : []).forEach(x => {
+    const path = x && String(x.path || '');
+    if (!path || !path.startsWith('incidencies/' + inc.id + '/') || path.includes('..') || ja.has(path) || out.has(path) || !(x.tipus === 'document' || /\.pdf$/i.test(path))) return;
+    out.set(path, { path, nom: x.nom || path.split('/').pop(), on: nomTipus(a.tipus), data: a.finalitzada_el || a.creat_el });
+  }));
+  return [...out.values()];
+}
+// a dalt de la incidència (oficina i app): els vinculats i, l'oficina i els tècnics, el desplegable per vincular-ne
+function docsIncHTML(inc, o = {}) {
+  const ext = o.ext || null;
+  if (ext && ext.carril !== 'client') return '';   // els proveïdors i els subcontractistes, no
+  const docs = docsInc(inc), pot = !ext && potVincularDocs();
+  if (!docs.length && !pot) return '';
+  if (pot) asseguraDocsInc();
+  const grups = pot ? opcionsVinculaDocs(inc) : [];
+  const files = docs.map(d => `<div class="ic-docinc ${d.tipus === 'informe' ? 'informe' : 'pressupost'}"><span class="ic-docinc-t">${titolDocInc(d)}</span>`
+    + (d.pdf ? `<a class="ic-docinc-a" data-adj="${h(d.pdf)}" href="#">📄 ${h(textDocInc(d))}</a>` : `<span class="ic-docinc-a">${h(textDocInc(d))} <span class="hint">(encara sense PDF)</span></span>`)
+    + (pot ? `<button type="button" class="ic-docinc-x" data-desvincula="${d.id}" title="Desvincula’l de la incidència (no s’esborra)" aria-label="Desvincula">×</button>` : '') + '</div>').join('');
+  const dn = pot && state.inc.docNou && state.inc.docNou.inc === inc.id ? state.inc.docNou : null;
+  const sel = pot && !dn ? `<div class="ic-docinc-vincula"><select id="inc-vincula-doc"><option value="">Vincula un pressupost o un informe…</option>`
+    + grups.map(([g, ops]) => `<optgroup label="${h(g)}">${ops.map(x => `<option value="${x.v}">${h(x.text)}</option>`).join('')}</optgroup>`).join('')
+    + '<optgroup label="Un PDF que no és a la llista"><option value="puja">Puja un PDF (pressupost o informe)…</option></optgroup></select>'
+    + (grups.length ? '' : '<span class="hint">aquest lloc no té cap pressupost ni informe desat: fes-lo a «Pressupostos de tasca» o a «Informes per lloc», o puja’n el PDF</span>') + '</div>' : '';
+  // un PDF de la incidència (o un de nou): què és i quin nom té
+  const form = dn ? `<div class="ic-docinc-form"><div class="ic-docinc-form-t">${dn.path ? 'Vincula aquest PDF a la incidència' : 'Puja un PDF i vincula’l a la incidència'}</div>
+    ${dn.path ? `<span class="ic-docinc-fitxer">📄 ${h(dn.fitxer || dn.path.split('/').pop())}</span>` : '<input type="file" id="docnou-fitxer" accept="application/pdf,.pdf">'}
+    <span class="ic-docinc-radio"><span class="ic-docinc-et">És un</span><label class="chk"><input type="radio" name="docnou-tipus" value="pressupost" ${dn.tipus === 'informe' ? '' : 'checked'}> Pressupost</label><label class="chk"><input type="radio" name="docnou-tipus" value="informe" ${dn.tipus === 'informe' ? 'checked' : ''}> Informe</label></span>
+    <label class="ic-docinc-nom"><span class="ic-docinc-et">Nom</span><input type="text" id="docnou-nom" value="${h(dn.nom || '')}" placeholder="p. ex. Pressupost de la dutxa"></label>
+    <span class="ic-docinc-botons"><button type="button" class="btn small" id="docnou-ok">Vincula</button><button type="button" class="btn ghost small" id="docnou-no">Cancel·la</button></span></div>` : '';
+  return `<div class="ic-docsinc${o.app ? ' app' : ''}">${files}${sel}${form}</div>`;
+}
+function bindDocsInc(inc, arrel, err, abans) {
+  const sel = arrel.querySelector('#inc-vincula-doc');
+  if (sel) sel.addEventListener('change', async () => {
+    if (!sel.value) return;
+    if (sel.value === 'puja' || sel.value.startsWith('fitxer:')) {   // un PDF: abans, què és i el nom
       if (abans) abans();
-      const v = await fer(sel.value), ara = C.get('incidencia_accions', a.id) || a;
-      const r = await sb.from('incidencia_accions').update({ adjunts: [...(Array.isArray(ara.adjunts) ? ara.adjunts : []), v.adj] }).eq('id', a.id); if (r.error) throw r.error;
-      await eventInc(inc.id, a.id, 'adjunts', v.text + ' vinculat'); await recarregaInc(); toast(v.toast); renderMain();
-    } catch (e) { sel.disabled = false; err(friendly(e), sel); }
-  }); };
-  vincula(cont.querySelector('#adj-pressupost'), async val => {
-    const [taula, id] = val.split(':'); let pr = C.get(taula, Number(id)); if (!pr) throw new Error('No trobo el pressupost.');
-    if (!pr.pdf) { toast('Generant el PDF del pressupost…'); if (taula === 'pressupostos_tasca') await generaPdfPressupost(pr.id, { obrir: false }); else await generaPdfPressupostAgrupacio(pr.id, { obrir: false }); pr = C.get(taula, Number(id)); }
-    return { adj: { path: pr.pdf, nom: (pr.numero || 'pressupost-' + pr.id) + '.pdf', tipus: 'document', pressupost: taula + ':' + pr.id, per: t ? t.id : null }, text: 'Pressupost ' + (pr.numero || pr.id), toast: 'Pressupost vinculat a l’acció' };
+      const path = sel.value === 'puja' ? null : sel.value.slice(7), f = path ? fitxersPujatsInc(inc).find(x => x.path === path) : null;
+      const nom = f ? String(f.nom).replace(/\.[a-z0-9]+$/i, '') : '';
+      state.inc.docNou = { inc: inc.id, path, fitxer: f ? f.nom : null, nom: /[a-zà-ú]/i.test(nom) ? nom : '' }; renderMain(); return;
+    }
+    sel.disabled = true;
+    try { if (abans) abans(); const text = await vinculaDocInc(inc, sel.value); toast(text + ': vinculat a la incidència'); renderMain(); }
+    catch (e) { sel.disabled = false; sel.value = ''; err(friendly(e)); }
   });
-  vincula(cont.querySelector('#adj-informe'), async val => {
-    let inf = C.get('informes_lloc', Number(val)); if (!inf) throw new Error('No trobo l’informe.');
-    if (!inf.pdf) { toast('Generant el PDF de l’informe…'); await generaPdfInforme(inf.id, { obrir: false }); inf = C.get('informes_lloc', Number(val)); }
-    return { adj: { path: inf.pdf, nom: (inf.titol || 'Informe').replace(/[\\/:*?"<>|]+/g, '-') + '.pdf', tipus: 'document', informe: inf.id, per: t ? t.id : null }, text: 'Informe «' + (inf.titol || inf.id) + '»', toast: 'Informe vinculat a l’acció' };
+  const ok = arrel.querySelector('#docnou-ok'), no = arrel.querySelector('#docnou-no');
+  if (no) no.addEventListener('click', () => { if (abans) abans(); state.inc.docNou = null; renderMain(); });
+  if (ok) ok.addEventListener('click', async () => {
+    const dn = state.inc.docNou, tipus = (arrel.querySelector('[name="docnou-tipus"]:checked') || {}).value, nom = String((arrel.querySelector('#docnou-nom') || {}).value || '').trim();
+    if (!dn) return;
+    if (!nom) { err('Posa-hi un nom (p. ex. «Pressupost de la dutxa»).'); return; }
+    let path = dn.path;
+    ok.disabled = true;
+    try {
+      if (!path) {
+        const fit = arrel.querySelector('#docnou-fitxer'), file = fit && fit.files && fit.files[0];
+        if (!file) throw new Error('Tria el PDF.');
+        if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') throw new Error('Ha de ser un PDF.');
+        path = (await pujaAdjunts(inc.id + '/docs', [file]))[0].path;
+      }
+      if (abans) abans();
+      await vinculaFitxerInc(inc, path, tipus === 'informe' ? 'informe' : 'pressupost', nom);
+      state.inc.docNou = null; toast((tipus === 'informe' ? 'Informe' : 'Pressupost') + ' «' + nom + '»: vinculat a la incidència'); renderMain();
+    } catch (e) { ok.disabled = false; err(friendly(e)); }
   });
+  arrel.querySelectorAll('[data-desvincula]').forEach(b => b.addEventListener('click', async e => {
+    e.preventDefault(); e.stopPropagation();
+    const d = (cache.docs_inc || []).find(x => x.id === Number(b.dataset.desvincula)); if (!d) return;
+    const aAccio = d.taula === 'fitxer' && accionsInc(inc).some(a => (Array.isArray(a.adjunts) ? a.adjunts : []).some(x => x && x.path === d.pdf));
+    const avis = d.taula !== 'fitxer' ? '(El ' + (d.tipus === 'informe' ? 'informe' : 'pressupost') + ' no s’esborra.)'
+      : aAccio ? '(El PDF es queda a l’acció on es va pujar.)' : 'Aquest PDF no és a cap acció: si el vols tornar a vincular, l’hauràs de tornar a pujar.';
+    if (!confirm('Desvincular «' + textDocInc(d) + '» d’aquesta incidència? ' + avis)) return;
+    try { if (abans) abans(); await desvinculaDocInc(inc, d); toast('Desvinculat de la incidència'); renderMain(); } catch (er) { err(friendly(er)); }
+  }));
+}
+const nomDocEvent = (taula, doc) => taula === 'informes_lloc' ? 'Informe «' + (doc.titol || doc.id) + '»' : 'Pressupost ' + (doc.numero || 'esborrany');
+async function vinculaDocInc(inc, val) {
+  const [taula, id] = String(val).split(':'); let doc = C.get(taula, Number(id)); if (!doc || !COL_DOC[taula]) throw new Error('No trobo aquest document.');
+  if (!doc.pdf) {   // sense PDF: es genera (el client i els operaris obren el PDF)
+    toast('Generant el PDF…');
+    if (taula === 'pressupostos_tasca') await generaPdfPressupost(doc.id, { obrir: false });
+    else if (taula === 'pressupostos_agrupacio') await generaPdfPressupostAgrupacio(doc.id, { obrir: false });
+    else await generaPdfInforme(doc.id, { obrir: false });
+    doc = C.get(taula, Number(id)) || doc;
+  }
+  const r = await sb.from('incidencia_documents').insert({ incidencia_id: inc.id, [COL_DOC[taula]]: doc.id }); if (r.error) throw r.error;
+  await eventInc(inc.id, null, 'document', nomDocEvent(taula, doc) + ' vinculat');
+  await Promise.all([loadTable('incidencia_documents'), carregaDocsInc(), loadTable('incidencia_events')]);
+  return nomDocEvent(taula, doc);
+}
+async function vinculaFitxerInc(inc, path, tipus, nom) {
+  const r = await sb.from('incidencia_documents').insert({ incidencia_id: inc.id, fitxer: path, fitxer_tipus: tipus, fitxer_nom: nom }); if (r.error) throw r.error;
+  await eventInc(inc.id, null, 'document', (tipus === 'informe' ? 'Informe' : 'Pressupost') + ' «' + nom + '» vinculat');
+  await Promise.all([loadTable('incidencia_documents'), carregaDocsInc(), loadTable('incidencia_events')]);
+}
+async function desvinculaDocInc(inc, d) {
+  const r = await sb.from('incidencia_documents').delete().eq('id', d.id); if (r.error) throw r.error;
+  await eventInc(inc.id, null, 'document', (d.tipus === 'informe' ? 'Informe «' + (d.titol || '') + '»' : d.taula === 'fitxer' ? 'Pressupost «' + (d.titol || '') + '»' : 'Pressupost ' + (d.numero || 'esborrany')) + ' desvinculat');
+  await Promise.all([loadTable('incidencia_documents'), carregaDocsInc(), loadTable('incidencia_events')]);
+}
+// a «Elaborar pressupost», mentre no n'hi ha cap
+const avisPressupostHTML = (inc, a) => a.tipus === 'pressupost' && a.estat !== 'finalitzada' && !tePressupostAdjunt(a) && !tePressupostVinculat(inc.id)
+  ? '<p class="v-no ic-falta-pres">Per finalitzar-la cal un pressupost: vincula’l a dalt de la incidència («Vincula un pressupost o un informe…») o puja’l aquí com a document.</p>' : '';
+// el que hi ha escrit al panell de l'acció no es perd en tornar a pintar (com el desaForm del panell)
+const desaFormPanellInc = () => { const st = state.inc, r = $('#fin-resultat'); if (r && !st.form) st.form = { tipus: 'finalitza', accio: st.sel }; if (!st.form) return;
+  if (r) st.form.resultat = r.value; const d = $('#fin-decisio'); if (d) st.form.decisio = d.value; const c = $('#cons-text'); if (c) st.form.text = c.value; };
+// al pressupost i a l'informe: a quines incidències és, i vincular-lo a una de les obertes del mateix lloc (els pressupostos, també del client)
+function incidenciesDocHTML(taula, r) {
+  if (!r || !r.id || !COL_DOC[taula]) return '';
+  return `<div id="doc-incs" data-taula="${taula}" data-id="${r.id}">${incidenciesDocCosHTML(taula, r)}</div>`;
+}
+function incidenciesDocCosHTML(taula, r) {
+  const col = COL_DOC[taula], vinc = C.rows('incidencia_documents').filter(d => Number(d[col]) === Number(r.id)), pot = potVincularDocs();
+  const llocId = r.lloc_id ? Number(r.lloc_id) : null, clientId = Number(taula === 'informes_lloc' ? (C.get('llocs', r.lloc_id) || {}).client_id : r.client_id);
+  const ja = new Set(vinc.map(d => Number(d.incidencia_id)));
+  const obertes = C.rows('incidencies').filter(i => i.actiu && i.estat === 'oberta' && !ja.has(i.id))
+    .map(i => ({ i, mateix: !!llocId && Number(i.lloc_id) === llocId, client: Number((C.get('llocs', i.lloc_id) || {}).client_id) === clientId }))
+    .filter(x => x.mateix || (taula !== 'informes_lloc' && x.client))
+    .sort((a, b) => (b.mateix - a.mateix) || String(b.i.numero || '').localeCompare(String(a.i.numero || '')));
+  const xips = vinc.map(d => { const i = C.get('incidencies', d.incidencia_id); return i ? `<span class="doc-inc"><a href="#" data-obre-inc="${i.id}">${h(i.numero || '')} · ${h(i.titol || '')}</a>${i.estat === 'tancada' ? ' <span class="hint">(tancada)</span>' : ''}`
+    + (pot ? `<button type="button" data-treu-inc="${d.id}" title="Desvincula’l d’aquesta incidència" aria-label="Desvincula">×</button>` : '') + '</span>' : ''; }).join('');
+  const sel = pot ? `<select id="doc-vincula-inc"${obertes.length ? '' : ' disabled'}><option value="">${obertes.length ? 'Vincula’l a una incidència…' : 'Cap incidència oberta d’aquest lloc' + (taula === 'informes_lloc' ? '' : ' ni d’aquest client')}</option>`
+    + obertes.map(x => `<option value="${x.i.id}">${h(x.i.numero || '')} · ${h(x.i.titol || '')}${x.mateix ? '' : ' · ' + h((C.get('llocs', x.i.lloc_id) || {}).nom || '')}</option>`).join('') + '</select>' : '';
+  return `<div class="f wide doc-incs"><span class="l">Incidències vinculades</span><div class="doc-incs-llista">${xips || '<span class="hint">cap</span>'}</div>${sel}`
+    + `<span class="hint">a la incidència surt a dalt com a «${taula === 'informes_lloc' ? 'INFORME VINCULAT' : 'PRESSUPOST VINCULAT'}»: el veuen l’oficina, els tècnics, els operaris i el client</span></div>`;
+}
+function bindIncidenciesDoc() {
+  const cont = document.querySelector('#doc-incs'); if (!cont) return;
+  const taula = cont.dataset.taula, id = Number(cont.dataset.id);
+  const refresca = () => { const r = C.get(taula, id); if (r) { cont.innerHTML = incidenciesDocCosHTML(taula, r); bindIncidenciesDoc(); } };   // sense tornar a pintar la fitxa (el que s'hi ha escrit no es perd)
+  const err = m => { const e = cont.querySelector('.doc-incs-err') || cont.appendChild(Object.assign(document.createElement('div'), { className: 'msg err doc-incs-err' })); e.textContent = m; };
+  const sel = cont.querySelector('#doc-vincula-inc');
+  if (sel) sel.addEventListener('change', async () => {
+    if (!sel.value) return; sel.disabled = true;
+    try { const inc = C.get('incidencies', Number(sel.value)); await vinculaDocInc(inc, taula + ':' + id); toast('Vinculat a la ' + inc.numero); refresca(); }
+    catch (e) { sel.disabled = false; sel.value = ''; err(friendly(e)); }
+  });
+  cont.querySelectorAll('[data-treu-inc]').forEach(b => b.addEventListener('click', async e => {
+    e.preventDefault();
+    const v = C.rows('incidencia_documents').find(x => x.id === Number(b.dataset.treuInc)), inc = v && C.get('incidencies', v.incidencia_id), doc = C.get(taula, id); if (!v || !inc || !doc) return;
+    if (!confirm('Desvincular-lo de la ' + inc.numero + '? (No s’esborra.)')) return;
+    try { await desvinculaDocInc(inc, { id: v.id, tipus: taula === 'informes_lloc' ? 'informe' : 'pressupost', numero: doc.numero, titol: doc.titol }); toast('Desvinculat de la ' + inc.numero); refresca(); }
+    catch (er) { err(friendly(er)); }
+  }));
+  cont.querySelectorAll('[data-obre-inc]').forEach(a => a.addEventListener('click', e => {
+    e.preventDefault(); state.mode = 'consulta'; state.table = 'incidencies'; state.editing = null;
+    Object.assign(state.inc, { vista: 'diagrama', id: Number(a.dataset.obreInc), sel: null, form: null, capa: 'interna' }); renderApp(); window.scrollTo({ top: 0 });
+  }));
+}
+// a la llista d'incidències: si en té, «pressupost» i «informe»
+const marquesDocsIncHTML = i => { const d = docsInc(i); return (d.some(x => x.tipus === 'pressupost') ? ' <span class="ic-marca-doc" title="Té un pressupost vinculat">pressupost</span>' : '')
+  + (d.some(x => x.tipus === 'informe') ? ' <span class="ic-marca-doc inf" title="Té un informe vinculat">informe</span>' : ''); };
+// al portal: els pressupostos i els informes de la incidència (els que tenen PDF)
+function docsPortalHTML(i) {
+  const docs = Array.isArray(i.documents) ? i.documents.filter(d => d && d.path) : [];
+  if (!docs.length) return '';
+  return `<div class="pt-docs">${docs.map(d => `<a class="pt-doc ${d.tipus === 'informe' ? 'informe' : 'pressupost'}" data-adj="${h(d.path)}" href="#"><span class="pt-doc-t">${d.tipus === 'informe' ? 'Informe' : 'Pressupost'}</span>`
+    + `<span class="pt-doc-nom">📄 ${h([d.numero, d.titol].filter(Boolean).join(' · '))}</span>${d.data ? `<span class="pt-doc-data">${dmy(d.data)}</span>` : ''}</a>`).join('')}</div>`;
 }
 // de qui depèn el següent pas: les accions obertes, per venciment
 function araDepenHTML(inc, acc) {
@@ -13247,6 +13426,7 @@ function renderDiagramaInc(main) {
     ${extern ? `<div class="msg ic-extern noprint">Vista externa: així ho veu <b>${h(nomExtern(ext))}</b>. No hi surten les observacions internes ni les accions que no li corresponen.</div>` : ''}
     ${inc.descripcio || (inc.observacions_internes && !extern) ? `<p class="sub" style="margin:0 0 6px; max-width:none">${h(inc.descripcio || '')}${inc.observacions_internes && !extern ? ` <b>Internes:</b> ${h(inc.observacions_internes)}` : ''}</p>` : ''}
     ${araDepenHTML(inc, acc)}
+    ${docsIncHTML(inc, { ext })}
     <div class="bar ic-bar">
       <button class="btn ghost" id="inc-torna">← ${st.torna === 'inc_finalitzades' ? 'Incidències finalitzades' : st.torna === 'of_pendents' ? 'Pendents de tothom' : 'Incidències'}</button>
       ${inc.estat === 'oberta' && t && !extern && carrilDeTreballador(t) !== 'operari' ? `<button class="btn" id="inc-accio">Nova acció</button>` : ''}
@@ -13286,6 +13466,7 @@ function renderDiagramaInc(main) {
   main.querySelectorAll('.ic-caixa').forEach(c => c.addEventListener('click', e => { if (e.target.closest('[data-adj]')) return; selecciona(Number(c.dataset.accio)); }));
   main.querySelectorAll('[data-ara]').forEach(c => c.addEventListener('click', () => { selecciona(Number(c.dataset.ara)); const box = main.querySelector(`.ic-caixa[data-accio="${c.dataset.ara}"]`); if (box && box.scrollIntoView) box.scrollIntoView({ block: 'center', behavior: 'smooth' }); }));
   pintaPanell(inc);
+  bindDocsInc(inc, main, m => errorInc(m), desaFormPanellInc);   // (v80) els pressupostos i els informes de la incidència
   ompleMiniatures(main);
   if (!st.zoomFet) { st.zoomFet = true; st.zoom = ajustaZoom(); }
   alcadaDiagrama(); aplicaZoom(); dibuixaFletxes(inc);
@@ -13409,6 +13590,7 @@ function accioOperariHTML(inc, a) {
   html.push(`<div class="ao-peticio ${cons ? 'consulta' : ''}"><div class="ao-sobre"><span>${h(codiDe(a))} · ${h(tp.nom)}</span><span class="pill e-${ee}">${INC.estats[ee]}</span>${foraTermini(a) ? '<span class="pill fora">Fora de termini</span>' : ''}</div>
       ${text ? `<div class="ao-text">${h(text)}</div>` : ''}
       ${sobre ? `<div class="ao-inc">Sobre «${h(nomTipus(sobre.tipus))}${!esNomTipus(sobre.tipus, sobre.titol) ? ': ' + h(sobre.titol) : ''}»${sobre.descripcio ? '<br>' + h(sobre.descripcio) : ''}</div>` : (inc.descripcio ? `<div class="ao-inc">${h(inc.descripcio)}</div>` : '')}</div>`);
+  html.push(docsIncHTML(inc, { app: true }));   // (v80) els pressupostos i els informes de la incidència
   if (inc.observacions_internes || a.observacions_internes) html.push(`<div class="ao-fila ao-int"><span class="l">Observacions internes</span><div class="ao-desc">${h([inc.observacions_internes, a.observacions_internes].filter(Boolean).join('\n'))}</div></div>`);
   if (a.inici) html.push(`<div class="ao-fila"><span class="l">Es pot començar</span><span class="ao-termini">${dmyhm(a.inici)}${iniciFutur(a) ? ' · programada' : ''}</span></div>`);
   html.push(`<div class="ao-fila"><span class="l">${a.inici ? 'Termini final' : 'Termini'}</span><span class="ao-termini ${foraTermini(a) && a.estat !== 'finalitzada' ? 'fora' : ''}">${a.venciment ? dmyhm(a.venciment) + (a.grup_termini ? ' · ' + h(etiquetaOpt(INC.grups, a.grup_termini)) : '') : '—'}</span></div>`);
@@ -13440,8 +13622,8 @@ function accioOperariHTML(inc, a) {
   if (potConsultarClient(inc)) html.push(consultaClientAppHTML(inc, a.id));   // (v65) si la fas d'aquí, aquesta acció queda finalitzada
   // (v65) TRASPASSA-LA (F2F): un tècnic o l'oficina passa la seva acció a un altre tècnic o a l'oficina
   if (perActuar && Number(a.responsable_treballador_id) === (t || {}).id && potTraspassar(inc, a)) html.push(traspasAppHTML(inc, a));
-  // (v78) un pressupost (a «Elaborar pressupost») o un informe desats del lloc, per vincular-los (els tècnics; els operaris, no)
-  if (potPujarAdj(inc, a) && (trebInc() || {}).rol !== 'operari') html.push(vinculaDocsHTML(inc, a, true));
+  // (v80) a «Elaborar pressupost», mentre no n'hi ha cap (es vincula a dalt)
+  if (potPujarAdj(inc, a)) html.push(avisPressupostHTML(inc, a));
   // les fotos i els vídeos: un sol lloc (les antigues del full de treball s'hi veuen també)
   html.push(caixaMediaHTML(a, potPujarAdj(inc, a), { extres: full && Array.isArray(full.adjunts) ? full.adjunts : [] }));
   // FULL DE TREBALL (opcional: només si cal apuntar-hi jornades o material)
@@ -13476,7 +13658,7 @@ function bindAccioOperari(inc, a, main) {
     const r = v('fin-resultat'), c = v('cons-text'), q = v('cons-resposta') != null ? v('cons-resposta') : v('cc-resposta'), d = v('fin-decisio');
     if (r == null && c == null && q == null) return; st.form = Object.assign(st.form && st.form.accio === a.id ? st.form : { accio: a.id }, r != null ? { resultat: r } : {}, c != null ? { text: c } : {}, q != null ? { resposta: q } : {}, d != null ? { decisio: d } : {}); };
   main.querySelectorAll('[data-retira]').forEach(el => el.addEventListener('click', async e => { e.preventDefault(); const x = C.get('incidencia_accions', Number(el.dataset.retira)); if (x) await retiraAccio(inc, x); }));
-  bindVinculaDocs(inc, a, main, err, desaEscrit);   // (v78) pressupostos i informes desats
+  bindDocsInc(inc, main, m => err(m), desaEscrit);   // (v80) els pressupostos i els informes de la incidència
   const desf = $('#ao-desfes'); if (desf) desf.addEventListener('click', async e => { e.preventDefault(); try { await desfesFinalitzat(inc, a); st.form = null; toast(esConsulta(a) || a.es_peticio ? 'La resposta torna a estar oberta' : 'Desfet: l’acció torna a estar oberta'); renderMain(); } catch (e2) { err(friendly(e2), desf); } });
   const co = $('#cons-obre'); if (co) co.addEventListener('click', () => { desaEscrit(); st.form = Object.assign(st.form && st.form.accio === a.id ? st.form : { accio: a.id }, { tipus: 'consulta' }); renderMain(); const tx = $('#cons-text'); if (tx) { tx.focus(); if (tx.scrollIntoView) tx.scrollIntoView({ block: 'center' }); } });
   const cc = $('#cons-cancel'); if (cc) cc.addEventListener('click', e => { e.preventDefault(); desaEscrit(); if (st.form) { st.form.tipus = null; st.form.text = ''; } renderMain(); });
@@ -13614,7 +13796,7 @@ function panellHTML(inc) {
     </div></div>
     ${(() => { if (client) return ''; const fil = filIncHTML(inc, sobre ? [a, sobre] : a); return fil ? `<div class="ic-fil"><span class="l">Fins ara</span>${fil}</div>` : ''; })()}
     <div class="ic-detall">
-      ${potActuar ? vinculaDocsHTML(inc, a, false) : ''}
+      ${potActuar ? avisPressupostHTML(inc, a) : ''}
     </div>
     ${caixaMediaHTML(a, !client && potPujarAdj(inc, a), { classe: 'ic-docs', titol: false, cats: !cons, boto: cons ? 'Afegeix una foto o un document a la consulta' : 'Afegeix fotos, vídeos o documents', buit: cons ? '' : '<div class="ic-docs"><span class="hint">Cap foto ni document en aquesta acció.</span></div>' })}
     ${formOp && formOp.tipus !== 'finalitza' ? '' : (ops ? `<div class="actions ic-ops">${ops}</div>` : '')}
@@ -13754,7 +13936,6 @@ function bindPanell(inc) {
       await recarregaInc(); toast(dec === 'aprovada' ? 'Ampliació aprovada' : 'Ampliació rebutjada'); renderMain();
     } catch (e) { errorInc(friendly(e)); }
   }));
-  { const a = C.get('incidencia_accions', st.sel); if (a) bindVinculaDocs(inc, a, p, m => errorInc(m), () => desaForm()); }   // (v78) pressupostos i informes desats
   p.querySelectorAll('[data-adj-fitxers]').forEach(adj => adj.addEventListener('change', async () => {
     const a = C.get('incidencia_accions', st.sel), fitxers = [...adj.files]; if (!fitxers.length) return;
     try { desaForm(); const n = await afegeixAdjuntsAccio(inc, a, fitxers, adj.dataset.cat || null); toast(n + (n === 1 ? ' fitxer pujat' : ' fitxers pujats')); renderMain(); }
@@ -14241,7 +14422,7 @@ function consultaClientAccioHTML(inc, a) {
    torna a qui la va encarregar; una consulta contestada torna la feina a qui la va fer; el pressupost va al client. Torna què ha passat. */
 async function finalitzaAccio(inc, a, o) {
   o = o || {};
-  if (a.tipus === 'pressupost' && !o.passa && !tePressupostAdjunt(a)) throw new Error('Cal adjuntar-hi el pressupost abans de finalitzar «' + nomTipus('pressupost') + '»: tria’l a «Pressupost desat d’aquest lloc» o puja’l com a document.');   // (v78)
+  if (a.tipus === 'pressupost' && !o.passa && !tePressupostAdjunt(a) && !tePressupostVinculat(inc.id)) throw new Error('Per finalitzar «' + nomTipus('pressupost') + '» cal un pressupost: vincula’l a dalt de la incidència («Vincula un pressupost o un informe…») o puja’l com a document.');   // (v78, v80)
   const t = trebInc(), ara = new Date().toISOString();
   let resultat = String(o.resultat || '').trim();
   const fullA = !a.es_peticio ? fullDeAccio(a) : null, fullAmbJornades = !!fullA && jornadesFull(fullA.id).length > 0;
