@@ -2,7 +2,7 @@
 <html lang="ca">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gA1LyVUt1giOp6Kwr4x1haaLJCH2piB3szHBeNEbi/U='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co https://tile.openstreetmap.org; media-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co; connect-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co wss://rafgewuvokjldxbyiqai.supabase.co; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'self' blob:; object-src 'self' blob:; manifest-src 'self'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ss2Lwp28pb8uZmU8/0uM2EFf1fE3yNifsxq/HIyXZFw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co https://tile.openstreetmap.org; media-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co; connect-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co wss://rafgewuvokjldxbyiqai.supabase.co; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'self' blob:; object-src 'self' blob:; manifest-src 'self'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gestió de manteniment</title>
 <meta name="theme-color" content="#2f7d4a">
@@ -442,6 +442,29 @@
   .bc-lin input, .bc-lin select{ width:100%; box-sizing:border-box; } .bc-lin td{ vertical-align:top; }
   .bc-ed .actions{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
   .bc-obs{ margin-left:auto; display:flex; gap:6px; align-items:center; font-size:13px; color:var(--ink-2); } .bc-obs input{ width:260px; }
+  /* (v81) la liquidació de la targeta de crèdit */
+  .msg.warn{ background:#fff6df; color:#8a5a00; }
+  .bt{ background:#fff; border:1px solid var(--line-2); border-radius:10px; padding:10px 12px; margin:0 0 12px; }
+  .bt-cap{ display:flex; flex-wrap:wrap; gap:4px 10px; align-items:baseline; margin:0 0 8px; } .bt-cap .sub{ font-size:13px; }
+  .bt-cap-ops{ margin-left:auto; font-size:13px; white-space:nowrap; }
+  .bt .lnk{ cursor:pointer; color:var(--blue); text-decoration:underline; background:none; border:0; padding:0; font:inherit; }
+  .bt-avis{ margin:4px 0 6px; padding:7px 12px; font-size:13.5px; }
+  .bt-scroll{ overflow-x:auto; }
+  .bt-t{ font-size:13px; } .bt-t td{ vertical-align:top; padding-top:5px; padding-bottom:5px; } .bt-t input, .bt-t select{ width:100%; box-sizing:border-box; font-size:13px; } .bt-t select[data-k="marca"]{ min-width:215px; } .bt-t input[data-k="compte"]{ min-width:230px; }
+  .bt-t td.bt-data, .bt-t td.num{ white-space:nowrap; font-variant-numeric:tabular-nums; } .bt-t td.num.pos{ color:var(--green); }
+  .bt-t tr.falta td{ background:#fdf0ef; } .bt-t tr.com td{ color:var(--ink-2); } .bt-t tr.com td:nth-child(2){ padding-left:18px; }
+  .bt-anot{ display:inline-block; font-family:"Segoe Print","Bradley Hand","Comic Sans MS",cursive; color:#1f4fa3; font-weight:700; font-size:15px; line-height:1.1; }
+  .bt-falta{ color:var(--red); font-size:12px; margin-top:2px; }
+  .bt-fac{ font-size:12.5px; background:var(--green-2); border:1px solid #cfe5d6; border-radius:6px; padding:3px 6px; }
+  .bt-sug{ display:block; width:100%; margin-top:4px; font-size:12px; text-align:left; background:#fff8e6; border:1px solid #f0d58c; border-radius:6px; padding:3px 6px; cursor:pointer; color:var(--ink); }
+  .bt-resum{ display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 6px; }
+  .bt-g{ font-size:12.5px; background:var(--bg-2); border:1px solid var(--line-2); border-radius:999px; padding:3px 10px; } .bt-g.sense{ background:var(--red-2); border-color:#f1c6c1; }
+  .bt-quadra{ display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; font-size:13.5px; margin:0 0 8px; } .bt-nfalten{ color:var(--red); font-weight:600; } .bt-canvis{ color:#b7791f; font-weight:600; }
+  .bt .actions{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; } .bt-generic, .bt-reaplica{ font-size:13px; }
+  .bt-llegint{ font-size:14px; color:var(--ink-2); margin:4px 0; }
+  .bt-marques{ margin-top:12px; font-size:13px; } .bt-marques summary{ cursor:pointer; color:var(--ink-2); } .bt-marques table{ margin:6px 0; }
+  .bt-marques input[type=text]{ width:100%; box-sizing:border-box; } .bt-marques td.c{ text-align:center; } .bt-torna{ margin:0 0 8px; }
+  body.bt-ample .main{ max-width:1680px; }
   .bc-extractes{ margin-top:18px; font-size:14px; } .bc-extractes summary{ cursor:pointer; color:var(--ink-2); }
   .rm-t tbody.sel .cd-cap td{ background:#e2f0e5; } .rm-t .cd-cap{ cursor:pointer; }
   .im-amort{ display:inline-flex; gap:6px; align-items:center; margin-left:12px; font-size:14px; } .im-amort input{ width:auto; }
@@ -4119,7 +4142,9 @@ async function carregaBanc(st) {
     totesLesFiles('banc_extractes', q => q.eq('compte_bancari_id', st.banc))]);
   let saldoCompta = null;
   if (b && b.compte_id) { const ls = await totesLesFiles('assentament_linies', q => q.eq('compte_id', b.compte_id)); saldoCompta = r2(ls.reduce((t, l) => t + Number(l.deure) - Number(l.haver), 0)); }
-  st.dades = { banc: st.banc, movs, conc, pendFac, pendFp, remeses, rebuts, as, extractes, saldoCompta };
+  st.dades = { banc: st.banc, movs, conc, pendFac, pendFp, remeses, rebuts, as, extractes, saldoCompta, targ: null };
+  // (v81, SQL 117) les liquidacions de les targetes de crèdit (sense el 117, cap)
+  try { await recarregaTargetes(st); } catch (e) { st.dades.targ = { liqs: [], carrecs: [], marques: [], falta: true }; }
 }
 const assentamentDeMoviment = (d, id) => d.as.find(a => Number(a.origen_id) === id && a.estat === 'vigent' && !a.reverteix_id) || null;
 const cobratAmbBanc = (d, facturaId) => r2(d.conc.filter(c => Number(c.factura_id) === facturaId && (c.tipus === 'factura' || c.tipus === 'retorn')).reduce((t, c) => t + Number(c.import), 0));
@@ -4368,6 +4393,7 @@ async function renderComptaBanc(main) {
 
 function pintaBanc(main) {
   const st = bancEstat(), d = st.dades, cos = main.querySelector('#bc-cos'), resum = main.querySelector('#bc-resum');
+  document.body.classList.toggle('bt-ample', !!(st.ed && st.ed.targ && !st.ed.generic));   // (v81) la liquidació de la targeta, ampla
   if (!cos || !d) return;
   const b = C.get('comptes_bancaris', st.banc) || {}, cb = b.compte_id ? C.get('comptes', b.compte_id) : null;
   const movs = d.movs.slice().sort((x, y) => String(x.data).localeCompare(String(y.data)) || x.id - y.id);
@@ -4386,10 +4412,10 @@ function pintaBanc(main) {
     const conc = d.conc.filter(c => Number(c.moviment_id) === m.id).sort((a, b) => a.ordre - b.ordre), a = assentamentDeMoviment(d, m.id);
     const ps = m.estat === 'pendent' && st.ed && st.ed.mov === m.id ? null : (m.estat === 'pendent' ? propostesMoviment(m, d) : null);
     const que = m.estat === 'conciliat'
-      ? `<div class="bc-conc">${conc.map(c => `<div>${h(textLiniaBanc(c.tipus, c.factura_id || c.factura_proveidor_id || c.compte_id, d).replace(/ · (pendent|cobrada) [\d.,-]+$/, ''))}${conc.length > 1 ? ' · ' + num2(Math.abs(c.import)) : ''}${c.concepte ? ' <span class="sub">' + h(c.concepte) + '</span>' : ''}</div>`).join('')}
+      ? `<div class="bc-conc">${resumConcTargeta(d, m, conc) || conc.map(c => `<div>${h(textLiniaBanc(c.tipus, c.factura_id || c.factura_proveidor_id || c.compte_id, d).replace(/ · (pendent|cobrada) [\d.,-]+$/, ''))}${conc.length > 1 ? ' · ' + num2(Math.abs(c.import)) : ''}${c.concepte ? ' <span class="sub">' + h(c.concepte) + '</span>' : ''}</div>`).join('')}
            <div class="sub">${a ? `<a href="#" data-cd-veure="${a.id}" data-cd-data="${a.data}">assentament ${a.exercici}/${a.numero}</a>` : (m.data < (comptaInici || '') ? 'd’abans de l’inici: sense assentament' : 'sense assentament')}${m.conciliat_per ? ' · ' + h(m.conciliat_per) : ''}</div></div>`
       : m.estat === 'ignorat' ? `<span class="sub">ignorat${m.data < (comptaInici || '') ? ' (d’abans de l’inici de la comptabilitat)' : ''}</span>`
-      : st.ed && st.ed.mov === m.id ? '' : (ps && ps.length ? `<div class="bc-prop"><span class="sub">Proposta:</span> ${h(ps[0].etiqueta)}${ps[0].linies.every(l => l.id) ? ` <button type="button" class="btn small" data-bc-accepta="${m.id}">Accepta</button>` : ''}</div>` : '<span class="sub">sense proposta</span>');
+      : st.ed && st.ed.mov === m.id ? '' : (liquidacioDe(d, m.id) || esMovTargeta(m)) && d.targ && !d.targ.falta ? estatTargetaHTML(d, m) : (ps && ps.length ? `<div class="bc-prop"><span class="sub">Proposta:</span> ${h(ps[0].etiqueta)}${ps[0].linies.every(l => l.id) ? ` <button type="button" class="btn small" data-bc-accepta="${m.id}">Accepta</button>` : ''}</div>` : '<span class="sub">sense proposta</span>');
     const ops = m.estat === 'pendent' ? `<button type="button" class="btn ghost small" data-bc-obre="${m.id}">Concilia…</button>`
       : m.estat === 'conciliat' ? `<button type="button" class="btn ghost small" data-bc-obre="${m.id}">Canvia</button> <button type="button" class="btn ghost small" data-bc-desfes="${m.id}">Desfés</button>`
       : `<button type="button" class="btn ghost small" data-bc-pendent="${m.id}">Torna a pendent</button>`;
@@ -4424,10 +4450,12 @@ function bindExtractes(main) {
 
 // l'editor de la conciliació d'un moviment: propostes i línies (l'import de cada línia, en el sentit del moviment)
 function editorBancHTML(m, d) {
-  const st = bancEstat(), ed = st.ed, ps = propostesMoviment(m, d), abs = r2(Math.abs(m.import));
+  const st = bancEstat(), ed = st.ed, targ = targetaHTML(m, d);
+  if (targ && ed.targ && !ed.generic) return `<div class="bc-ed">${targ}</div>`;   // (v81) només la liquidació de la targeta
+  const ps = propostesMoviment(m, d), abs = r2(Math.abs(m.import));
   const suma = r2(ed.linies.reduce((t, l) => t + (llegeixImport(l.imp) || 0), 0)), falta = r2(abs - suma);
   const llistes = TIPUS_LINIA_BANC.map(([t]) => `<datalist id="bc-ll-${t}">${opcionsLiniaBanc(t, d).map(o => `<option value="${h(o.text)}"></option>`).join('')}</datalist>`).join('');
-  return `<div class="bc-ed">
+  return `<div class="bc-ed">${ed.targ ? '<p class="hint bt-torna">💳 Aquest moviment té la liquidació de la targeta. <a href="#" data-bt-torna>Torna a la liquidació</a></p>' : targ}
     ${ps.length ? `<div class="bc-props"><span class="sub">Propostes:</span> ${ps.map((p, i) => `<button type="button" class="bc-pr" data-bc-proposta="${i}" title="${h(p.linies.length + ' línia' + (p.linies.length === 1 ? '' : 'es'))}">${h(p.etiqueta)}</button>`).join('')}</div>` : '<p class="sub">Cap proposta: tria a sota què és el moviment.</p>'}
     <table class="tbl compta-t bc-lin"><thead><tr><th style="width:190px">Què és</th><th>Factura o compte</th><th>Concepte (opcional)</th><th class="num" style="width:120px">Import</th><th style="width:34px"></th></tr></thead><tbody>
       ${ed.linies.map((l, i) => `<tr data-i="${i}"><td><select data-k="tipus">${TIPUS_LINIA_BANC.map(([v, t]) => `<option value="${v}" ${l.tipus === v ? 'selected' : ''}>${t}</option>`).join('')}</select></td>
@@ -4451,6 +4479,7 @@ function obreEditorBanc(m, d, linies) {
   if (!linies) linies = conc.length ? conc.map(c => ({ tipus: c.tipus, id: Number(c.factura_id || c.factura_proveidor_id || c.compte_id), concepte: c.concepte, imp: Math.abs(c.import) * Math.sign(c.import) * Math.sign(m.import), rebut: c.remesa_rebut_id }))
     : (() => { const ps = propostesMoviment(m, d); return ps.length && ps[0].punts >= 60 ? ps[0].linies : [{ tipus: Number(m.import) > 0 ? 'factura' : 'factura_proveidor', id: null, imp: r2(Math.abs(m.import)) }]; })();
   st.ed = { mov: m.id, linies: linies.map(l => liniaBancDesDe(d, l)) };
+  obreTargeta(st, d, m);   // (v81)
 }
 function llegeixEditorBanc(main) {
   const st = bancEstat(); if (!st.ed) return;
@@ -4469,6 +4498,7 @@ function bindBanc(main) {
   const mov = id => d.movs.find(m => m.id === Number(id));
   main.querySelectorAll('[data-cd-veure]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); const sc = comptaEstat(); sc.desde = sc.fins = a.dataset.cdData; sc.q = ''; sc.sel = Number(a.dataset.cdVeure); state.table = 'compta_diari'; state.editing = null; renderApp(); window.scrollTo({ top: 0 }); }));
   main.querySelectorAll('[data-bc-obre]').forEach(b => b.addEventListener('click', () => { obreEditorBanc(mov(b.dataset.bcObre), d); pintaBanc(main); }));
+  main.querySelectorAll('[data-bt-pdf-mov]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); const l = liquidacioDe(d, Number(a.dataset.btPdfMov)); if (l) obreFitxer(l.fitxer); }));
   main.querySelectorAll('[data-bc-accepta]').forEach(b => b.addEventListener('click', async () => {
     const m = mov(b.dataset.bcAccepta), p = propostesMoviment(m, d)[0]; if (!p) return;
     b.disabled = true; await conciliaMoviment(main, m, p.linies.map(l => liniaBancDesDe(d, l)));
@@ -4487,6 +4517,9 @@ function bindBanc(main) {
   }));
   const ed = main.querySelector('.bc-ed'); if (!ed || !st.ed) return;
   const m = mov(st.ed.mov);
+  bindTargeta(main, ed, m, d);   // (v81)
+  const torna = ed.querySelector('[data-bt-torna]'); if (torna) torna.addEventListener('click', e => { e.preventDefault(); st.ed.generic = false; pintaBanc(main); });
+  if (!ed.querySelector('.bc-lin')) return;   // (només la liquidació de la targeta)
   const repinta = () => { llegeixEditorBanc(main); pintaBanc(main); const x = main.querySelector('.bc-ed'); if (x && x.scrollIntoView) x.scrollIntoView({ block: 'nearest' }); };
   ed.querySelectorAll('[data-bc-proposta]').forEach(b => b.addEventListener('click', () => { const p = propostesMoviment(m, d)[Number(b.dataset.bcProposta)]; if (p) { st.ed.linies = p.linies.map(l => liniaBancDesDe(d, l)); pintaBanc(main); } }));
   ed.querySelectorAll('select[data-k="tipus"]').forEach(s => s.addEventListener('change', () => { llegeixEditorBanc(main); const l = st.ed.linies[Number(s.closest('tr').dataset.i)]; l.id = null; l.text = ''; l.rebut = null; pintaBanc(main); }));
@@ -4581,6 +4614,470 @@ async function conciliaSegurs(main) {
   await Promise.all([refrescaFiles('factures', fac), refrescaFiles('factures_proveidor', fp)]);
   st.dades = null; await renderComptaBanc(main);
   if (errors.length) toastErr(`${fets} conciliats; ${errors.length} no: ${errors[0]}`); else toast(`${fets} moviments conciliats`);
+}
+
+/* ---------- (v81, SQL 117) Les targetes de crèdit: el càrrec mensual de cada targeta es desglossa amb la liquidació del banc ----------
+   El PDF de la liquidació (sovint escanejat, amb el que s'hi ha apuntat a mà al costat de cada càrrec: P, R, XAVI, MONTSERRAT…) es
+   puja al moviment i el llegeix la IA (la funció «llegeix-targeta»). Cada anotació és una marca amb el seu compte (P, el pàrquing:
+   el pagament i la nota alhora, 6290006; XAVI → 4650027…); R, el rebut d'un proveïdor, és el pagament d'una factura de Factures de
+   proveïdor (com un pagament del banc: la factura queda pagada; si n'hi ha una de pendent segura, es posa sola). La resta (un
+   restaurant…), sense marca i amb el compte a mà. Les comissions de canvi de divisa van amb el càrrec d'abans (les d'un rebut, a les
+   despeses del banc). L'oficina ho revisa i concilia el moviment d'un cop: una línia per càrrec (banc_targeta_concilia). */
+const esMovTargeta = m => Number(m.import) < 0 && (m.concepte_comu === '12' || /TARJ|TARGETA|TARJETA|\bVISA\b|MASTERCARD/i.test(String(m.concepte || '')));
+const liquidacioDe = (d, movId) => d && d.targ ? d.targ.liqs.find(l => Number(l.moviment_id) === Number(movId)) || null : null;
+const carrecsDe = (d, liq) => liq ? d.targ.carrecs.filter(k => Number(k.liquidacio_id) === Number(liq.id)).sort((a, b) => a.ordre - b.ordre || a.id - b.id) : [];
+const marquesTarg = d => (d && d.targ ? d.targ.marques : []).slice().sort((a, b) => a.ordre - b.ordre || a.id - b.id);
+const marcaTarg = (d, id) => id ? marquesTarg(d).find(x => Number(x.id) === Number(id)) || null : null;
+const CAMPS_CARREC = ['data', 'concepte', 'poblacio', 'import_origen', 'moneda', 'canvi', 'import', 'comissio', 'anotacio', 'marca_id', 'proveidor_id', 'compte_id', 'factura_proveidor_id', 'nota'];
+const RE_PAGA_TARGETA = /VISA|TARG|TARJ|CARD|CREDIT|CRÈDIT/i;
+// una anotació escrita a mà, comparable: en majúscules, sense accents ni signes («XAVi» = «XAVI», «P.» = «P»)
+const normMarca = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+// la marca d'una anotació: la que es diu així (o té aquest sinònim); si no, l'única que en comença igual (de tres lletres o més: «XAV»)
+function marcaDeAnotacio(text, marques) {
+  const t = normMarca(text); if (!t) return null;
+  const actives = marques.filter(x => x.actiu !== false), noms = x => [x.marca, ...(x.sinonims || [])].map(normMarca).filter(Boolean);
+  const exacta = actives.find(x => noms(x).includes(t)); if (exacta) return exacta;
+  if (t.length < 3) return null;
+  const cands = actives.filter(x => noms(x).some(n => n.length >= 3 && (n.startsWith(t) || t.startsWith(n))));
+  return cands.length === 1 ? cands[0] : null;
+}
+// el que torna la IA: un import (també «1.123,79» o «10,00-»), una data AAAA-MM-DD i un text
+function numIA(v, dec = 2) {
+  if (v == null || v === '') return null;
+  let n = v;
+  if (typeof v !== 'number') {
+    let s = String(v).trim().replace(/[\s€]/g, ''); const neg = /-$/.test(s); s = s.replace(/-$/, '');
+    if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
+    n = Number(s) * (neg ? -1 : 1);
+  }
+  return isFinite(n) && n !== 0 ? Math.round(n * 10 ** dec) / 10 ** dec : null;
+}
+const dataIA = v => /^\d{4}-\d{2}-\d{2}/.test(String(v || '')) ? String(v).slice(0, 10) : null;
+const textIA = (v, max) => { const s = v == null ? '' : String(v).trim(); return s ? s.slice(0, max) : null; };
+
+// el proveïdor d'un concepte del banc: el que hi té una paraula pròpia (de 4 lletres o més, que no surti a més de 2 proveïdors ni sigui
+// de les massa corrents); si n'hi ha dos d'empatats, cap
+const PARAULES_COMUNES = new Set(['SANT', 'CUGAT', 'BARCELONA', 'VALLES', 'MADRID', 'ESPANA', 'SPAIN', 'IBERICA', 'SERVEIS', 'SERVICIOS', 'GRUP', 'GRUPO',
+  'NOTARIA', 'NOTARIOS', 'NOTARIS', 'ASOCIADOS', 'ASSOCIATS', 'COMERCIAL', 'INTERNACIONAL', 'ONLINE', 'SARL', 'LIMITED', 'MARIA', 'JOSE', 'JOAN', 'CARMEN',
+  'MANUEL', 'ANTONIO', 'BOOKING', 'PARKING', 'PARQUING', 'PISCINA', 'PISCINES', 'PISCINAS', 'JARDI', 'JARDINS', 'JARDINERIA', 'AIGUA', 'AGUA', 'AIGUES',
+  'MATERIALS', 'MATERIALES', 'SUBMINISTRAMENTS', 'SUMINISTROS', 'DEPORTE', 'DEPORTES', 'ESPORTS', 'TALLER', 'TALLERS', 'TALLERES']);
+let paraulesProv = null;
+function proveidorPerConcepte(concepte) {
+  const paraules = s => norm(s).toUpperCase().split(/[^A-Z0-9]+/).filter(w => w.length >= 4 && !/^\d+$/.test(w) && !PARAULES_COMUNES.has(w));
+  const ps = C.rows('proveidors').filter(p => p.actiu !== false);
+  if (!paraulesProv || paraulesProv.n !== ps.length) {
+    const freq = new Map(); ps.forEach(p => new Set(paraules(p.nom)).forEach(w => freq.set(w, (freq.get(w) || 0) + 1)));
+    paraulesProv = { n: ps.length, freq };
+  }
+  const cw = new Set(paraules(concepte)); if (!cw.size) return null;
+  let millor = null, punts = 0, empat = false;
+  ps.forEach(p => {
+    const n = [...new Set(paraules(p.nom))].filter(w => cw.has(w) && (paraulesProv.freq.get(w) || 0) <= 2).length;
+    if (n > punts) { millor = p; punts = n; empat = false; } else if (n && n === punts) empat = true;
+  });
+  return punts && !empat ? millor : null;
+}
+function proveidorDeText(t) {
+  const q = norm(t); if (!q) return null;
+  const ps = C.rows('proveidors').filter(p => p.actiu !== false);
+  return ps.find(p => norm(p.nom) === q) || (() => { const xs = ps.filter(p => norm(p.nom).includes(q)); return xs.length === 1 ? xs[0] : null; })();
+}
+const nomProveidorCarrec = k => k.proveidor_id ? ((C.get('proveidors', k.proveidor_id) || {}).nom || '') : '';
+// les factures pendents d'un proveïdor (les revisades), que no fa servir cap altre càrrec: les més noves primer
+const facturesDelProveidor = (k, d, usades) => (d.pendFp || []).filter(f => Number(f.proveidor_id) === Number(k.proveidor_id) && Number(f.pendent) > 0 && !usades.has(Number(f.id)))
+  .sort((a, b) => String(b.data_factura || '').localeCompare(String(a.data_factura || '')));
+const marcaPagament = d => marquesTarg(d).find(x => x.paga_factura && x.actiu !== false) || null;
+// les factures de proveïdor pendents que pot pagar un càrrec: del mateix import, de fins a 75 dies abans (o 10 després), del seu
+// proveïdor si en té, i no fetes servir a cap altre càrrec; primer les que es paguen amb la targeta
+const diesTarg = (a, b) => Math.round((new Date(String(b).slice(0, 10) + 'T12:00:00') - new Date(String(a).slice(0, 10) + 'T12:00:00')) / 864e5);
+function facturesPerCarrec(k, d, usades) {
+  if (!(Number(k.import) > 0) || k.comissio) return [];
+  const xs = (d.pendFp || []).filter(f => Math.abs(Number(f.pendent) - Number(k.import)) < 0.005 && !usades.has(Number(f.id))
+    && (!k.proveidor_id || Number(f.proveidor_id) === Number(k.proveidor_id))
+    && (!k.data || !f.data_factura || (diesTarg(f.data_factura, k.data) <= 75 && diesTarg(f.data_factura, k.data) >= -10)));
+  const t = xs.filter(f => RE_PAGA_TARGETA.test(String(f.forma_pagament || '')));
+  return t.concat(xs.filter(f => !t.includes(f)));
+}
+// la que es posa sola: l'única que es paga amb la targeta, o l'única del proveïdor que surt al concepte (les altres, només es proposen)
+function facturaSegura(xs, k) {
+  const t = xs.filter(f => RE_PAGA_TARGETA.test(String(f.forma_pagament || ''))); if (t.length === 1) return t[0];
+  const p = proveidorPerConcepte(k.concepte), xp = p ? xs.filter(f => Number(f.proveidor_id) === Number(p.id)) : [];
+  return xp.length === 1 ? xp[0] : null;
+}
+const usadesMenys = (ks, i) => new Set(ks.filter((x, j) => j !== i && x.factura_proveidor_id).map(x => Number(x.factura_proveidor_id)));
+const pareDe = (ks, i) => { for (let j = i - 1; j >= 0; j--) if (!ks[j].comissio) return ks[j]; return null; };
+// posa al càrrec el que diu la seva marca: el compte o, als rebuts (que paguen una factura de proveïdor), la factura pendent segura
+// d'aquest import o, si no, el proveïdor del concepte (per triar-ne la factura). Una comissió de canvi fa com el càrrec d'abans; la
+// d'un rebut, que és un pagament, va a les despeses del banc (626).
+function aplicaMarca(k, d, pare, usades) {
+  k._prov = null; k._compte = null;
+  if (k.comissio && pare && (!k.marca_id || Number(k.marca_id) === Number(pare.marca_id))) {
+    const mp = marcaTarg(d, pare.marca_id);
+    k.marca_id = pare.marca_id; k.proveidor_id = null; k.factura_proveidor_id = null;
+    k.compte_id = (mp && mp.paga_factura) || pare.factura_proveidor_id ? ((compteCodi('6260000') || {}).id || null) : pare.compte_id;
+    return;
+  }
+  const mk = marcaTarg(d, k.marca_id);
+  k.factura_proveidor_id = null; k.compte_id = mk && mk.compte_id && !mk.paga_factura ? Number(mk.compte_id) : null;
+  if (!mk || !mk.paga_factura) { k.proveidor_id = null; return; }
+  const f = facturaSegura(facturesPerCarrec(k, d, usades || new Set()), k);
+  if (f) { k.factura_proveidor_id = Number(f.id); k.proveidor_id = Number(f.proveidor_id); return; }
+  const p = proveidorPerConcepte(k.concepte); k.proveidor_id = p ? p.id : null;
+}
+// els càrrecs que torna la IA, classificats: cada anotació, amb la seva marca i el que diu
+function classificaCarrecs(ops, d) {
+  const marques = marquesTarg(d), usades = new Set(), out = []; let pare = null;
+  for (const o of (Array.isArray(ops) ? ops : [])) {
+    if (!o || typeof o !== 'object') continue;
+    const imp = numIA(o.import); if (!imp) continue;
+    const concepte = textIA(o.concepte, 200) || '(sense concepte)', anotacio = textIA(o.anotacio, 60);
+    const k = { data: dataIA(o.data), concepte, poblacio: textIA(o.poblacio, 120), import_origen: numIA(o.import_origen), moneda: textIA(o.moneda, 10) ? String(o.moneda).trim().toUpperCase() : null,
+      canvi: numIA(o.canvi, 6), import: imp, comissio: o.comissio === true || (!anotacio && /^comissi[oó]|^comisi[oó]n/i.test(concepte)), anotacio,
+      marca_id: null, proveidor_id: null, compte_id: null, factura_proveidor_id: null, nota: null };
+    const mk = marcaDeAnotacio(anotacio, marques); k.marca_id = mk ? mk.id : null;
+    aplicaMarca(k, d, k.comissio ? pare : null, usades);
+    if (k.factura_proveidor_id) usades.add(Number(k.factura_proveidor_id));
+    out.push(k); if (!k.comissio) pare = k;
+  }
+  return out;
+}
+// què li falta a un càrrec per poder conciliar ('' si res): un rebut, la factura que paga (la seva comissió, no); la resta, el compte
+function faltaCarrec(k, d) {
+  const mk = marcaTarg(d, k.marca_id);
+  if (mk && mk.paga_factura && !k.comissio && !k.factura_proveidor_id) return k._prov ? 'no trobo el proveïdor «' + k._prov + '»' : 'falta la factura que paga';
+  if (!k.factura_proveidor_id && !k.compte_id) return k._compte ? 'no trobo el compte «' + k._compte + '»' : mk ? 'falta el compte' : 'falta què és (o el compte)';
+  return '';
+}
+const sumaCarrecs = ks => r2(ks.reduce((t, k) => t + Number(k.import || 0), 0));
+// els avisos d'una liquidació: el que diu la IA i si no sembla la d'aquest moviment (el total, el contracte o la targeta no hi diuen)
+function avisosLiquidacio(liq, m, ks) {
+  const out = [], digits = s => String(s || '').replace(/\D/g, '');
+  if (liq.total != null && Math.abs(Number(liq.total) + Number(m.import)) >= 0.005)
+    out.push(`La liquidació és de ${num2(liq.total)} € i el càrrec del banc, de ${num2(-m.import)} €: comprova que sigui la d’aquest moviment.`);
+  const c = digits(liq.contracte), r1 = digits(m.referencia1);
+  if (c && r1 && !c.endsWith(r1) && !r1.endsWith(c)) out.push(`El contracte de la liquidació (…${c.slice(-5)}) no és el del moviment del banc (…${r1.slice(-5)}).`);
+  const t4 = digits(liq.targeta).slice(-4), r4 = digits(m.referencia2).slice(-4);
+  if (t4.length === 4 && r4.length === 4 && t4 !== r4) out.push(`La targeta de la liquidació (…${t4}) no és la del moviment del banc (…${r4}).`);
+  if (liq.total != null && ks.length && Math.abs(sumaCarrecs(ks) - Number(liq.total)) >= 0.005)
+    out.push(`Els càrrecs llegits sumen ${num2(sumaCarrecs(ks))} € i la liquidació diu ${num2(liq.total)} €: potser la IA n’ha llegit malament algun (corregeix-ne l’import).`);
+  if (liq.confianca === 'baixa') out.push('La IA diu que l’ha llegida amb poca confiança: revisa-la bé.');
+  if (liq.avisos) out.push('La IA diu: ' + liq.avisos);
+  return out;
+}
+const nomCurtMarca = x => String(x.nom || '').replace(/\s*\(.*$/, '');
+const textCompteCarrec = k => k._compte != null && !k.compte_id ? k._compte : (k.compte_id ? compteText(C.get('comptes', k.compte_id)) : '');
+
+function targetaHTML(m, d) {
+  const st = bancEstat(), ed = st.ed || {}, liq = liquidacioDe(d, m.id);
+  if (!liq && !esMovTargeta(m)) return '';
+  if (!d.targ || d.targ.falta) return esMovTargeta(m) ? '<div class="bt"><p class="msg err">Per desglossar el càrrec de la targeta amb la seva liquidació, cal executar el fitxer 117_targetes_credit.sql a Supabase.</p></div>' : '';
+  const cap = '<b>💳 Liquidació de la targeta</b>';
+  const puja = (text, cls) => `<label class="${cls}">${text}<input type="file" data-bt-puja accept="application/pdf,.pdf,image/*" hidden></label>`;
+  const err = `<div class="bt-err">${ed.targErr ? `<p class="msg err">${h(ed.targErr)}</p>` : ''}</div>`;
+  if (ed.llegint) return `<div class="bt"><div class="bt-cap">${cap}</div><p class="bt-llegint">⏳ Llegint la liquidació amb la IA… (pot trigar un minut)</p></div>`;
+  if (!liq) return `<div class="bt"><div class="bt-cap">${cap}</div>
+    <p class="hint">Puja el PDF de la liquidació del banc (el de tots els càrrecs del mes). Si al costat de cada càrrec hi has apuntat a mà què és (P, R, XAVI, MONTSERRAT…), el programa ho llegeix i hi posa el compte; després ho revises i concilies el moviment d’un cop.</p>
+    <div class="actions">${puja('📄 Puja la liquidació de la targeta…', 'btn')}</div>${err}</div>`;
+  const conciliat = m.estat === 'conciliat', t = ed.targ && ed.mov === m.id ? ed.targ : { carrecs: carrecsDe(d, liq).map(k => ({ ...k })) }, ks = t.carrecs;
+  const marques = marquesTarg(d), abs = r2(-m.import), suma = sumaCarrecs(ks), falta = r2(abs - suma);
+  const periode = liq.periode_inici || liq.periode_fi ? `${dmy(liq.periode_inici)}–${dmy(liq.periode_fi)}` : '';
+  const dades = [liq.entitat, liq.contracte ? 'contracte …' + String(liq.contracte).replace(/\D/g, '').slice(-5) : '', liq.targeta ? 'targeta ' + liq.targeta : '', liq.titular, periode,
+    liq.total != null ? 'total ' + num2(liq.total) + ' €' : ''].filter(Boolean).map(h).join(' · ');
+  const avisos = avisosLiquidacio(liq, m, ks);
+  const files = ks.map((k, i) => {
+    const mk = marcaTarg(d, k.marca_id), f = faltaCarrec(k, d), fac = k.factura_proveidor_id ? C.get('factures_proveidor', k.factura_proveidor_id) || (d.pendFp || []).find(x => Number(x.id) === Number(k.factura_proveidor_id)) : null;
+    const moneda = k.moneda && k.moneda !== 'EUR' && k.import_origen != null ? ` · ${num2(k.import_origen)} ${k.moneda}` : '';
+    const ama = k.anotacio ? `<span class="bt-anot" title="el que hi ha escrit a mà">${h(k.anotacio)}</span>` : k.comissio ? '<span class="sub">(la de dalt)</span>' : '<span class="sub">—</span>';
+    if (conciliat) {
+      return `<tr data-i="${i}" class="${k.comissio ? 'com' : ''}"><td class="bt-data">${h(dmy(k.data).slice(0, 5))}</td><td>${h(k.concepte)}<div class="sub">${h(k.poblacio || '')}${h(moneda)}</div></td>
+        <td class="num ${Number(k.import) < 0 ? 'pos' : ''}">${num2(k.import)}</td><td>${ama}</td><td>${mk ? h(mk.marca) : ''}</td>
+        <td>${fac ? 'paga la factura ' + h(fac.numero || 's/n') + ' · ' : ''}${h(nomProveidorCarrec(k))}</td><td>${h(textCompteCarrec(k))}</td><td>${h(k.nota || '')}</td></tr>`;
+    }
+    const rebut = mk && mk.paga_factura && !k.comissio, usades = usadesMenys(ks, i);
+    // un rebut: la factura que paga (o el proveïdor i, d'entre les seves pendents, la factura); les propostes pel mateix import
+    const sug = !k.factura_proveidor_id && !k.proveidor_id && !k._prov && (rebut || !mk) && !k.comissio ? facturesPerCarrec(k, d, usades).slice(0, 2) : [];
+    const delProv = rebut && !k.factura_proveidor_id && k.proveidor_id ? facturesDelProveidor(k, d, usades) : [];
+    const prov = k.factura_proveidor_id
+      ? `<div class="bt-fac">🧾 Paga la factura <b>${h(fac ? fac.numero || 's/n' : '#' + k.factura_proveidor_id)}</b>${fac && fac.data_factura ? ' del ' + h(dmy(fac.data_factura)) : ''} · ${h(nomProveidorCarrec(k))} <button type="button" class="lnk" data-bt-fac-treu="${i}" title="No paga aquesta factura">✕</button></div>`
+      : (rebut ? `<input type="text" data-k="prov" list="bt-provs" value="${h(k._prov || nomProveidorCarrec(k))}" placeholder="proveïdor">`
+          + (k.proveidor_id ? (delProv.length ? `<select data-k="factura"><option value="">— tria la factura —</option>${delProv.map(f => `<option value="${f.id}">${h((f.numero || 's/n') + ' · ' + dmy(f.data_factura) + ' · ' + num2(f.pendent) + ' €')}</option>`).join('')}</select>`
+              : '<div class="bt-falta">no té cap factura pendent: entra-la (o revisa-la) a Factures de proveïdor</div>') : '') : '')
+        + sug.map(x => `<button type="button" class="bt-sug" data-bt-fac="${i}:${x.id}" title="Aquest càrrec paga aquesta factura">💡 Paga la factura ${h(x.numero || 's/n')} · ${h(x.proveidor || '')} (${num2(x.pendent)})</button>`).join('');
+    return `<tr data-i="${i}" class="${f ? 'falta' : ''}${k.comissio ? ' com' : ''}"><td class="bt-data">${h(dmy(k.data).slice(0, 5))}</td>
+      <td>${h(k.concepte)}<div class="sub">${h(k.poblacio || '')}${h(moneda)}</div></td>
+      <td class="num ${Number(k.import) < 0 ? 'pos' : ''}">${num2(k.import)}</td><td>${ama}</td>
+      <td><select data-k="marca"><option value="">${k.marca_id && !mk ? '(una marca esborrada)' : k.compte_id ? '— (compte a mà) —' : '— què és? —'}</option>${marques.filter(x => x.actiu !== false || Number(x.id) === Number(k.marca_id))
+        .map(x => `<option value="${x.id}" ${Number(x.id) === Number(k.marca_id) ? 'selected' : ''}>${h(x.marca + ' · ' + nomCurtMarca(x))}</option>`).join('')}</select>
+        ${f ? `<div class="bt-falta">${h(f)}</div>` : ''}</td>
+      <td>${prov}</td>
+      <td>${k.factura_proveidor_id || rebut ? '<span class="sub">— (el de la factura)</span>' : `<input type="text" data-k="compte" list="bt-comptes" value="${h(textCompteCarrec(k))}" placeholder="compte">`}</td>
+      <td><input type="text" data-k="nota" value="${h(k.nota || '')}" placeholder="nota"></td></tr>`;
+  }).join('');
+  // el resum: per marca (amb les comissions que hi van), el que queda per completar i si quadra
+  const grups = new Map(); ks.forEach(k => { const key = k.marca_id ? Number(k.marca_id) : 0; const g = grups.get(key) || { n: 0, s: 0 }; g.n += k.comissio ? 0 : 1; g.s += Number(k.import); grups.set(key, g); });
+  const resum = [...grups.entries()].sort((a, b) => (a[0] ? (marcaTarg(d, a[0]) || {}).ordre || 0 : 9999) - (b[0] ? (marcaTarg(d, b[0]) || {}).ordre || 0 : 9999))
+    .map(([id, g]) => { const mk = marcaTarg(d, id); return `<span class="bt-g${id ? '' : ' sense'}"><b>${h(mk ? mk.marca : 'Sense marca')}</b> ${mk ? h(mk.nom) + ' · ' : ''}${g.n} · ${num2(g.s)} €</span>`; }).join('');
+  const nFalten = conciliat ? 0 : ks.filter(k => faltaCarrec(k, d)).length;
+  const llistes = conciliat ? '' : `<datalist id="bt-comptes">${comptesImputables().map(c => `<option value="${h(compteText(c))}"></option>`).join('')}</datalist>
+    <datalist id="bt-provs">${C.rows('proveidors').filter(p => p.actiu !== false).sort((a, b) => String(a.nom).localeCompare(String(b.nom), 'ca')).map(p => `<option value="${h(p.nom)}"></option>`).join('')}</datalist>`;
+  return `<div class="bt"><div class="bt-cap">${cap} <span class="sub">${dades}</span>
+      <span class="bt-cap-ops"><a href="#" data-bt-pdf>📄 Obre el PDF</a>${conciliat ? '' : ` · ${puja('Torna a llegir', 'lnk')} · <a href="#" data-bt-esborra>Esborra-la</a>`}</span></div>
+    ${avisos.map(a => `<p class="msg warn bt-avis">⚠ ${h(a)}</p>`).join('')}
+    ${conciliat ? '<p class="hint">Conciliat amb aquesta liquidació. Per canviar-hi res, desfés primer la conciliació.</p>'
+      : '<p class="hint bt-ajuda">Un rebut (R) és el pagament d’una factura de proveïdor: tria-la (si encara no hi és, entra-la a Factures de proveïdor i després «↻ Torna a mirar les factures»). Un càrrec sense marca (un restaurant…), amb el compte a mà.</p>'}
+    <div class="bt-scroll"><table class="tbl compta-t bt-t"><thead><tr><th style="width:52px">Data</th><th>Concepte</th><th class="num" style="width:84px">Import</th><th style="width:74px">Escrit a mà</th>
+      <th style="width:190px">Què és</th><th style="width:260px">Factura que paga</th><th style="width:240px">Compte</th><th style="width:140px">Nota</th></tr></thead><tbody>${files}</tbody></table></div>${llistes}
+    <div class="bt-resum">${resum}</div>
+    <div class="bt-quadra"><span class="ca-dif ${falta === 0 ? 'ok' : 'err'}">${falta === 0 ? 'quadra ✓' : (falta > 0 ? 'falten ' : 'sobren ') + num2(Math.abs(falta)) + ' €'}</span>
+      <span>${ks.length} línies · ${num2(suma)} € de ${num2(abs)} €</span>${nFalten ? ` <span class="bt-nfalten">${nFalten} per completar</span>` : ''}${t.canvis ? ' <span class="bt-canvis">hi ha canvis sense desar</span>' : ''}</div>
+    ${err}
+    ${conciliat ? '<div class="actions"><button type="button" class="btn ghost" data-bt-tanca>Tanca</button></div>' : `<div class="actions"><button type="button" class="btn" data-bt-concilia>Concilia amb la liquidació</button> <button type="button" class="btn ghost" data-bt-desa>Desa els canvis</button>
+      <button type="button" class="btn ghost" data-bt-tanca>Tanca</button> <a href="#" class="bt-generic" data-bt-factures>↻ Torna a mirar les factures</a> <a href="#" class="bt-generic" data-bt-generic>Concilia’l d’una altra manera</a>
+      <a href="#" class="bt-reaplica" data-bt-reaplica>Torna a posar els comptes de les marques</a></div>
+    ${marquesTargHTML(d)}`}</div>`;
+}
+
+// què vol dir cada anotació: les marques, que l'oficina pot canviar i afegir
+function marquesTargHTML(d) {
+  const st = bancEstat(), ed = st.ed || {}, ms = ed.marques || marquesTarg(d).map(x => ({ ...x, _compte: x.compte_id ? compteText(C.get('comptes', x.compte_id)) : '', _sin: (x.sinonims || []).join(', ') }));
+  return `<details class="bt-marques" ${ed.marquesObertes ? 'open' : ''}><summary>Què vol dir cada anotació (les marques)</summary>
+    <table class="tbl compta-t"><thead><tr><th style="width:110px">Anotació</th><th>Què és</th><th style="width:230px">Compte per defecte</th><th style="width:90px">Paga una factura</th><th style="width:190px">També s’hi pot escriure</th><th style="width:60px">Activa</th><th style="width:34px"></th></tr></thead><tbody>
+    ${ms.map((x, i) => `<tr data-mk="${i}"><td><input type="text" data-mk-k="marca" value="${h(x.marca || '')}" placeholder="P"></td><td><input type="text" data-mk-k="nom" value="${h(x.nom || '')}" placeholder="Pàrquing"></td>
+      <td><input type="text" data-mk-k="_compte" list="bt-comptes" value="${h(x._compte || '')}" placeholder="(a cada càrrec)"></td>
+      <td class="c"><input type="checkbox" data-mk-k="paga_factura" ${x.paga_factura ? 'checked' : ''}></td><td><input type="text" data-mk-k="_sin" value="${h(x._sin || '')}" placeholder="separades per comes"></td>
+      <td class="c"><input type="checkbox" data-mk-k="actiu" ${x.actiu !== false ? 'checked' : ''}></td><td>${x.id ? `<button type="button" class="btn ghost small" data-mk-treu="${i}" title="Esborra la marca">✕</button>` : ''}</td></tr>`).join('')}
+    </tbody></table>
+    <div class="actions"><button type="button" class="btn ghost small" data-mk-mes>+ Afegeix una marca</button> <button type="button" class="btn small" data-mk-desa>Desa les marques</button>
+      <span class="hint">La lletra o la paraula que s’apunta a mà al costat del càrrec, sense accents (XAVI). Els càrrecs que ja hi ha no canvien sols: per posar-hi els comptes nous, «Torna a posar els comptes de les marques».</span></div>
+    <div class="bt-mk-err"></div></details>`;
+}
+
+// (en obrir l'editor d'un moviment) els càrrecs de la seva liquidació, per canviar-los
+function obreTargeta(st, d, m) {
+  const liq = liquidacioDe(d, m.id);
+  st.ed.targ = liq ? { carrecs: carrecsDe(d, liq).map(k => { const x = {}; CAMPS_CARREC.forEach(c => { x[c] = k[c] ?? null; }); return x; }), canvis: false } : null;
+  st.ed.generic = false;
+}
+async function recarregaTargetes(st) {
+  const d = st.dades; if (!d) return;
+  const [liqs, carrecs, marques] = await Promise.all([totesLesFiles('banc_targeta_liquidacions'), totesLesFiles('banc_targeta_carrecs'), totesLesFiles('banc_targeta_marques', null, 'ordre')]);
+  d.targ = { liqs, carrecs, marques, falta: false };
+}
+const carrecsPerDesar = ks => ks.map(k => { const x = {}; CAMPS_CARREC.forEach(c => { x[c] = k[c] ?? null; }); return x; });
+
+// puja el PDF de la liquidació, el fa llegir a la IA i en desa els càrrecs, classificats
+async function llegeixLiquidacio(main, m, file) {
+  const st = bancEstat(), d = st.dades;
+  if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf' && !/^image\//.test(file.type || '')) throw new Error('Ha de ser el PDF (o una foto) de la liquidació de la targeta.');
+  if (file.size > 20 * 1024 * 1024) throw new Error('El fitxer fa més de 20 MB: torna’l a escanejar amb menys resolució.');
+  const vell = liquidacioDe(d, m.id);
+  const path = `banc/targetes/${m.id}/${Date.now()}_${file.name.replace(/[^\w.\-]+/g, '_')}`;
+  const treu = () => { try { sb.storage.from(BUCKET).remove([path]).catch(() => {}); } catch (e) { /* res */ } };
+  const up = await sb.storage.from(BUCKET).upload(path, file, { contentType: file.type || 'application/pdf' });
+  if (up.error) throw new Error('No s’ha pogut pujar el PDF: ' + friendly(up.error));
+  const { data, error } = await sb.functions.invoke('llegeix-targeta', { body: { path } });
+  if (error) {
+    let detall = error.message || String(error);
+    try { if (error.context && error.context.json) { const j = await error.context.json(); if (j && j.error) detall = j.error; } } catch (e2) { /* res */ }
+    if (/Requested function was not found|NOT_FOUND|\b404\b/i.test(detall)) detall = 'encara no hi ha la funció «llegeix-targeta» a Supabase (Edge Functions): crea-la amb el codi de funcio-llegeix-targeta.ts';
+    treu(); throw new Error('Lectura: ' + detall);
+  }
+  if (!data || data.error) { treu(); throw new Error('Lectura: ' + ((data && data.error) || 'sense resposta')); }
+  if (data.es_liquidacio === false) { treu(); throw new Error('Aquest document no sembla la liquidació d’una targeta.'); }
+  const carrecs = classificaCarrecs(data.operacions, d);
+  if (!carrecs.length) { treu(); throw new Error('No he trobat cap càrrec a la liquidació.'); }
+  const cap = { fitxer: path };
+  ['entitat', 'contracte', 'targeta', 'titular', 'periode_inici', 'periode_fi', 'data_carrec', 'total', 'confianca', 'avisos'].forEach(c => { cap[c] = data[c] ?? null; });
+  const r = await sb.rpc('banc_targeta_desa', { p_moviment: m.id, p_liquidacio: cap, p_carrecs: carrecs });
+  if (r.error) { treu(); throw new Error(friendly(r.error)); }
+  if (vell && vell.fitxer && vell.fitxer !== path) { try { sb.storage.from(BUCKET).remove([vell.fitxer]).catch(() => {}); } catch (e) { /* res */ } }
+  await recarregaTargetes(st);
+  return carrecs;
+}
+
+function bindTargeta(main, ed, m, d) {
+  const st = bancEstat(), bt = ed.querySelector('.bt'); if (!bt) return;
+  const t = st.ed.targ, err = msg => { st.ed.targErr = msg || null; const x = bt.querySelector('.bt-err'); if (x) x.innerHTML = msg ? `<p class="msg err">${h(msg)}</p>` : ''; };
+  // (en repintar, el focus torna on era: al camp on s'ha anat amb el tabulador o el ratolí)
+  const repinta = () => setTimeout(() => {
+    const a = document.activeElement, tr = a && a.closest ? a.closest('.bt-t tr[data-i]') : null, clau = tr && a.dataset && a.dataset.k ? [tr.dataset.i, a.dataset.k] : null;
+    pintaBanc(main);
+    if (clau) { const x = main.querySelector(`.bt-t tr[data-i="${clau[0]}"] [data-k="${clau[1]}"]`); if (x && x.focus) x.focus(); }
+  }, 0);
+  const canvi = () => { t.canvis = true; st.ed.targErr = null; };
+  bt.querySelectorAll('[data-bt-puja]').forEach(inp => inp.addEventListener('change', async () => {
+    const f = inp.files && inp.files[0]; inp.value = ''; if (!f) return;
+    if (liquidacioDe(d, m.id) && !confirm('Tornar a llegir la liquidació amb aquest PDF? Els càrrecs i el que hi has canviat se substitueixen pel que llegeixi ara.')) return;
+    const ed0 = st.ed; ed0.llegint = true; ed0.targErr = null; pintaBanc(main);
+    try { await llegeixLiquidacio(main, m, f); ed0.llegint = false; if (st.ed === ed0) obreTargeta(st, st.dades, m); toast('Liquidació llegida: revisa els càrrecs i concilia', 6000); }
+    catch (e) { ed0.llegint = false; ed0.targErr = e.message; }
+    if (main.isConnected !== false && state.table === 'compta_banc') pintaBanc(main);
+  }));
+  const pdf = bt.querySelector('[data-bt-pdf]');
+  if (pdf) pdf.addEventListener('click', e => { e.preventDefault(); const l = liquidacioDe(d, m.id); if (l) obreFitxer(l.fitxer); });
+  const esb = bt.querySelector('[data-bt-esborra]');
+  if (esb) esb.addEventListener('click', async e => {
+    e.preventDefault();
+    if (!confirm('Esborrar la liquidació d’aquesta targeta (el PDF i els càrrecs, amb el que hi has posat)?')) return;
+    const { data, error } = await sb.rpc('banc_targeta_esborra', { p_moviment: m.id });
+    if (error) { err(friendly(error)); return; }
+    if (data) { try { sb.storage.from(BUCKET).remove([data]).catch(() => {}); } catch (x) { /* res */ } }
+    await recarregaTargetes(st); st.ed.targ = null; toast('Liquidació esborrada'); pintaBanc(main);
+  });
+  if (!t) return;
+  const fila = el => t.carrecs[Number(el.closest('tr[data-i]').dataset.i)];
+  // què és: la marca, amb el que diu (i les comissions que el segueixen)
+  bt.querySelectorAll('select[data-k="marca"]').forEach(s => s.addEventListener('change', () => {
+    const i = Number(s.closest('tr').dataset.i), k = t.carrecs[i], abans = k.marca_id;
+    k.marca_id = s.value ? Number(s.value) : null; k._compte = null;
+    aplicaMarca(k, d, k.comissio ? pareDe(t.carrecs, i) : null, usadesMenys(t.carrecs, i));
+    if (!k.comissio) for (let j = i + 1; j < t.carrecs.length && t.carrecs[j].comissio; j++) {
+      const c = t.carrecs[j]; if (c.marca_id == null || Number(c.marca_id) === Number(abans)) { c.marca_id = k.marca_id; c._compte = null; aplicaMarca(c, d, k, null); }
+    }
+    canvi(); repinta();
+  }));
+  const seguidors = i => { const k = t.carrecs[i]; if (k.comissio) return; for (let j = i + 1; j < t.carrecs.length && t.carrecs[j].comissio; j++) { const c = t.carrecs[j]; if (Number(c.marca_id) === Number(k.marca_id)) aplicaMarca(c, d, k, null); } };
+  // el proveïdor d'un rebut (dels de la llista): si té una sola factura pendent d'aquest import, aquesta; si no, es tria
+  bt.querySelectorAll('input[data-k="prov"]').forEach(inp => inp.addEventListener('change', () => {
+    const i = Number(inp.closest('tr').dataset.i), k = t.carrecs[i], txt = inp.value.trim(), p = txt ? proveidorDeText(txt) : null;
+    k.proveidor_id = p ? p.id : null; k._prov = txt && !p ? txt : null;
+    if (p) { const xs = facturesPerCarrec(k, d, usadesMenys(t.carrecs, i)); if (xs.length === 1) k.factura_proveidor_id = Number(xs[0].id); }
+    canvi(); repinta();
+  }));
+  bt.querySelectorAll('select[data-k="factura"]').forEach(s => s.addEventListener('change', () => {
+    const k = fila(s), f = (d.pendFp || []).find(x => Number(x.id) === Number(s.value)); if (!f) return;
+    k.factura_proveidor_id = Number(f.id); k.proveidor_id = Number(f.proveidor_id); k._prov = null; canvi(); repinta();
+  }));
+  bt.querySelectorAll('input[data-k="compte"]').forEach(inp => inp.addEventListener('change', () => {
+    const i = Number(inp.closest('tr').dataset.i), k = t.carrecs[i], txt = inp.value.trim(), c = txt ? compteDeText(expandeixCodi(txt)) : null;
+    k.compte_id = c && c.imputable ? c.id : null; k._compte = txt && !k.compte_id ? txt : null;
+    seguidors(i); canvi(); repinta();
+  }));
+  bt.querySelectorAll('input[data-k="nota"]').forEach(inp => inp.addEventListener('change', () => { fila(inp).nota = inp.value.trim() || null; canvi(); repinta(); }));
+  bt.querySelectorAll('[data-bt-fac]').forEach(b => b.addEventListener('click', () => {
+    const [i, f] = b.dataset.btFac.split(':').map(Number), k = t.carrecs[i], fac = (d.pendFp || []).find(x => Number(x.id) === f), abans = k.marca_id;
+    if (!marcaTarg(d, k.marca_id)) { const r = marcaPagament(d); if (r) k.marca_id = r.id; }   // (un sense marca que paga una factura és un rebut)
+    k.factura_proveidor_id = f; k.proveidor_id = fac ? Number(fac.proveidor_id) : k.proveidor_id; k.compte_id = null; k._compte = null; k._prov = null;
+    for (let j = i + 1; j < t.carrecs.length && t.carrecs[j].comissio; j++) { const c = t.carrecs[j]; if (c.marca_id == null || Number(c.marca_id) === Number(abans)) { c.marca_id = k.marca_id; aplicaMarca(c, d, k, null); } }
+    canvi(); repinta();
+  }));
+  bt.querySelectorAll('[data-bt-fac-treu]').forEach(b => b.addEventListener('click', () => {
+    // (sense la factura: el proveïdor del concepte, si n'hi ha, per triar-ne una altra)
+    const i = Number(b.dataset.btFacTreu), k = t.carrecs[i], p = proveidorPerConcepte(k.concepte), mk = marcaTarg(d, k.marca_id);
+    k.factura_proveidor_id = null; k._compte = null; k._prov = null; k.proveidor_id = p ? p.id : null;
+    k.compte_id = mk && mk.compte_id && !mk.paga_factura ? Number(mk.compte_id) : null;
+    seguidors(i); canvi(); repinta();
+  }));
+  const reap = bt.querySelector('[data-bt-reaplica]');
+  if (reap) reap.addEventListener('click', e => {
+    e.preventDefault();
+    if (!confirm('Tornar a posar a tots els càrrecs el compte (i el proveïdor o la factura) de la seva marca? El que hi hagis canviat a mà es perd.')) return;
+    const usades = new Set(); let pare = null;
+    t.carrecs.forEach(k => { if (!k.comissio) k.proveidor_id = null; aplicaMarca(k, d, k.comissio ? pare : null, usades); if (k.factura_proveidor_id) usades.add(Number(k.factura_proveidor_id)); if (!k.comissio) pare = k; });
+    canvi(); repinta();
+  });
+  const desa = async () => {
+    const { error } = await sb.rpc('banc_targeta_desa', { p_moviment: m.id, p_liquidacio: {}, p_carrecs: carrecsPerDesar(t.carrecs) });
+    if (error) throw new Error(friendly(error));
+    await recarregaTargetes(st); t.canvis = false;
+  };
+  const bd = bt.querySelector('[data-bt-desa]');
+  if (bd) bd.addEventListener('click', async () => {
+    bd.disabled = true;
+    try { await desa(); toast('Liquidació desada'); pintaBanc(main); } catch (e) { bd.disabled = false; err(e.message); }
+  });
+  const bc = bt.querySelector('[data-bt-concilia]');
+  if (bc) bc.addEventListener('click', async () => {
+    const falten = t.carrecs.map((k, i) => ({ k, f: faltaCarrec(k, d) })).filter(x => x.f);
+    if (falten.length) { const x = falten[0].k; return err(`${falten.length === 1 ? 'Hi ha un càrrec' : 'Hi ha ' + falten.length + ' càrrecs'} per completar (en vermell). El primer: ${dmy(x.data).slice(0, 5)} «${x.concepte}» (${num2(x.import)} €): ${falten[0].f}.`); }
+    const suma = sumaCarrecs(t.carrecs), abs = r2(-m.import);
+    if (suma !== abs) return err(`Els càrrecs sumen ${num2(suma)} € i el moviment del banc és de ${num2(abs)} €: hi ${suma > abs ? 'sobren' : 'falten'} ${num2(Math.abs(abs - suma))} €. Corregeix l’import del que estigui mal llegit.`);
+    bc.disabled = true;
+    try {
+      if (t.canvis) await desa();
+      const { data, error } = await sb.rpc('banc_targeta_concilia', { p_moviment: m.id });
+      if (error) throw new Error(friendly(error));
+      const linies = t.carrecs.filter(k => k.factura_proveidor_id).map(k => ({ tipus: 'factura_proveidor', id: Number(k.factura_proveidor_id) }));
+      st.ed = null; await despresDeConciliar(main, m, linies);
+      const a = st.dades ? assentamentDeMoviment(st.dades, m.id) : null;
+      toast('Conciliat amb la liquidació de la targeta' + (a ? ' · assentament ' + a.exercici + '/' + a.numero : (data ? '' : ' (sense assentament: d’abans de l’inici)')), 6000);
+    } catch (e) { bc.disabled = false; err(e.message); }
+  });
+  const tanca = bt.querySelector('[data-bt-tanca]');
+  if (tanca) tanca.addEventListener('click', () => { if (t.canvis && !confirm('Hi ha canvis sense desar a la liquidació. Tancar igualment?')) return; st.ed = null; pintaBanc(main); });
+  // ↻ les factures pendents, tornades a llegir (p. ex. després d'entrar-ne): el que s'ha canviat aquí es manté, i els rebuts que no en
+  // tenien agafen la seva si ara n'hi ha una de segura (o l'única del seu proveïdor d'aquest import)
+  const fct = bt.querySelector('[data-bt-factures]');
+  if (fct) fct.addEventListener('click', async e => {
+    e.preventDefault();
+    try { st.dades = null; await carregaBanc(st); } catch (x) { err(friendly(x)); return; }
+    const d2 = st.dades, t2 = st.ed && st.ed.targ; if (!t2) return;
+    const usades = new Set(t2.carrecs.filter(k => k.factura_proveidor_id).map(k => Number(k.factura_proveidor_id))); let n = 0;
+    t2.carrecs.forEach(k => {
+      const mk = marcaTarg(d2, k.marca_id); if (!mk || !mk.paga_factura || k.comissio || k.factura_proveidor_id) return;
+      const xs = facturesPerCarrec(k, d2, usades), f = k.proveidor_id && xs.length === 1 ? xs[0] : facturaSegura(xs, k);
+      if (f) { k.factura_proveidor_id = Number(f.id); k.proveidor_id = Number(f.proveidor_id); k._prov = null; usades.add(Number(f.id)); n++; }
+    });
+    if (n) t2.canvis = true;
+    toast(n ? `${n} rebut${n === 1 ? '' : 's'} amb la seva factura` : 'Cap factura nova per a aquests rebuts'); pintaBanc(main);
+  });
+  const gen = bt.querySelector('[data-bt-generic]');
+  if (gen) gen.addEventListener('click', e => { e.preventDefault(); st.ed.generic = true; pintaBanc(main); });
+  bindMarquesTarg(main, bt, d);
+}
+
+function bindMarquesTarg(main, bt, d) {
+  const st = bancEstat(), det = bt.querySelector('.bt-marques'); if (!det) return;
+  det.addEventListener('toggle', () => { st.ed.marquesObertes = det.open; });
+  const llegeix = () => {
+    const ms = st.ed.marques || marquesTarg(d).map(x => ({ ...x, _compte: x.compte_id ? compteText(C.get('comptes', x.compte_id)) : '', _sin: (x.sinonims || []).join(', ') }));
+    det.querySelectorAll('tr[data-mk]').forEach(tr => { const x = ms[Number(tr.dataset.mk)]; tr.querySelectorAll('[data-mk-k]').forEach(inp => { x[inp.dataset.mkK] = inp.type === 'checkbox' ? inp.checked : inp.value; }); });
+    st.ed.marques = ms; return ms;
+  };
+  const errMk = msg => { const x = det.querySelector('.bt-mk-err'); if (x) x.innerHTML = msg ? `<p class="msg err">${h(msg)}</p>` : ''; };
+  det.querySelector('[data-mk-mes]').addEventListener('click', () => { const ms = llegeix(); ms.push({ id: null, marca: '', nom: '', _compte: '', paga_factura: false, _sin: '', actiu: true, ordre: (ms.length + 1) * 10 }); st.ed.marquesObertes = true; pintaBanc(main); });
+  det.querySelectorAll('[data-mk-treu]').forEach(b => b.addEventListener('click', async () => {
+    const ms = llegeix(), x = ms[Number(b.dataset.mkTreu)];
+    if (!confirm(`Esborrar la marca ${x.marca}? Els càrrecs que la tenen es queden sense marca (però amb el seu compte).`)) return;
+    const { error } = await sb.from('banc_targeta_marques').delete().eq('id', x.id);
+    if (error) { errMk(friendly(error)); return; }
+    st.ed.marques = null; await recarregaTargetes(st); toast('Marca esborrada'); pintaBanc(main);
+  }));
+  det.querySelector('[data-mk-desa]').addEventListener('click', async () => {
+    const ms = llegeix();
+    for (const x of ms) {
+      if (!normMarca(x.marca) && !String(x.nom || '').trim()) continue;
+      if (!normMarca(x.marca)) return errMk('A cada marca, escriu-hi l’anotació (la lletra o la paraula que s’apunta a mà).');
+      if (!String(x.nom || '').trim()) return errMk(`Escriu què és la marca ${normMarca(x.marca)}.`);
+      const c = String(x._compte || '').trim() ? compteDeText(expandeixCodi(x._compte)) : null;
+      if (String(x._compte || '').trim() && !(c && c.imputable)) return errMk(`No trobo el compte «${x._compte}» de la marca ${normMarca(x.marca)} (cal un subcompte de 7 xifres).`);
+      const fila = { marca: normMarca(x.marca), nom: String(x.nom).trim(), compte_id: c ? c.id : null, paga_factura: !!x.paga_factura, actiu: x.actiu !== false,
+        sinonims: [...new Set(String(x._sin || '').split(',').map(normMarca).filter(y => y && y !== normMarca(x.marca)))], ordre: Number(x.ordre) || 0 };
+      const { error } = x.id ? await sb.from('banc_targeta_marques').update(fila).eq('id', x.id) : await sb.from('banc_targeta_marques').insert(fila);
+      if (error) return errMk(friendly(error));
+    }
+    st.ed.marques = null; await recarregaTargetes(st); toast('Marques desades'); pintaBanc(main);
+  });
+}
+
+// (a la llista de moviments) el resum d'un moviment conciliat amb la liquidació: per compte (o factura), no línia per línia
+function resumConcTargeta(d, m, conc) {
+  const liq = liquidacioDe(d, m.id); if (!liq) return null;
+  const g = new Map();
+  conc.forEach(c => {
+    const key = c.tipus === 'factura_proveidor' ? 'f' + c.factura_proveidor_id : 'c' + c.compte_id;
+    const x = g.get(key) || { text: (c.tipus === 'factura_proveidor' ? 'Factura ' : '') + textLiniaBanc(c.tipus, c.factura_proveidor_id || c.compte_id, d).replace(/ · (pendent|cobrada) [\d.,-]+$/, ''), n: 0, s: 0 };
+    x.n++; x.s += Math.abs(Number(c.import)) * (Math.sign(Number(c.import)) === Math.sign(Number(m.import)) ? 1 : -1); g.set(key, x);
+  });
+  return `<div>💳 Liquidació de la targeta (${carrecsDe(d, liq).length} càrrecs) · <a href="#" data-bt-pdf-mov="${m.id}">📄 PDF</a></div>`
+    + [...g.values()].map(x => `<div>${h(x.text)} <span class="sub">· ${x.n} · ${num2(x.s)}</span></div>`).join('');
+}
+// (a la llista de moviments) com està la liquidació d'un càrrec de targeta pendent
+function estatTargetaHTML(d, m) {
+  const liq = liquidacioDe(d, m.id);
+  if (!liq) return '<span class="sub">💳 targeta: puja’n la liquidació (Concilia…)</span>';
+  const ks = carrecsDe(d, liq), n = ks.filter(k => faltaCarrec(k, d)).length, quadra = sumaCarrecs(ks) === r2(-m.import);
+  return `<div class="bc-prop">💳 Liquidació de la targeta: ${ks.length} càrrecs${n ? ` · <span class="bt-nfalten">${n} per completar</span>` : ''}${quadra ? '' : ' · <span class="bt-nfalten">no quadra</span>'}${!n && quadra ? ' · a punt per conciliar' : ''}</div>`;
 }
 
 // importa un extracte Norma 43: cada compte del fitxer, al compte bancari del programa que té aquest número
@@ -5790,7 +6287,7 @@ function renderAppOperari() {
 
 function renderMain() {
   const main = $('#main');
-  document.body.classList.remove('ic-full', 'pv-ample');
+  document.body.classList.remove('ic-full', 'pv-ample', 'bt-ample');
   if (state.table === 'informes_lloc' && esOperari()) { renderInformesApp(main); return; }   // els informes a l'app (després de desar, etc.)
   if (!state.table) {
     main.innerHTML = `
