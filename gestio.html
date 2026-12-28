@@ -2,7 +2,7 @@
 <html lang="ca">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-JU2hXxIjiqiNkmEJFiSeUXMVF5nwS1QXLbjnaxOocO8='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co https://tile.openstreetmap.org; media-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co; connect-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co wss://rafgewuvokjldxbyiqai.supabase.co; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'self' blob:; object-src 'self' blob:; manifest-src 'self'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2kHucWRiAvS5KPKkPtfQ7AEnwoVbIHX3n2mPvFfgK+U='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co https://tile.openstreetmap.org; media-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co; connect-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co wss://rafgewuvokjldxbyiqai.supabase.co; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'self' blob:; object-src 'self' blob:; manifest-src 'self'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gestió de manteniment</title>
 <meta name="theme-color" content="#2f7d4a">
@@ -626,6 +626,7 @@
   .btn.endavant.ghost{ background:#fff; color:var(--b-endavant); border-color:var(--b-endavant); }   /* el mateix pas, en petit («Vincula a…») */
   .btn.rebutja{ background:var(--b-rebutja); border-color:var(--b-rebutja); color:#fff; }
   .btn.elimina{ background:var(--b-elimina); border-color:var(--b-elimina); color:#fff; }
+  .btn.rectifica{ background:#fde4ea; border-color:var(--b-elimina); color:var(--ink); }   /* (v84) la factura rectificativa: rosa amb el marge vermell, a la dreta */
   .actions > .btn.elimina, .accions > .btn.elimina, .sel-bar > .btn.elimina{ margin-left:auto; }   /* com abans els de perill: al final de la fila */
   .actions > .dreta{ margin-left:auto; display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
   .boto-gran.desa{ --bg-boto:var(--b-desa); }
@@ -2298,9 +2299,9 @@ const SCHEMA = {
       children: [{ table: 'factura_linies', fk: 'factura_id', label: 'Línies de la factura', show: r => !!r.amb_linies, editable: r => r.estat === 'esborrany', sum: { field: 'base', label: 'Base imposable' } }],
       actions: r => (r.estat === 'esborrany'
         ? [{ label: 'Emet la factura', classe: 'factura', run: () => emetFactura(r.id) }, { label: 'Previsualitza el PDF', run: () => generaPdfFactura(r.id).catch(e => showFormError(friendly(e))) }]
-        : (r.pdf ? [{ label: 'Obre el PDF', noDesa: true, run: () => obreFitxer(r.pdf) },
-                    { label: 'Refés el PDF', noDesa: true, run: () => generaPdfFactura(r.id).then(() => toast('PDF refet i desat')).catch(e => showFormError(friendly(e))) }]
-                 : [{ label: 'Genera el PDF', run: () => generaPdfFactura(r.id, { obrir: false }).then(() => { toast('PDF desat'); renderMain(); }).catch(e => showFormError(friendly(e))) }])).concat(accionsRectificativa(r)),   // (v83) «Fes-ne una rectificativa»
+        : (r.pdf ? [{ label: 'Obre el PDF', classe: 'centre ghost', noDesa: true, run: () => obreFitxer(r.pdf) },   // (v84) al mig
+                    { label: 'Refés el PDF', classe: 'centre ghost', noDesa: true, run: () => generaPdfFactura(r.id).then(() => toast('PDF refet i desat')).catch(e => showFormError(friendly(e))) }]
+                 : [{ label: 'Genera el PDF', classe: 'centre ghost', run: () => generaPdfFactura(r.id, { obrir: false }).then(() => { toast('PDF desat'); renderMain(); }).catch(e => showFormError(friendly(e))) }])).concat(accionsRectificativa(r)),   // (v83) «Fes-ne una rectificativa»
       fields: [
         { key: 'numero_complet', label: 'Número', type: 'info', fmt: r => r.numero_complet || (r.tipus === 'rectificativa' ? '(rectificativa: s’assigna en emetre)' : '(s’assigna en emetre)') },
         { key: 'estat', label: 'Estat', type: 'info', fmt: r => (OPT.estat_factura.find(o => o[0] === r.estat) || [])[1] || r.estat },
@@ -3254,6 +3255,7 @@ function friendly(err) {
   if (/remeses_referencia_import/.test(m)) return 'Aquesta remesa ja s’havia importat.';
   if (/lock timeout|could not obtain lock|canceling statement due to lock/i.test(m)) return 'Un altre procés hi estava treballant alhora: torna-ho a provar.';
   for (const k in MSG) if (m.includes(k)) return MSG[k];
+  if (m.includes('«Fes-ne una rectificativa»')) return m.split('«Fes-ne una rectificativa»').join('«FRA RECTIFICATIVA»');   // (v84) el botó es diu així
   return m;
 }
 
@@ -6885,7 +6887,7 @@ function gpsBind(frm, td) {
 // incidència, fer la factura…), albarà (groc), tancar sense fer res (taronja), Elimina (vermell); les altres accions (PDF, tornar a obrir…),
 // blanques. A l'esquerra, Desa i les accions de sempre; al mig, les que passen endavant; a la dreta, les de tancar i eliminar (si n'hi ha
 // més d'una, una sota l'altra). Sense cap botó del mig, tot en una fila: els de la dreta, al final.
-const BOTONS_MIG = ['factura', 'albara', 'endavant'], BOTONS_DRETA = ['rebutja', 'elimina', 'danger'];
+const BOTONS_MIG = ['factura', 'albara', 'endavant', 'centre'], BOTONS_DRETA = ['rebutja', 'elimina', 'danger', 'rectifica'];   // (v84) 'centre': blancs, al mig; 'rectifica': la factura rectificativa
 const familiaBoto = a => String((a && a.classe) || '').split(/\s+/)[0];
 function filaBotonsFitxa(td, row, editing, formId) {   // (formId: els botons són fora del formulari, al final de la fitxa)
   const accs = editing && td.actions ? td.actions(row) : [];
@@ -6898,7 +6900,7 @@ function filaBotonsFitxa(td, row, editing, formId) {   // (formId: els botons s�
   const esq = `<button class="btn ${bd.classe}" type="submit"${formId ? ` form="${formId}"` : ''}>${h(bd.label)}</button>${quines('esq').join('')}${cancel}`;
   const baixa = editing && (!td.canBaixa || td.canBaixa(row)) ? (row.actiu ? '<button class="btn elimina" type="button" id="baixa">Elimina</button>' : '<button class="btn desa" type="button" id="baixa">Reactiva</button>') : '';
   const mig = quines('mig'), dre = [...quines('dre'), baixa].filter(Boolean), col = l => l.length > 1 ? ' col' : '';
-  return mig.length ? `<div class="actions fila-factura"><div class="ff-esq">${esq}</div><div class="ff-mig${col(mig)}">${mig.join('')}</div><div class="ff-dre${col(dre)}">${dre.join('')}</div></div>`
+  return mig.length ? `<div class="actions fila-factura"><div class="ff-esq">${esq}</div><div class="ff-mig${accs.some(a => zona(a) === 'mig' && familiaBoto(a) !== 'centre') ? col(mig) : ''}">${mig.join('')}</div><div class="ff-dre${col(dre)}">${dre.join('')}</div></div>`
     : `<div class="actions">${esq}${dre.length ? `<span class="dreta">${dre.join('')}</span>` : ''}</div>`;
 }
 // les files amb botons verds: si a l'esquerra o a la dreta els botons no caben en una línia, els verds baixen a una fila seva, al centre.
@@ -7082,10 +7084,10 @@ function obreFactura(id) { state.mode = 'consulta'; state.table = 'factures'; st
 function accionsRectificativa(r) {
   if (!r || !r.id || !r.actiu || r.estat === 'esborrany' || r.estat === 'anul_lada' || r.tipus === 'rectificativa') return [];
   const rs = rectificativesDe(r.id), esb = rs.find(x => x.estat === 'esborrany');
-  if (esb) return [{ label: 'Obre la rectificativa (esborrany)', noDesa: true, run: () => obreFactura(esb.id) }];
+  if (esb) return [{ label: 'FRA RECTIFICATIVA (esborrany)', classe: 'rectifica', noDesa: true, run: () => obreFactura(esb.id) }];   // (v84) obre la que ja hi ha
   const abonat = rs.reduce((t, x) => t + Number(x.total || 0), 0);
   if (Math.abs(Number(r.total || 0) + abonat) < 0.005) return [];
-  return [{ label: 'Fes-ne una rectificativa (abonament)', noDesa: true, run: () => fesRectificativa(r) }];
+  return [{ label: 'FRA RECTIFICATIVA', classe: 'rectifica', noDesa: true, run: () => fesRectificativa(r) }];   // (v84)
 }
 async function fesRectificativa(r) {
   const motiu = prompt(`Factura rectificativa de la ${r.numero_complet} (${L('clients', r.client_id)}, ${eur(r.total)}).\n\n`
