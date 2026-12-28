@@ -2,7 +2,7 @@
 <html lang="ca">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-QfFijSV8cZ0CDWC2MZyCPNc1yfKvs7Cr26H8bgQoN3Q='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co https://tile.openstreetmap.org; media-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co; connect-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co wss://rafgewuvokjldxbyiqai.supabase.co; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'self' blob:; object-src 'self' blob:; manifest-src 'self'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-JU2hXxIjiqiNkmEJFiSeUXMVF5nwS1QXLbjnaxOocO8='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co https://tile.openstreetmap.org; media-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co; connect-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co wss://rafgewuvokjldxbyiqai.supabase.co; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'self' blob:; object-src 'self' blob:; manifest-src 'self'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gestió de manteniment</title>
 <meta name="theme-color" content="#2f7d4a">
@@ -2284,9 +2284,10 @@ const SCHEMA = {
     },
     factures: {
       label: 'Factures', nou: 'Nova factura manual (amb línies)', order: 'data_factura', desc: true, compta: 'factura',
-      display: r => (r.numero_complet || 'esborrany') + ' — ' + L('clients', r.client_id),
+      display: r => (r.numero_complet || (r.tipus === 'rectificativa' ? 'rectificativa (esborrany)' : 'esborrany')) + ' — ' + L('clients', r.client_id),
       list: ['numero_complet', 'data_factura', 'client_id', 'concepte', 'total', 'estat', 'data_venciment', 'data_cobrament'],
       canBaixa: r => r.estat === 'esborrany',
+      extras: rectificativaHTML, bindExtras: bindRectificativa,   // (v83) de quina factura és la rectificativa, i per quines està rectificada
       abansDesar: (p, id) => {
         if (id && esEmesa(C.get('factures', id))) { delete p.base_imponible; return; } // emesa: només caràtula, cobrament i observacions
         if (p.amb_linies || p.base_imponible == null) p.base_imponible = p.amb_linies ? 0 : (p.base_imponible ?? 0);
@@ -2295,15 +2296,15 @@ const SCHEMA = {
         if (old && esEmesa(old) && 'tema' in p && (p.tema || null) !== (old.tema || null)) { await generaPdfFactura(id, { obrir: false }); toast('PDF refet amb la caràtula nova'); }
       },
       children: [{ table: 'factura_linies', fk: 'factura_id', label: 'Línies de la factura', show: r => !!r.amb_linies, editable: r => r.estat === 'esborrany', sum: { field: 'base', label: 'Base imposable' } }],
-      actions: r => r.estat === 'esborrany'
+      actions: r => (r.estat === 'esborrany'
         ? [{ label: 'Emet la factura', classe: 'factura', run: () => emetFactura(r.id) }, { label: 'Previsualitza el PDF', run: () => generaPdfFactura(r.id).catch(e => showFormError(friendly(e))) }]
         : (r.pdf ? [{ label: 'Obre el PDF', noDesa: true, run: () => obreFitxer(r.pdf) },
                     { label: 'Refés el PDF', noDesa: true, run: () => generaPdfFactura(r.id).then(() => toast('PDF refet i desat')).catch(e => showFormError(friendly(e))) }]
-                 : [{ label: 'Genera el PDF', run: () => generaPdfFactura(r.id, { obrir: false }).then(() => { toast('PDF desat'); renderMain(); }).catch(e => showFormError(friendly(e))) }]),
+                 : [{ label: 'Genera el PDF', run: () => generaPdfFactura(r.id, { obrir: false }).then(() => { toast('PDF desat'); renderMain(); }).catch(e => showFormError(friendly(e))) }])).concat(accionsRectificativa(r)),   // (v83) «Fes-ne una rectificativa»
       fields: [
-        { key: 'numero_complet', label: 'Número', type: 'info', fmt: r => r.numero_complet || '(s’assigna en emetre)' },
+        { key: 'numero_complet', label: 'Número', type: 'info', fmt: r => r.numero_complet || (r.tipus === 'rectificativa' ? '(rectificativa: s’assigna en emetre)' : '(s’assigna en emetre)') },
         { key: 'estat', label: 'Estat', type: 'info', fmt: r => (OPT.estat_factura.find(o => o[0] === r.estat) || [])[1] || r.estat },
-        { key: 'client_id', label: 'Client', type: 'ref', ref: 'clients', required: true, optionLabel: clientAmbLlocs, ro: esEmesa },
+        { key: 'client_id', label: 'Client', type: 'ref', ref: 'clients', required: true, optionLabel: clientAmbLlocs, ro: r => esEmesa(r) || (!!r && r.tipus === 'rectificativa') },   // (v83) la rectificativa, del client de la factura
         { key: 'agrupacio_id', label: 'Agrupació (només recurrents)', type: 'ref', ref: 'agrupacions', dependsOn: 'client_id', ro: esEmesa, autoUnic: false,
           filter: (r, f) => Number(r.client_id) === Number(f.client_id) },
         { key: 'amb_linies', label: 'Tipus', type: 'select', options: OPT.tipus_factura, bool: true, required: true, default: 'true', ro: r => esEmesa(r) || (!!r && r.origen === 'recurrent'), hint: 'la recurrent és sempre sense línies' },
@@ -2312,6 +2313,7 @@ const SCHEMA = {
         { key: 'periode_inici', label: 'Període: inici', type: 'date', ro: esEmesa },
         { key: 'periode_fi', label: 'Període: fi', type: 'date', ro: esEmesa },
         { key: 'concepte', label: 'Concepte', type: 'textarea', required: true, ro: esEmesa },
+        { key: 'motiu_rectificacio', label: 'Motiu de la rectificació', type: 'textarea', mostra: r => !!r && r.tipus === 'rectificativa', ro: esEmesa, hint: 'surt a la factura: p. ex. «Factura duplicada», «Error en el preu», «Descompte acordat»' },   // (v83, SQL 119)
         { key: 'base_imponible', label: 'Base imposable', type: 'number', step: '0.01', ro: r => esEmesa(r) || (!!r && !!r.amb_linies), hint: 'a les factures amb línies és la suma de les línies' },
         { key: 'iva_percent', label: 'IVA %', type: 'number', step: '0.01', required: true, default: () => ivaVigent(), ro: esEmesa },
         { key: 'total', label: 'Total', type: 'info', fmt: r => eur(r.total) },
@@ -2477,7 +2479,7 @@ const SCHEMA = {
         { key: 'client_id', label: 'Client', type: 'ref', ref: 'clients', required: true, optionLabel: clientAmbLlocs, ro: r => !!r && r.estat !== 'obert' },
         { key: 'lloc_id', label: 'Lloc', type: 'ref', ref: 'llocs', dependsOn: 'client_id', filter: (r, f) => Number(r.client_id) === Number(f.client_id), ro: r => !!r && r.estat !== 'obert' },
         { key: 'data', label: 'Data', type: 'date', required: true, default: 'avui', ro: r => !!r && r.estat !== 'obert' },
-        { key: 'descripcio', label: 'Descripció', type: 'text', hint: 'surt com a concepte si es factura sol', ro: r => !!r && r.estat !== 'obert' },
+        { key: 'descripcio', label: 'Descripció', type: 'text', hint: 'per a l’oficina: en fer la factura va a les observacions (el concepte de la factura l’escrius a la factura)', ro: r => !!r && r.estat !== 'obert' },   // (v82, SQL 118)
         { key: 'factura_id', label: 'Factura', type: 'info', fmt: r => r.factura_id ? ((C.get('factures', r.factura_id) || {}).numero_complet || 'esborrany') : '—' },
         { key: 'factura_proveidor_id', label: 'Fet des de la factura de proveïdor', type: 'info', fmt: r => { const f = r.factura_proveidor_id ? C.get('factures_proveidor', r.factura_proveidor_id) : null; return f ? (f.numero || 'sense número') + ' — ' + L('proveidors', f.proveidor_id) : '—'; } },
         { key: 'observacions', label: 'Observacions', type: 'textarea' },
@@ -4234,6 +4236,12 @@ function propostesMoviment(m, d) {
           [{ tipus: 'retorn', id, imp: cobrat }].concat(dif > 0.005 && cpt('6260000') ? [{ tipus: 'compte', id: cpt('6260000'), imp: dif, concepte: 'Comissió de la devolució' }] : []));
       }
     }
+    // (v83) la devolució d'una factura rectificativa (pendent en negatiu) d'aquest import
+    for (const f of d.pendFac) {
+      if (!(Number(f.pendent) < 0) || !igual(-Number(f.pendent), abs)) continue;
+      afegeix(`Devolució de la rectificativa ${f.numero_complet} · ${f.client || ''}`, 45 + (surtNumFactura(text, f) ? 40 : 0) + Math.round(surtNom(text, f.client) * 30) + (ambNif(f.nif) ? 30 : 0),
+        [{ tipus: 'factura', id: f.id, imp: abs }]);
+    }
     // una factura de proveïdor pendent d'aquest import
     for (const f of d.pendFp) {
       if (Number(f.pendent) <= 0 || !igual(f.pendent, abs)) continue;
@@ -5354,7 +5362,7 @@ async function ompleComptaDoc(main) {
     const p = ((pe && pe.data) || [])[0];
     const r = C.get(origen === 'factura' ? 'factures' : origen === 'nomina' ? 'nomines' : 'factures_proveidor', id) || {};
     const perque = origen === 'nomina' ? (r.comptable === 'ok' ? 'sense assentament (anterior a la data d’inici de la comptabilitat?)' : r.comptable === 'no' ? 'no es comptabilitza' : 's’assentarà quan estigui revisada')   // (v68)
-      : origen === 'factura' ? (r.estat === 'esborrany' ? 's’assentarà en emetre-la' : r.estat === 'anul_lada' ? 'anul·lada: sense assentament (si té una rectificativa, en manté l’emissió)' : 'sense assentament (anterior a la data d’inici de la comptabilitat?)')
+      : origen === 'factura' ? (r.estat === 'esborrany' ? 's’assentarà en emetre-la' : r.estat === 'anul_lada' ? (rectificativesDe(r.id).some(x => x.estat !== 'esborrany') ? 'anul·lada per una rectificativa: sense assentament (anterior a la data d’inici de la comptabilitat?)' : 'anul·lada: sense assentament') : 'sense assentament (anterior a la data d’inici de la comptabilitat?)')
                                         : (r.estat === 'revisar' ? 's’assentarà quan estigui revisada' : 'sense assentament (anterior a la data d’inici de la comptabilitat?)');
     let banc = '';
     try {
@@ -7066,14 +7074,78 @@ async function removeChild(childTable, id) {
   renderMain();
 }
 
+/* ---------- (v83, SQL 119) Factures rectificatives (abonaments): es fan des de la factura emesa i van en una sèrie pròpia (R0001/26) ---------- */
+function rectificativesDe(id) { return C.rows('factures').filter(x => x.actiu && Number(x.rectifica_factura_id) === Number(id)); }
+function obreFactura(id) { state.mode = 'consulta'; state.table = 'factures'; state.editing = Number(id); renderApp(); window.scrollTo({ top: 0 }); }
+// a una factura emesa (no anul·lada ni rectificativa): «Fes-ne una rectificativa»; si ja en té una en esborrany, «Obre la rectificativa»;
+// si ja està abonada del tot, res
+function accionsRectificativa(r) {
+  if (!r || !r.id || !r.actiu || r.estat === 'esborrany' || r.estat === 'anul_lada' || r.tipus === 'rectificativa') return [];
+  const rs = rectificativesDe(r.id), esb = rs.find(x => x.estat === 'esborrany');
+  if (esb) return [{ label: 'Obre la rectificativa (esborrany)', noDesa: true, run: () => obreFactura(esb.id) }];
+  const abonat = rs.reduce((t, x) => t + Number(x.total || 0), 0);
+  if (Math.abs(Number(r.total || 0) + abonat) < 0.005) return [];
+  return [{ label: 'Fes-ne una rectificativa (abonament)', noDesa: true, run: () => fesRectificativa(r) }];
+}
+async function fesRectificativa(r) {
+  const motiu = prompt(`Factura rectificativa de la ${r.numero_complet} (${L('clients', r.client_id)}, ${eur(r.total)}).\n\n`
+    + 'Es farà un esborrany amb les mateixes línies en negatiu: si només n’has d’abonar una part, les podràs canviar abans d’emetre-la.\n\n'
+    + 'Motiu de la rectificació (surt a la factura):', 'Factura duplicada');
+  if (motiu === null) return;
+  if (!/\S/.test(motiu)) { toastErr('Cal escriure el motiu de la rectificació'); return; }
+  const { data, error } = await sb.rpc('fes_rectificativa', { p_factura: r.id, p_motiu: motiu.trim() });
+  if (error) { toastErr(friendly(error)); return; }
+  await Promise.all([loadTable('factures'), loadTable('factura_linies')]);
+  toast('Rectificativa en esborrany: revisa-la i prem «Emet la factura» (rebrà número de la sèrie R)', 8000);
+  obreFactura(data);
+}
+// el requadre de sobre la fitxa: de quina factura és la rectificativa, o per quines està rectificada la factura (i si està anul·lada)
+function rectificativaHTML(r) {
+  if (!r || !r.id) return '';
+  const enllac = f => `<a href="#" data-obre-factura="${f.id}">${h(f.numero_complet || (f.tipus === 'rectificativa' ? 'esborrany' : '#' + f.id))}</a>`;
+  if (r.tipus === 'rectificativa') {
+    const o = C.get('factures', r.rectifica_factura_id);
+    const de = o ? `${enllac(o)} (${dmy(o.data_factura)}, ${eur(o.total)})` : '#' + h(r.rectifica_factura_id);
+    return r.estat === 'esborrany'
+      ? `<div class="msg">Esborrany de <b>factura rectificativa</b> de la factura ${de}. Si només n’has d’abonar una part, canvia les línies (o la base) abans d’emetre-la; en emetre-la rebrà número de la sèrie R.</div>`
+      : `<div class="msg"><b>Factura rectificativa</b> de la factura ${de}.</div>`;
+  }
+  const rs = rectificativesDe(r.id); if (!rs.length) return '';
+  return `<div class="msg${r.estat === 'anul_lada' ? ' warn' : ''}">${r.estat === 'anul_lada' ? 'Aquesta factura està <b>anul·lada</b>. ' : ''}Rectificada per ${rs.map(x => `${enllac(x)} (${eur(x.total)}${x.estat === 'esborrany' ? ', esborrany' : ''})`).join(', ')}.</div>`;
+}
+function bindRectificativa(frm) {
+  const p = (frm && frm.closest('.panel')) || document;
+  p.querySelectorAll('a[data-obre-factura]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); obreFactura(a.dataset.obreFactura); }));
+}
+// el text del pagament d'una rectificativa en negatiu: compensada amb la factura, a descomptar-ne o a retornar
+function textPagamentRect(f) {
+  if (!f || f.tipus !== 'rectificativa' || !(Number(f.total) < 0)) return null;
+  const o = C.get('factures', f.rectifica_factura_id) || {}, num = o.numero_complet || '';
+  if (f.estat === 'esborrany') return 'Abonament de la factura ' + num + '.';
+  if (o.estat === 'anul_lada' && f.data_cobrament && !f.cobrada_pel_banc) return 'Anul·la la factura ' + num + ', que no s’havia cobrat: no hi ha res a pagar ni a retornar.';
+  if (o.estat === 'emesa' && !o.data_cobrament) return 'Es descompta de la factura ' + num + ', que encara no s’ha cobrat.';
+  return 'L’import es retornarà per transferència bancària.';
+}
+
 /* ---------- Facturació recurrent ---------- */
 async function emetFactura(id) {
   const f = C.get('factures', id);
-  if (!confirm(`Emetre la factura de ${L('clients', f.client_id)} per ${eur(f.total)}? Rebrà número i ja no es podrà modificar.`)) return;
+  if (f && !/\S/.test(String(f.concepte || ''))) {   // (v82, SQL 118) les factures fetes des dels albarans surten amb el concepte en blanc
+    const m = 'Escriu el concepte de la factura abans d’emetre-la'; toastErr(m); const fe = $('#ferr'); if (fe) fe.innerHTML = `<div class="msg err">${h(m)}</div>`; return;
+  }
+  if (f && f.tipus === 'rectificativa' && !/\S/.test(String(f.motiu_rectificacio || ''))) {   // (v83, SQL 119)
+    const m = 'Escriu el motiu de la rectificació abans d’emetre-la (surt a la factura)'; toastErr(m); const fe = $('#ferr'); if (fe) fe.innerHTML = `<div class="msg err">${h(m)}</div>`; return;
+  }
+  const rect = f && f.tipus === 'rectificativa' ? (C.get('factures', f.rectifica_factura_id) || {}) : null;
+  if (!confirm(rect
+    ? `Emetre la factura rectificativa de ${L('clients', f.client_id)} per ${eur(f.total)}, que rectifica la ${rect.numero_complet || ''}? Rebrà número de la sèrie R i ja no es podrà modificar.`
+    : `Emetre la factura de ${L('clients', f.client_id)} per ${eur(f.total)}? Rebrà número i ja no es podrà modificar.`)) return;
   const { data, error } = await sb.rpc('emet_factura', { p_id: id });
   if (error) { toastErr(friendly(error)); const fe = $('#ferr'); if (fe) fe.innerHTML = `<div class="msg err">${h(friendly(error))}</div>`; return; }
   await loadTable('factures');
-  toast('Emesa la factura ' + data);
+  const anul = rect && C.get('factures', rect.id);   // (v83) si l'abona sencera i no s'havia cobrat, la factura queda anul·lada
+  if (anul && anul.estat === 'anul_lada') toast(`Emesa la rectificativa ${data}: la ${anul.numero_complet} queda anul·lada (no s’havia cobrat: no hi ha res a pagar ni a retornar)`, 9000);
+  else toast('Emesa la factura ' + data);
   try { await generaPdfFactura(id, { obrir: false }); } catch (e) { toastErr(friendly(e)); }
   renderMain();
 }
@@ -7141,7 +7213,7 @@ function pdfFactura(f) {
   const novaPagina = () => {
     doc.addPage(); marca(); logoPaper(doc, tema);
     const yc = basePaper(9.5);
-    label('FACTURA ' + (f.numero_complet || 'ESBORRANY') + ' (CONTINUACIÓ)', M, yc, null, 9.5);
+    label((f.tipus === 'rectificativa' ? 'FACTURA RECTIFICATIVA ' : 'FACTURA ') + (f.numero_complet || 'ESBORRANY') + ' (CONTINUACIÓ)', M, yc, null, 9.5);
     label(f.client_nom || client.nom || '', R, yc, { align: 'right' }, 9.5);
     return yc + 8;
   };
@@ -7184,7 +7256,7 @@ function pdfFactura(f) {
   // al marge), el client. La primera línia comença al marge de dalt.
   const y0 = basePaper(13.5);
   let y = y0;
-  rotul('FACTURA', y0, f.numero_complet || 'ESBORRANY', 13.5, 'bold', fort, ESQ_DRE);
+  rotul(f.tipus === 'rectificativa' ? 'FACTURA RECTIFICATIVA' : 'FACTURA', y0, f.numero_complet || 'ESBORRANY', 13.5, 'bold', fort, f.tipus === 'rectificativa' ? CLI_ESQ - 3 : ESQ_DRE);   // (v83)
 
   // el client (el nom, a 13,5 punts; l'adreça i el NIF, a 11 i més suaus); s'apunta la base de cada línia, per alinear-hi la data
   const rx = CLI_ESQ, rw = R - rx;
@@ -7220,12 +7292,19 @@ function pdfFactura(f) {
   const ptxt = forma === 'domiciliacio'
     ? 'Rebut domiciliat al compte del client' + (venc ? ', amb càrrec el ' + venc : '') + '.'
     : (compte ? 'Transferència al compte ' + compte : 'Transferència bancària') + (venc ? ', abans del ' + venc : '') + '.';
-  const pagUlt = justifica(ptxt, M, yPag, ESQ_DRE - M, 9, grey);
+  const pagUlt = justifica(textPagamentRect(f) || ptxt, M, yPag, ESQ_DRE - M, 9, grey);   // (v83) la rectificativa en negatiu: compensada, a descomptar o a retornar
 
   // el concepte (sense línia de separació), per sota dels dos requadres, sempre a la mateixa altura; a les recurrents, el període, a sota
   const cc = rotul('CONCEPTE', Math.max(Y_CONCEPTE, Math.max(pagUlt, ...bases) + 15), f.concepte || '');
   y = cc.ult + 5.3;
   if (f.periode_inici && f.periode_fi) { text('Període del ' + dmy(f.periode_inici) + ' al ' + dmy(f.periode_fi), cc.vx, y + 1, 8.5, 'normal', grey); y += 6; }
+  // (v83) la rectificativa: quina factura rectifica (número i data) i el motiu, amb rètol com el concepte
+  if (f.tipus === 'rectificativa') {
+    const o = C.get('factures', f.rectifica_factura_id) || {};
+    const r1 = rotul('RECTIFICA', y + 1.5, 'la factura ' + (o.numero_complet || '(sense número)') + (o.data_factura ? ' del ' + dmy(o.data_factura) : ''));
+    const r2 = rotul('MOTIU', r1.ult + 6.3, f.motiu_rectificacio || '');
+    y = r2.ult + 5.3;
+  }
 
   // línies (només a les factures manuals), 2 punts més grans; si no hi caben, continuen a la pàgina següent amb la capçalera de la taula
   if (linies.length) {
@@ -7330,6 +7409,8 @@ function renderFacturacio(main) {
   const nomMesDe = (/^[aeiou]/i.test(MESOS_CAT[Number(st.mes) - 1]) ? 'd’' : 'de ') + MESOS_CAT[Number(st.mes) - 1] + ' de ' + st.any;
   const factures = C.rows('factures').filter(r => r.actiu);
   const drafts = factures.filter(r => r.estat === 'esborrany').sort((a, b) => (a.data_factura + a.id).localeCompare(b.data_factura + b.id));
+  const aPunt = r => /\S/.test(String(r.concepte || '')) && Number(r.base_imponible) > 0 && r.tipus !== 'rectificativa';   // (v83, SQL 119) el que emet «Emet tots els esborranys»
+  const emetibles = drafts.filter(aPunt), queden = drafts.length - emetibles.length;
   const delMes = drafts.filter(r => String(r.data_factura || '').slice(0, 7) === mesTria), totalMes = delMes.reduce((t, r) => t + Number(r.total || 0), 0);
   const sobrants = drafts.filter(r => motiuSobrant(r));
   // els esborranys recurrents del mes triat (pel període que facturen): es poden treure i tornar a generar
@@ -7341,7 +7422,7 @@ function renderFacturacio(main) {
   const faltaIpc = ipcQueFalten(Number(st.any));   // (v51) sense l'IPC de l'any anterior, les quotes no es poden calcular
   const pendents = factures.filter(r => r.estat === 'emesa').sort((a, b) => String(a.data_venciment).localeCompare(String(b.data_venciment)));
   const sensePdf = factures.filter(r => r.estat !== 'esborrany' && !r.pdf);
-  const filaD = r => `<tr class="${String(r.data_factura || '').slice(0, 7) === mesTria ? '' : 'off'}"><td>${dmy(r.data_factura)}</td><td>${h(llocsFactura(r))}</td><td>${h(L('clients', r.client_id))}${motiuSobrant(r) ? `<br><b class="v-no">${h(motiuSobrant(r))}</b>` : ''}</td><td>${h(r.concepte)}</td><td class="hint">${r.periode_inici ? dmy(r.periode_inici) + ' – ' + dmy(r.periode_fi) : ''}</td><td class="num">${eur(r.base_imponible)}</td><td class="num">${eur(r.total)}</td><td>${dmy(cobramentPrevist(r))}</td>
+  const filaD = r => `<tr class="${String(r.data_factura || '').slice(0, 7) === mesTria ? '' : 'off'}"><td>${dmy(r.data_factura)}</td><td>${h(llocsFactura(r))}</td><td>${h(L('clients', r.client_id))}${motiuSobrant(r) ? `<br><b class="v-no">${h(motiuSobrant(r))}</b>` : ''}</td><td>${/\S/.test(String(r.concepte || '')) ? h(r.concepte) : '<b class="v-no">(sense concepte: escriu-l’hi abans d’emetre-la)</b>'}${r.tipus === 'rectificativa' ? ' <span class="hint">· rectificativa</span>' : ''}</td><td class="hint">${r.periode_inici ? dmy(r.periode_inici) + ' – ' + dmy(r.periode_fi) : ''}</td><td class="num">${eur(r.base_imponible)}</td><td class="num">${eur(r.total)}</td><td>${dmy(cobramentPrevist(r))}</td>
     <td class="num"><button class="btn ghost small" data-obre="${r.id}">Obre</button> <button class="btn small factura" data-emet="${r.id}">Emet</button></td></tr>`;
   const filaP = r => `<tr><td>${h(r.numero_complet)}</td><td>${dmy(r.data_factura)}</td><td>${h(L('clients', r.client_id))}</td><td>${h(r.concepte)}</td><td class="num">${eur(r.total)}</td><td>${dmy(r.data_venciment)}</td>
     <td class="num"><button class="btn ghost small" data-obre="${r.id}">Obre</button> ${r.pdf ? `<button class="btn ghost small" data-pdf="${h(r.pdf)}">PDF</button>` : ''}</td></tr>`;
@@ -7356,7 +7437,7 @@ function renderFacturacio(main) {
       <select id="fac-mes" style="width:auto">${MESOS.map((m, i) => `<option value="${i + 1}" ${String(i + 1) === String(st.mes) ? 'selected' : ''}>${m}</option>`).join('')}</select>
       <select id="fac-any" style="width:auto">${anys.map(y => `<option value="${y}" ${y === String(st.any) ? 'selected' : ''}>${y}</option>`).join('')}</select></div>
       <div class="ff-mig"><button class="btn factura" id="genera">Genera els esborranys ${h(nomMesDe)}</button>
-      <button class="btn factura" id="emet-totes" ${drafts.length ? '' : 'disabled'}>Emet tots els esborranys (${drafts.length})</button></div>
+      <button class="btn factura" id="emet-totes" ${emetibles.length ? '' : 'disabled'} ${queden ? `title="${queden} es queden en esborrany (sense concepte, sense import o rectificatives): s’emeten d’un en un"` : ''}>Emet tots els esborranys (${emetibles.length})</button></div>
       <div class="ff-dre"></div>
     </div>
     <div class="bar">
@@ -7384,7 +7465,7 @@ function renderFacturacio(main) {
     renderMain();
   });
   $('#emet-totes').addEventListener('click', async () => {
-    if (!confirm(`Emetre els ${drafts.length} esborranys per ordre de data? Rebran número i ja no es podran modificar.`)) return;
+    if (!confirm(`Emetre els ${emetibles.length} esborranys per ordre de data? Rebran número i ja no es podran modificar.${queden ? `\n\n${queden} es queden en esborrany (sense concepte, sense import o rectificatives): aquests s’emeten d’un en un.` : ''}`)) return;
     const { data, error } = await sb.rpc('emet_esborranys');
     if (error) { toastErr(friendly(error)); await loadTable('factures'); renderMain(); return; }
     await loadTable('factures');
@@ -9703,14 +9784,14 @@ async function agrupaAlbarans(ids) {
 }
 async function facturaAlbarans(ids) {
   if (!ids.length) { toastErr('Marca almenys un albarà'); return; }
-  if (!confirm(`Fer una factura esborrany amb ${ids.length} albar${ids.length === 1 ? 'à' : 'ans'}?`)) return;
+  if (!confirm(`Fer una factura esborrany amb ${ids.length} albar${ids.length === 1 ? 'à' : 'ans'}?\n\nEl concepte de la factura queda en blanc: l’escrius tu a la factura abans d’emetre-la.`)) return;   // (v82, SQL 118)
   const cli = (a => a ? L('clients', a.client_id) : '')(C.get('albarans', ids[0]));
   const { data, error } = await sb.rpc('factura_des_albarans', { p_ids: ids });
   if (error) { toastErr(friendly(error)); const fe = $('#ferr'); if (fe) fe.innerHTML = `<div class="msg err">${h(friendly(error))}</div>`; return; }
   await Promise.all([loadTable('albarans'), loadTable('factures'), loadTable('factura_linies')]);
   if (state.marques.albarans) state.marques.albarans.clear();
   // (v54) es queda on era (Albarans o Albarans pendents), per passar-ne d'altres; l'esborrany es revisa i s'emet després, a Factures
-  toast(`Factura esborrany creada${cli ? ' per a ' + cli : ''} (${ids.length} albar${ids.length === 1 ? 'à' : 'ans'}): la trobaràs a Factures per revisar-la i emetre-la`, 7000);
+  toast(`Factura esborrany creada${cli ? ' per a ' + cli : ''} (${ids.length} albar${ids.length === 1 ? 'à' : 'ans'}): la trobaràs a Factures per escriure’n el concepte, revisar-la i emetre-la`, 7000);
   if (state.table === 'albarans') { state.mode = 'consulta'; state.editing = null; }
   renderApp();
 }
@@ -10123,7 +10204,7 @@ let graficsFacturacio = [];
 const baseProveidor = f => f.base_imponible != null ? Number(f.base_imponible) + Number(f.import_sense_iva || 0) : (f.quota_iva != null ? Number(f.total || 0) - Number(f.quota_iva) : Number(f.total || 0));
 function mesosFacturacio(any, ambIva) {
   const ing = Array(12).fill(0), des = Array(12).fill(0);
-  C.rows('factures').filter(f => f.actiu && (f.estat === 'emesa' || f.estat === 'cobrada') && String(f.data_factura || '').slice(0, 4) === String(any))
+  C.rows('factures').filter(f => f.actiu && f.estat !== 'esborrany' && String(f.data_factura || '').slice(0, 4) === String(any))   // (v83) emeses, cobrades i anul·lades (la rectificativa resta)
     .forEach(f => { ing[Number(String(f.data_factura).slice(5, 7)) - 1] += ambIva ? Number(f.total || 0) : Number(f.base_imponible || 0); });
   C.rows('factures_proveidor').filter(f => f.actiu && String(f.data_factura || '').slice(0, 4) === String(any))
     .forEach(f => { des[Number(String(f.data_factura).slice(5, 7)) - 1] += ambIva ? Number(f.total || 0) : baseProveidor(f); });
