@@ -2,7 +2,7 @@
 <html lang="ca">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-epdCGrmNA6Pdn1Njpi3IA5GPXGZWP5LuHfh6Gz+3FMg='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co https://tile.openstreetmap.org; media-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co; connect-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co wss://rafgewuvokjldxbyiqai.supabase.co; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'self' blob:; object-src 'self' blob:; manifest-src 'self'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-PwDsYNTE0EfJ5BIdAEJRFQ+GgzAeVbZ/2knwDWbxaHI='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co https://tile.openstreetmap.org; media-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co; connect-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co wss://rafgewuvokjldxbyiqai.supabase.co; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'self' blob:; object-src 'self' blob:; manifest-src 'self'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gestió de manteniment</title>
 <meta name="theme-color" content="#2f7d4a">
@@ -3312,15 +3312,26 @@ function readConfig() {
 // treballadors: les columnes que pot llegir tothom, i les personals a part (SQL 081: treballadors_privat(), segons qui ho demana)
 let teCompteTreballador = false;   // (v68) si la base de dades ja té el compte 465 dels treballadors (SQL 111)
 const COLS_TREBALLADORS = 'id,nom,cognoms,email_acces,rol,equip_id,data_alta,data_baixa,actiu,creat_el,actualitzat_el,codi_pressupost,titol_signatura,foto';
+// (v85) una consulta que falla per un motiu passatger (la cobertura del mòbil, la sessió que es renova…) es torna a provar dues vegades;
+// les errades que no canviaran (no hi ha permís, la funció no existeix) es tornen tal qual
+const errorDefinitiu = e => !!e && (['42501', 'PGRST202', '42883', '42P01'].includes(e.code) || /Could not find the function|does not exist|permission denied/i.test(e.message || ''));
+const noHiHaFuncio = e => !!e && (['PGRST202', '42883'].includes(e.code) || /Could not find the function|function .* does not exist/i.test(e.message || ''));
+async function ambReintents(fes) {
+  let r = await fes();
+  for (let i = 1; r.error && !errorDefinitiu(r.error) && i <= 2; i++) { await new Promise(ok => setTimeout(ok, 700 * i)); r = await fes(); }
+  return r;
+}
 async function loadTreballadors() {
-  const priv = await sb.rpc('treballadors_privat');
-  if (priv.error) {   // sense el SQL 081 encara: tota la taula, com abans
+  const priv = await ambReintents(() => sb.rpc('treballadors_privat'));
+  if (priv.error && noHiHaFuncio(priv.error)) {   // sense el SQL 081 encara: tota la taula, com abans
     const tot = await sb.from('treballadors').select('*').order('id'); if (tot.error) throw tot.error;
     teCompteTreballador = (tot.data || []).some(t => 'compte_codi' in t);
     return tot.data;
   }
+  // (v85) abans, qualsevol errada d'aquesta crida feia llegir la taula sencera, que els operaris no poden llegir: «No tens permís» en entrar
+  if (priv.error) throw new Error('No s’ha pogut carregar la llista de treballadors (' + (priv.error.message || 'sense connexió') + '). Torna-ho a provar d’aquí a un moment.');
   teCompteTreballador = (priv.data || []).some(p => 'compte_codi' in p);   // (v68, SQL 111: el compte 465, només per a l'oficina)
-  const { data, error } = await sb.from('treballadors').select(COLS_TREBALLADORS).order('id'); if (error) throw error;
+  const { data, error } = await ambReintents(() => sb.from('treballadors').select(COLS_TREBALLADORS).order('id')); if (error) throw error;
   const per = new Map((priv.data || []).map(p => [Number(p.id), p]));
   return data.map(t => {
     const p = per.get(Number(t.id)) || {}, extra = {};
