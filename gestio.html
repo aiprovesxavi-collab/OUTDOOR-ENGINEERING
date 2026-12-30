@@ -2,7 +2,7 @@
 <html lang="ca">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Yt//c9PGX6nI34lqNg4tYx1cg54qMxwEi3jG0reO+zw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co https://tile.openstreetmap.org; media-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co; connect-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co wss://rafgewuvokjldxbyiqai.supabase.co; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'self' blob:; object-src 'self' blob:; manifest-src 'self'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-wPb/TyL5jc+Bzl9LjyNGn2M9BhoHjVLNHuUjuXT/JdA='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co https://tile.openstreetmap.org; media-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co; connect-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co wss://rafgewuvokjldxbyiqai.supabase.co; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'self' blob:; object-src 'self' blob:; manifest-src 'self'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gestió de manteniment</title>
 <meta name="theme-color" content="#2f7d4a">
@@ -443,6 +443,7 @@
   .bc-desp{ display:grid; grid-template-columns:auto 1fr; gap:4px 8px; align-items:center; } .bc-desp .sub{ margin:0; white-space:nowrap; }
   .bc-opcions{ display:inline-flex; flex-wrap:wrap; gap:4px; align-items:center; margin-left:4px; }
   .cd-tipus.t-despesa{ background:#f6ebdf; color:#8a5420; }
+  .cd-tipus.t-baixa_immobilitzat{ background:#efe7f4; color:#6b3f8c; } .im-t tr.baixa > td{ color:var(--ink-3); }
   .bc-ed .actions{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
   .bc-obs{ margin-left:auto; display:flex; gap:6px; align-items:center; font-size:13px; color:var(--ink-2); } .bc-obs input{ width:260px; }
   /* (v81) la liquidació de la targeta de crèdit */
@@ -2943,6 +2944,8 @@ const SCHEMA = {
       display: r => r.descripcio,
       list: ['descripcio', 'compte_id', 'data_compra', 'valor', 'percentatge', 'amortitzat_inicial', 'amortitzat_fins', 'data_baixa', 'vehicle'],
       computed: { vehicle: { label: 'Vehicle', fn: r => { const v = C.rows('vehicles').find(x => Number(x.immobilitzat_id) === Number(r.id)); return v ? v.matricula : ''; } } },   // (v45)
+      confirma: confirmaBaixaImmob, despresDesar: (id, p, abans) => avisBaixaImmob(id, abans), despresCrear: id => avisBaixaImmob(id, null),   // (v91)
+      avisElimina: 'ATENCIÓ: «Elimina» és per a un bé entrat per error: el treu de les amortitzacions com si no hagués existit mai. Si el bé s’ha venut o llençat, no l’eliminis: posa-hi la data de baixa.',
       extras: () => '<p><a href="#" data-torna-immob>← Immobilitzat i amortitzacions</a></p>',
       bindExtras: () => { const a = document.querySelector('[data-torna-immob]'); if (a) a.addEventListener('click', e => { e.preventDefault(); state.table = 'compta_immobilitzat'; state.editing = null; renderApp(); }); },
       validate: p => Number(p.amortitzat_inicial) > 0 && !p.amortitzat_fins ? 'Si hi ha amortització acumulada d’abans, cal dir fins quan (l’últim dia d’un mes).'
@@ -2959,7 +2962,11 @@ const SCHEMA = {
         { key: 'valor_residual', label: 'Valor residual', type: 'number', step: '0.01', default: 0, hint: 'el que no s’amortitza (normalment 0)' },
         { key: 'amortitzat_inicial', label: 'Amortització acumulada d’abans', curt: 'Acumulat d’abans', type: 'number', step: '0.01', default: 0, hint: 'la que porta a ContaSol fins a la data de sota' },
         { key: 'amortitzat_fins', label: 'L’acumulat d’abans arriba fins al', curt: 'Fins al', type: 'date', hint: 'l’últim dia d’un mes: es comptabilitza des del mes següent' },
-        { key: 'data_baixa', label: 'Data de baixa (venda o rebuig)', curt: 'Baixa', type: 'date', hint: 's’amortitza fins aquell dia' },
+        { key: 'data_baixa', label: 'Data de baixa (venda o rebuig)', curt: 'Baixa', type: 'date', hint: 's’amortitza fins aquell dia i es fa l’assentament de baixa del bé (en desar, es demana confirmació)' },
+        { key: 'factura_venda_id', label: 'Factura de venda (si es ven)', curt: 'Factura de venda', type: 'ref', ref: 'factures',   // (v91, SQL 126)
+          filter: f => f.actiu && f.tipus !== 'rectificativa' && f.estat !== 'anul_lada',
+          optionLabel: f => (f.numero_complet || 'esborrany') + ' · ' + L('clients', f.client_id) + ' · ' + dmy(f.data_factura) + ' · ' + eur(f.base_imponible) + ' sense IVA',
+          hint: 'la factura del programa al comprador: el seu ingrés va al 7710000 (beneficis de l’immobilitzat) i l’assentament de baixa hi deixa el resultat de la venda' },
         { key: 'observacions', label: 'Observacions', type: 'textarea' },
       ],
     },
@@ -3556,8 +3563,8 @@ async function start() {
    ===================================================================== */
 const potVeureCompta = () => esOficina(treballadorActual());
 const esAdminCompta = () => (treballadorActual() || {}).rol === 'admin';
-const TIPUS_ASSENTAMENT = { factura_emesa: 'Factura emesa', factura_rebuda: 'Factura rebuda', cobrament: 'Cobrament', pagament: 'Pagament', manual: 'Manual', obertura: 'Obertura', regularitzacio: 'Regularització', tancament: 'Tancament', reversio: 'Reversió', moviment_banc: 'Moviment del banc', amortitzacio: 'Amortització', nomina: 'Nòmina', despesa: 'Despesa sense factura' };
-const FASE_DOC = { emissio: 'Emissió', cobrament: 'Cobrament', recepcio: 'Recepció', pagament: 'Pagament', conciliacio: 'Banc', mes: 'Amortització', meritacio: 'Nòmina', despesa: 'Despesa' };
+const TIPUS_ASSENTAMENT = { factura_emesa: 'Factura emesa', factura_rebuda: 'Factura rebuda', cobrament: 'Cobrament', pagament: 'Pagament', manual: 'Manual', obertura: 'Obertura', regularitzacio: 'Regularització', tancament: 'Tancament', reversio: 'Reversió', moviment_banc: 'Moviment del banc', amortitzacio: 'Amortització', nomina: 'Nòmina', despesa: 'Despesa sense factura', baixa_immobilitzat: 'Baixa de l’immobilitzat' };
+const FASE_DOC = { emissio: 'Emissió', cobrament: 'Cobrament', recepcio: 'Recepció', pagament: 'Pagament', conciliacio: 'Banc', mes: 'Amortització', meritacio: 'Nòmina', despesa: 'Despesa', baixa: 'Baixa del bé' };
 const num2 = v => (Math.round(Number(v || 0) * 100) / 100).toLocaleString('ca-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const imp2 = v => Number(v) ? num2(v) : '';
 const saldoText = v => { const x = Math.round(Number(v || 0) * 100) / 100; return x === 0 ? '0,00' : num2(Math.abs(x)) + (x > 0 ? ' D' : ' H'); };
@@ -3664,7 +3671,8 @@ function pintaDiari(main, apunts) {
     const manual = !a.origen && (a.tipus === 'manual' || a.tipus === 'obertura');
     const doc = a.origen === 'factura' || a.origen === 'factura_proveidor' ? `<a href="#" data-obre-taula="${a.origen === 'factura' ? 'factures' : 'factures_proveidor'}" data-obre-id="${a.origen_id}">obre la factura</a>`
       : a.origen === 'nomina' ? `<a href="#" data-obre-nomina="${a.origen_id}">obre la nòmina</a>`
-      : a.origen === 'banc' ? `<a href="#" data-obre-banc="${a.origen_id}">obre el moviment del banc</a>` : a.origen === 'amortitzacio' ? '<a href="#" data-obre-immob>obre l’immobilitzat</a>' : '';
+      : a.origen === 'banc' ? `<a href="#" data-obre-banc="${a.origen_id}">obre el moviment del banc</a>` : a.origen === 'amortitzacio' ? '<a href="#" data-obre-immob>obre l’immobilitzat</a>'
+      : a.origen === 'immobilitzat' ? `<a href="#" data-obre-taula="immobilitzat" data-obre-id="${a.origen_id}">obre el bé</a>` : '';   // (v91)
     const dataDoc = a.data_document && a.data_document !== a.data ? ` <span class="sub">(document del ${dmy(a.data_document)})</span>` : '';
     return `<tbody class="cd-a${a.estat === 'anul_lat' ? ' anul' : ''}${st.sel === a.id ? ' sel' : ''}" data-assentament="${a.id}">
       <tr class="cd-cap"><td colspan="5"><b>${a.exercici}/${a.numero}</b> · ${dmy(a.data)}${dataDoc} · ${h(a.concepte)}${a.document ? ' <span class="sub">· doc. ' + h(a.document) + '</span>' : ''}<span class="cd-tipus t-${h(a.tipus)}">${h(TIPUS_ASSENTAMENT[a.tipus] || a.tipus)}</span>${a.estat === 'anul_lat' ? '<span class="cd-tipus t-anul">anul·lat</span>' : ''}
@@ -3927,6 +3935,7 @@ async function renderComptaConfig(main) {
   const opcions = sel => `<option value="">(cap)</option>` + comptesImputables().map(x => `<option value="${x.id}" ${Number(sel) === x.id ? 'selected' : ''}>${h(compteText(x))}</option>`).join('');
   const docPendent = p => p.origen === 'banc' ? `<a href="#" data-obre-banc="${p.origen_id}">Moviment del banc #${p.origen_id}</a>`
     : p.origen === 'nomina' ? (() => { const n = C.get('nomines', p.origen_id); return `<a href="#" data-obre-nomina="${p.origen_id}">${h(n ? etiquetaNomina(n) : 'Nòmina #' + p.origen_id)}</a>`; })()   // (v68)
+    : p.origen === 'immobilitzat' ? (() => { const b = C.get('immobilitzat', p.origen_id); return `<a href="#" data-obre-taula="immobilitzat" data-obre-id="${p.origen_id}">Baixa del bé ${h(b ? b.descripcio : '#' + p.origen_id)}</a>`; })()   // (v91)
     : p.origen === 'factura'
     ? (() => { const f = C.get('factures', p.origen_id); return `<a href="#" data-obre-taula="factures" data-obre-id="${p.origen_id}">Factura ${h(f ? f.numero_complet || 'esborrany' : '#' + p.origen_id)}</a>${f ? ' · ' + h(L('clients', f.client_id)) : ''}`; })()
     : (() => { const f = C.get('factures_proveidor', p.origen_id); return `<a href="#" data-obre-taula="factures_proveidor" data-obre-id="${p.origen_id}">Factura de proveïdor ${h(f ? f.numero || 's/n' : '#' + p.origen_id)}</a>${f ? ' · ' + h(L('proveidors', f.proveidor_id)) + ' · ' + dmy(f.data_factura) : ''}`; })();
@@ -5423,6 +5432,47 @@ function pintaRemeses(main) {
   }));
 }
 
+/* ---------- (v91, SQL 126) La baixa d'un bé: es pregunta abans de desar la data de baixa, amb l'assentament que es farà ---------- */
+const dataCurta = v => v ? String(v).slice(0, 10) : '';
+async function confirmaBaixaImmob(p, id, abans) {
+  const d0 = dataCurta(abans && abans.data_baixa), d1 = dataCurta(p.data_baixa);
+  const f0 = (abans && Number(abans.factura_venda_id)) || null, f1 = Number(p.factura_venda_id) || null;
+  if (d0 === d1 && (f0 === f1 || !d1)) return true;   // no canvien ni la data de baixa ni la factura de venda
+  if (!d1 && !d0) return true;
+  const nom = p.descripcio || (abans && abans.descripcio) || 'el bé';
+  if (!d1) return confirm(`Treure la data de baixa de «${nom}»?\n\nL’assentament de baixa es desfarà i el bé es tornarà a amortitzar (també les amortitzacions que ja estan comptabilitzades).`);
+  let pv;
+  try { const r = await sb.rpc('immobilitzat_previsio_baixa', { p_id: id || null, p_valors: p }); if (r.error) throw r.error; pv = r.data || {}; }
+  catch (e) {
+    return confirm(`Donar de baixa «${nom}» el ${dmy(d1)}?\n\nNo es pot preparar l’assentament de baixa: ${friendly(e)}\nSi la deses igualment, l’assentament quedarà pendent (Comptabilitat › Configuració i pendents).\n\nSi la data és un error, prem Cancel·la: no es desarà res.`);
+  }
+  const ls = (pv.linies || []).map(l => `   ${l.codi} ${l.nom}: ${Number(l.deure) ? 'deure ' + num2(l.deure) : 'haver ' + num2(l.haver)}`).join('\n');
+  const venda = f1 ? C.get('factures', f1) : null;
+  const notes = [
+    pv.abans_inici ? `La data és d’abans de l’inici de la comptabilitat (${dmy(pv.inici)}): no es farà cap assentament.` : '',
+    venda ? `Venda amb la factura ${venda.numero_complet || '(esborrany)'}: el seu ingrés va al 7710000 i l’assentament de baixa hi deixa el resultat de la venda.` : '',
+    pv.factura_esborrany ? 'La factura de venda encara és un esborrany: si en canvia el preu, l’assentament es refarà sol.' : '',
+    pv.amortitzat_fins && pv.amortitzat_fins > d1 ? `Les amortitzacions que ja estan comptabilitzades després del ${dmy(d1)} es refaran (el bé s’amortitza fins aquell dia).` : '',
+    pv.amortitzat_fins && pv.amortitzat_fins < d1 && !pv.abans_inici ? `Recorda comptabilitzar les amortitzacions fins al ${dmy(d1)} (Immobilitzat i amortitzacions › Comptabilitza).` : '',
+  ].filter(Boolean);
+  const que = d0 && d0 !== d1 ? `Canviar la data de baixa de «${nom}» al ${dmy(d1)}?` : d0 ? `Canviar la factura de venda de «${nom}»?` : `Donar de baixa «${nom}» el ${dmy(d1)}?`;
+  return confirm(que + '\n\n' + (ls ? `Es farà l’assentament de baixa (la finalització del bé):\n${ls}\n\n` : '')
+    + (notes.length ? notes.join('\n') + '\n\n' : '') + 'Si la data és un error, prem Cancel·la: no es desarà res.');
+}
+// després de desar: com ha quedat l'assentament de baixa (si ha canviat la data o la factura de venda)
+async function avisBaixaImmob(id, abans) {
+  const r = C.get('immobilitzat', id); if (!r) return;
+  const d0 = dataCurta(abans && abans.data_baixa), d1 = dataCurta(r.data_baixa);
+  if (d0 === d1 && ((abans && Number(abans.factura_venda_id)) || null) === (Number(r.factura_venda_id) || null)) return;
+  if (!d1) { setTimeout(() => toast('Baixa treta: l’assentament de baixa s’ha desfet', 5000), 0); return; }
+  const [a, p] = await Promise.all([
+    sb.from('assentaments').select('id,exercici,numero').eq('origen', 'immobilitzat').eq('origen_id', id).eq('fase', 'baixa').eq('estat', 'vigent').is('reverteix_id', null),
+    sb.from('compta_pendents').select('missatge').eq('origen', 'immobilitzat').eq('origen_id', id)]);
+  const as = (a.data || [])[0], pend = (p.data || [])[0];
+  if (as) setTimeout(() => toast(`Bé donat de baixa · assentament ${as.exercici}/${as.numero}`, 6000), 0);
+  else if (pend) setTimeout(() => toastErr('Desat, però l’assentament de baixa no s’ha pogut fer: ' + pend.missatge), 0);
+}
+
 /* ---------- Immobilitzat: els béns, el que porten amortitzat i les amortitzacions de cada mes ---------- */
 function immobEstat() {
   if (!state.immob) { const a = new Date(); state.immob = { fins: ymd(new Date(a.getFullYear(), a.getMonth() + 1, 0)), baixes: false }; }   // (l'últim dia d'aquest mes)
@@ -5450,21 +5500,25 @@ async function renderComptaImmobilitzat(main) {
     renderComptaImmobilitzat(main);
   });
   let bens; try { bens = await totesLesFiles('immobilitzat_estat'); } catch (e) { const c = main.querySelector('#im-cos'); if (c) c.innerHTML = `<p class="msg err">${h(friendly(e))}</p>`; return; }
+  const bx = await sb.from('assentaments').select('id,exercici,numero,data,origen_id').eq('origen', 'immobilitzat').eq('fase', 'baixa').eq('estat', 'vigent').is('reverteix_id', null);   // (v91)
+  const baixaDe = new Map(((bx && bx.data) || []).map(a => [Number(a.origen_id), a]));
   const cos = main.querySelector('#im-cos'); if (!cos) return;
   const llista = bens.filter(x => st.baixes || x.actiu).sort((a, b) => String(a.data_compra).localeCompare(String(b.data_compra)));
   if (!llista.length) { cos.innerHTML = '<p class="hint">Cap bé a l’immobilitzat.</p>'; return; }
-  const t = llista.reduce((a, x) => ({ v: a.v + Number(x.valor), q: a.q + (x.actiu && !x.data_baixa && Number(x.valor_net) > Number(x.valor_residual) ? Number(x.quota_mensual) : 0), ac: a.ac + Number(x.acumulat), n: a.n + Number(x.valor_net) }), { v: 0, q: 0, ac: 0, n: 0 });
+  const nBaixa = llista.filter(x => x.data_baixa).length;   // (v91) els béns de baixa ja no sumen
+  const t = llista.filter(x => !x.data_baixa).reduce((a, x) => ({ v: a.v + Number(x.valor), q: a.q + (x.actiu && !x.data_baixa && Number(x.valor_net) > Number(x.valor_residual) ? Number(x.quota_mensual) : 0), ac: a.ac + Number(x.acumulat), n: a.n + Number(x.valor_net) }), { v: 0, q: 0, ac: 0, n: 0 });
   const codi = id => (C.get('comptes', id) || {}).codi || '';
   cos.innerHTML = `<table class="tbl compta-t im-t"><thead><tr><th>Bé</th><th>Comptes</th><th>Compra</th><th class="num">Valor</th><th class="num">% anual</th><th class="num">Quota mensual</th><th class="num">Amortitzat</th><th class="num">Valor net</th><th>Comptabilitzat fins</th></tr></thead><tbody>
     ${llista.map(x => { const acabat = Number(x.valor_net) <= Number(x.valor_residual) + 0.004;
-      return `<tr class="row ${x.actiu ? '' : 'off'}" data-im="${x.id}"><td>${h(x.descripcio)}${x.data_baixa ? `<div class="sub">baixa el ${dmy(x.data_baixa)}</div>` : ''}</td>
+      return `<tr class="row ${x.actiu ? '' : 'off'} ${x.data_baixa ? 'baixa' : ''}" data-im="${x.id}"><td>${h(x.descripcio)}${x.data_baixa ? `<div class="sub">baixa el ${dmy(x.data_baixa)}${(a => a ? ` · <a href="#" data-cd-veure="${a.id}" data-cd-data="${a.data}">assentament ${a.exercici}/${a.numero}</a>` : '')(baixaDe.get(Number(x.id)))}</div>` : ''}</td>
       <td class="sub">${h(codi(x.compte_id))} · ${h(codi(x.compte_amortitzacio_id))} · ${h(codi(x.compte_dotacio_id))}</td><td>${dmy(x.data_compra)}</td><td class="num">${num2(x.valor)}</td>
-      <td class="num">${num2(x.percentatge)}</td><td class="num">${acabat ? '—' : num2(x.quota_mensual)}</td>
+      <td class="num">${num2(x.percentatge)}</td><td class="num">${acabat || x.data_baixa ? '—' : num2(x.quota_mensual)}</td>
       <td class="num">${num2(x.acumulat)}${Number(x.amortitzat_inicial) ? `<div class="sub">${num2(x.amortitzat_inicial)} d’abans</div>` : ''}</td><td class="num">${num2(x.valor_net)}${acabat ? '<div class="sub">amortitzat</div>' : ''}</td>
       <td>${x.darrer_mes ? dmy(x.darrer_mes) : x.amortitzat_fins ? `<span class="sub">l’acumulat d’abans, fins al ${dmy(x.amortitzat_fins)}</span>` : '<span class="sub">encara res</span>'}</td></tr>`; }).join('')}
-    </tbody><tfoot><tr class="total"><td colspan="3">${llista.length} bé${llista.length === 1 ? '' : 's'}</td><td class="num">${num2(t.v)}</td><td></td><td class="num">${num2(t.q)}</td><td class="num">${num2(t.ac)}</td><td class="num">${num2(t.n)}</td><td></td></tr></tfoot></table>
-    <p class="hint">Clica un bé per modificar-lo (si es ven o es llença, posa-hi la data de baixa: s’amortitza fins aquell dia).</p>`;
+    </tbody><tfoot><tr class="total"><td colspan="3">${llista.length} ${llista.length === 1 ? 'bé' : 'béns'}${nBaixa ? ` · ${nBaixa} de baixa (no sumen)` : ''}</td><td class="num">${num2(t.v)}</td><td></td><td class="num">${num2(t.q)}</td><td class="num">${num2(t.ac)}</td><td class="num">${num2(t.n)}</td><td></td></tr></tfoot></table>
+    <p class="hint">Clica un bé per modificar-lo. Si es ven o es llença, posa-hi la data de baixa: s’amortitza fins aquell dia i es fa l’assentament de baixa (si es ven amb una factura del programa, tria-la a «Factura de venda»).</p>`;
   cos.querySelectorAll('[data-im]').forEach(tr => tr.addEventListener('click', () => { state.mode = 'consulta'; state.table = 'immobilitzat'; state.editing = Number(tr.dataset.im); renderApp(); window.scrollTo({ top: 0 }); }));
+  cos.querySelectorAll('[data-cd-veure]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); const sc = comptaEstat(); sc.desde = sc.fins = a.dataset.cdData; sc.q = ''; sc.sel = Number(a.dataset.cdVeure); state.table = 'compta_diari'; renderApp(); }));   // (v91)
 }
 
 /* ---------- Comptes de ContaSol: el codi de ContaSol de cada client i proveïdor de l'ERP ---------- */
@@ -7234,6 +7288,7 @@ async function save(td, frm) {
     const payload = await buildPayload(td.fields, raw);
     if (td.abansDesar) await td.abansDesar(payload, id);
     if (td.validate) { const m = td.validate(payload, id); if (m) { showFormError(m); return; } }
+    if (td.confirma && !(await td.confirma(payload, id, id ? { ...(C.get(t, id) || {}) } : null))) return;   // (v91) una confirmació abans de desar
     btn.disabled = true;
     const abans = id ? { ...(C.get(t, id) || {}) } : null;
     if (id && !Object.keys(payload).length) { btn.disabled = false; if (avisDesat(td, abans)) toast(avisDesat(td, abans)); state.editing = null; renderMain(); return; }   // res a desar
@@ -7274,6 +7329,7 @@ async function desaFormulari(td, frm) {
     const payload = await buildPayload(td.fields, readRaw(td.fields, frm));
     if (td.abansDesar) await td.abansDesar(payload, id);
     if (td.validate) { const m = td.validate(payload, id); if (m) { showFormError(m); return false; } }
+    if (td.confirma && !(await td.confirma(payload, id, { ...(C.get(state.table, id) || {}) }))) return false;   // (v91)
     const abans = { ...(C.get(state.table, id) || {}) };
     if (!Object.keys(payload).length) return true;   // res a desar
     const res = await sb.from(state.table).update(payload).eq(td.pk || 'id', id);
@@ -12796,6 +12852,7 @@ function calculaAlarmes() {
     const text = p.origen === 'factura' ? 'Factura ' + (f ? (f.numero_complet || 'esborrany') + ' · ' + L('clients', f.client_id) : '#' + p.origen_id)
       : p.origen === 'factura_proveidor' ? 'Factura de proveïdor ' + (fp ? (fp.numero || 'sense número') + ' · ' + L('proveidors', fp.proveidor_id) : '#' + p.origen_id)
       : p.origen === 'banc' ? 'Moviment del banc #' + p.origen_id
+      : p.origen === 'immobilitzat' ? 'Baixa del bé ' + ((C.get('immobilitzat', p.origen_id) || {}).descripcio || '#' + p.origen_id)   // (v91)
       : p.origen === 'nomina' ? (C.get('nomines', p.origen_id) ? etiquetaNomina(C.get('nomines', p.origen_id)) : 'Nòmina #' + p.origen_id) : String(p.origen || 'Document') + ' #' + p.origen_id;
     out.push({ tipus: 'comptabilitat', clau: `compta:${p.origen}:${p.origen_id}:${hashCurt(p.missatge)}`, text, detall: String(p.missatge || ''), ves: ['compta_config', null], ordre: String(p.quan || '') });
   });
@@ -12915,7 +12972,7 @@ function pintaAlarmes(main) {
 async function toggleActiu(td) {
   const t = state.table, row = C.get(t, state.editing);
   const label = td.display(row, L);
-  if (row.actiu && !confirm(`Eliminar «${label}»? Deixarà de sortir a les llistes i als desplegables. Si t’has equivocat, es pot recuperar: marca «Mostra els eliminats», obre’l i prem «Reactiva».`)) return;
+  if (row.actiu && !confirm(`Eliminar «${label}»? Deixarà de sortir a les llistes i als desplegables. Si t’has equivocat, es pot recuperar: marca «Mostra els eliminats», obre’l i prem «Reactiva».` + (td.avisElimina ? '\n\n' + td.avisElimina : ''))) return;   // (v91) td.avisElimina
   const { error } = await sb.from(t).update({ actiu: !row.actiu }).eq('id', row.id);
   if (error) { showFormError(friendly(error)); return; }
   await loadTable(t);
