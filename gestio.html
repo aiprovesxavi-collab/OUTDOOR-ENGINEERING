@@ -2,7 +2,7 @@
 <html lang="ca">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OSahHsmU5JKsv9QAqnzE82kpqX5YkbzVf0JEtwcVfy0='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co https://tile.openstreetmap.org; media-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co; connect-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co wss://rafgewuvokjldxbyiqai.supabase.co; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'self' blob:; object-src 'self' blob:; manifest-src 'self'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-lDpY06r7cFEYZMAw/RFk3u5jUfYz4ixtuEjzdhoGd1s='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co https://tile.openstreetmap.org; media-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co; connect-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co wss://rafgewuvokjldxbyiqai.supabase.co; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'self' blob:; object-src 'self' blob:; manifest-src 'self'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gestió de manteniment</title>
 <meta name="theme-color" content="#2f7d4a">
@@ -4191,7 +4191,19 @@ async function carregaComptaInici() {
   } catch (e) { /* sense comptabilitat: com abans */ }
 }
 const ambBanc = r => bancActiu && !!r && !!r.data_factura && String(r.data_factura).slice(0, 10) >= comptaInici;
-const TIPUS_LINIA_BANC = [['factura', 'Cobrament'], ['retorn', 'Rebut retornat'], ['factura_proveidor', 'Pagament'], ['compte', 'Un altre compte']];
+const TIPUS_LINIA_BANC = [['factura', 'Cobrament'], ['retorn', 'Rebut retornat'], ['factura_proveidor', 'Pagament'], ['grup', 'Traspàs empresa del grup'], ['compte', 'Un altre compte']];
+// (v89, SQL 123) els traspassos amb les empreses del grup: cada empresa té el seu compte corrent, un subcompte del 551 (AGRENSIS, SL, el
+// 5510000; COMPARTIM MARS, SL, el 5510009). A la conciliació són la línia «Traspàs empresa del grup», que es desa com una línia d'aquell
+// compte. Una altra empresa del grup: un subcompte nou del 551 al pla de comptes, i ja surt a la llista.
+const esCompteGrup = c => !!c && !!c.imputable && c.actiu !== false && /^551\d/.test(String(c.codi || ''));
+const comptesGrup = () => comptesImputables().filter(esCompteGrup);
+const conceptTraspasGrup = (m, c) => c ? (Number(m.import) < 0 ? 'Traspàs a ' + c.nom : 'Traspàs ' + deNom(c.nom)) : '';
+// l'empresa del grup que diu el concepte del banc (o l'única que hi ha)
+function grupDelMoviment(m) {
+  const cs = comptesGrup(), text = [m.concepte, m.referencia1, m.referencia2, m.document].filter(Boolean).join(' ');
+  const amb = cs.filter(c => surtNom(text, c.nom) >= 0.6);
+  return amb.length === 1 ? amb[0] : cs.length === 1 ? cs[0] : null;
+}
 const impText2 = v => v === '' || v == null || isNaN(Number(v)) ? (v ?? '') : (Math.round(Number(v) * 100) / 100).toFixed(2).replace('.', ',');
 function bancEstat() {
   if (!state.banc) state.banc = { banc: null, filtre: 'pendent', desde: '', fins: '', q: '', ed: null, dades: null, extractes: false };
@@ -4248,11 +4260,12 @@ function opcionsLiniaBanc(tipus, d) {
   }
   if (tipus === 'factura_proveidor') return d.pendFp.slice().sort((a, b) => String(a.data_factura).localeCompare(String(b.data_factura)))
     .map(f => ({ id: f.id, text: `${f.numero || 's/n'} · ${f.proveidor || ''} · ${dmy(f.data_factura)} · pendent ${num2(f.pendent)}`, pendent: Number(f.pendent) }));
+  if (tipus === 'grup') return comptesGrup().map(c => ({ id: c.id, text: compteText(c), pendent: null }));   // (v89)
   return comptesImputables().map(c => ({ id: c.id, text: compteText(c), pendent: null }));
 }
 function textLiniaBanc(tipus, id, d) {
   if (!id) return '';
-  if (tipus === 'compte') return compteText(C.get('comptes', id));
+  if (tipus === 'compte' || tipus === 'grup') return compteText(C.get('comptes', id));
   const o = opcionsLiniaBanc(tipus, d).find(x => x.id === Number(id));
   if (o) return o.text;
   if (tipus === 'factura_proveidor') { const f = C.get('factures_proveidor', id) || {}; return `${f.numero || 's/n'} · ${L('proveidors', f.proveidor_id)} · ${dmy(f.data_factura)}`; }
@@ -4350,6 +4363,11 @@ function propostesMoviment(m, d) {
     }
   }
   if (!entra) propostesNomines(m, d, { abs, text, T, igual, afegeix, cpt });   // (v68) el líquid de les nòmines i la SS del mes
+  // (v89) un traspàs amb una empresa del grup: el seu nom surt al concepte del banc
+  for (const c of comptesGrup()) {
+    const sn = surtNom(text, c.nom);
+    if (sn >= 0.6) afegeix(`${entra ? 'Traspàs ' + deNom(c.nom) : 'Traspàs a ' + c.nom} (${c.codi})`, 70 + Math.round(sn * 8), [{ tipus: 'grup', id: c.id, imp: abs, concepte: conceptTraspasGrup(m, c) }]);
+  }
   // els que es repeteixen: com l'última vegada que va sortir el mateix concepte
   const clau = clauConcepte(m);
   if (clau) {
@@ -4358,7 +4376,7 @@ function propostesMoviment(m, d) {
     for (const x of anteriors.slice(0, 6)) {
       const ls = d.conc.filter(c => Number(c.moviment_id) === x.id);
       if (ls.length === 1 && ls[0].tipus === 'compte') {
-        afegeix(`Com el ${dmy(x.data)}: ${compteText(C.get('comptes', ls[0].compte_id))}`, 62 + (igual(x.import, m.import) ? 15 : 0), [{ tipus: 'compte', id: Number(ls[0].compte_id), imp: abs, concepte: ls[0].concepte || '' }]);
+        afegeix(`Com el ${dmy(x.data)}: ${compteText(C.get('comptes', ls[0].compte_id))}`, 62 + (igual(x.import, m.import) ? 15 : 0), [{ tipus: esCompteGrup(C.get('comptes', ls[0].compte_id)) ? 'grup' : 'compte', id: Number(ls[0].compte_id), imp: abs, concepte: ls[0].concepte || '' }]);
         break;
       }
       if (ls.length && ls.every(c => c.tipus === 'factura_proveidor')) {
@@ -4551,10 +4569,10 @@ function editorBancHTML(m, d) {
   const llistes = TIPUS_LINIA_BANC.map(([t]) => `<datalist id="bc-ll-${t}">${opcionsLiniaBanc(t, d).map(o => `<option value="${h(o.text)}"></option>`).join('')}</datalist>`).join('');
   return `<div class="bc-ed">${ed.targ ? '<p class="hint bt-torna">💳 Aquest moviment té la liquidació de la targeta. <a href="#" data-bt-torna>Torna a la liquidació</a></p>' : targ}
     ${ps.length ? `<div class="bc-props"><span class="sub">Propostes:</span> ${ps.map((p, i) => `<button type="button" class="bc-pr" data-bc-proposta="${i}" title="${h(p.linies.length + ' línia' + (p.linies.length === 1 ? '' : 'es'))}">${h(p.etiqueta)}</button>`).join('')}</div>` : '<p class="sub">Cap proposta: tria a sota què és el moviment.</p>'}
-    <table class="tbl compta-t bc-lin"><thead><tr><th style="width:190px">Què és</th><th>Factura o compte</th><th>Concepte (opcional)</th><th class="num" style="width:120px">Import</th><th style="width:34px"></th></tr></thead><tbody>
+    <table class="tbl compta-t bc-lin"><thead><tr><th style="width:240px">Què és</th><th>Factura o compte</th><th>Concepte (opcional)</th><th class="num" style="width:120px">Import</th><th style="width:34px"></th></tr></thead><tbody>
       ${ed.linies.map((l, i) => `<tr data-i="${i}"><td><select data-k="tipus">${TIPUS_LINIA_BANC.map(([v, t]) => `<option value="${v}" ${l.tipus === v ? 'selected' : ''}>${t}</option>`).join('')}</select></td>
-        <td><input type="text" data-k="text" list="bc-ll-${l.tipus}" value="${h(l.text || textLiniaBanc(l.tipus, l.id, d))}" placeholder="${l.tipus === 'compte' ? 'codi o nom del compte: 626, comissions…' : 'número, client o proveïdor…'}">${l.rebut ? '<div class="sub">rebut de la remesa</div>' : ''}</td>
-        <td><input type="text" data-k="concepte" value="${h(l.concepte || '')}"></td>
+        <td>${l.tipus === 'grup' ? selectGrupHTML(l, d) : `<input type="text" data-k="text" list="bc-ll-${l.tipus}" value="${h(l.text || textLiniaBanc(l.tipus, l.id, d))}" placeholder="${l.tipus === 'compte' ? 'codi o nom del compte: 626, comissions…' : 'número, client o proveïdor…'}">`}${l.rebut ? '<div class="sub">rebut de la remesa</div>' : ''}</td>
+        <td><input type="text" data-k="concepte" value="${h(l.concepte || '')}" placeholder="${h(l.tipus === 'grup' ? conceptTraspasGrup(m, C.get('comptes', l.id)) : '')}"></td>
         <td><input type="text" inputmode="decimal" data-k="imp" class="num" value="${h(l.imp === '' || l.imp == null ? '' : String(l.imp))}"></td>
         <td><button type="button" class="btn ghost small" data-bc-treu="${i}" title="Treu la línia">✕</button></td></tr>`).join('')}
     </tbody><tfoot><tr class="total"><td colspan="3"><button type="button" class="btn ghost small" data-bc-mes>+ Afegeix una línia</button>
@@ -4566,7 +4584,17 @@ function editorBancHTML(m, d) {
       <button type="button" class="btn ghost" data-bc-tanca>Tanca</button>
       <label class="bc-obs">Observacions <input type="text" data-bc-obs value="${h(m.observacions || '')}" placeholder="una nota per a més endavant"></label></div></div>`;
 }
-function liniaBancDesDe(d, l) { return { tipus: l.tipus, id: l.id || null, text: textLiniaBanc(l.tipus, l.id, d), concepte: l.concepte || '', imp: l.imp != null && l.imp !== '' ? impText2(r2(l.imp)) : '', rebut: l.rebut || null }; }
+// (v89) l'empresa del grup d'una línia: es tria de la llista (els subcomptes del 551)
+function selectGrupHTML(l, d) {
+  const ops = opcionsLiniaBanc('grup', d), actual = l.text || textLiniaBanc('grup', l.id, d);
+  if (!ops.length) return '<input type="hidden" data-k="text" value=""><p class="sub">No hi ha cap compte d’empresa del grup: cal el fitxer 123 (o un subcompte del 551 al pla de comptes).</p>';
+  return `<select data-k="text"><option value="">— tria l’empresa —</option>${ops.map(o => `<option value="${h(o.text)}" ${o.text === actual ? 'selected' : ''}>${h(o.text)}</option>`).join('')}</select>`;
+}
+// (v89) una línia del compte d'una empresa del grup (desada, o d'una proposta) és un traspàs
+function liniaBancDesDe(d, l) {
+  const tipus = l.tipus === 'compte' && l.id && esCompteGrup(C.get('comptes', l.id)) ? 'grup' : l.tipus;
+  return { tipus, id: l.id || null, text: textLiniaBanc(tipus, l.id, d), concepte: l.concepte || '', imp: l.imp != null && l.imp !== '' ? impText2(r2(l.imp)) : '', rebut: l.rebut || null };
+}
 function obreEditorBanc(m, d, linies) {
   const st = bancEstat();
   const conc = d.conc.filter(c => Number(c.moviment_id) === m.id).sort((a, b) => a.ordre - b.ordre);
@@ -4582,6 +4610,7 @@ function llegeixEditorBanc(main) {
 // resol el text escrit a cada línia (la factura o el compte de la llista)
 function resolLiniaBanc(l, d) {
   const t = String(l.text || '').trim(); if (!t) { l.id = null; return; }
+  if (l.tipus === 'grup') { const c = compteDeText(t); l.id = esCompteGrup(c) ? c.id : null; return; }   // (v89)
   if (l.tipus === 'compte') { const c = compteDeText(t); l.id = c && c.imputable ? c.id : null; return; }
   const ops = opcionsLiniaBanc(l.tipus, d), o = ops.find(x => x.text === t) || (() => { const q = norm(t), xs = ops.filter(x => norm(x.text).includes(q)); return xs.length === 1 ? xs[0] : null; })();
   l.id = o ? o.id : (l.id && textLiniaBanc(l.tipus, l.id, d) === t ? l.id : null);
@@ -4616,12 +4645,17 @@ function bindBanc(main) {
   if (!ed.querySelector('.bc-lin')) return;   // (només la liquidació de la targeta)
   const repinta = () => { llegeixEditorBanc(main); pintaBanc(main); const x = main.querySelector('.bc-ed'); if (x && x.scrollIntoView) x.scrollIntoView({ block: 'nearest' }); };
   ed.querySelectorAll('[data-bc-proposta]').forEach(b => b.addEventListener('click', () => { const p = propostesMoviment(m, d)[Number(b.dataset.bcProposta)]; if (p) { st.ed.linies = p.linies.map(l => liniaBancDesDe(d, l)); pintaBanc(main); } }));
-  ed.querySelectorAll('select[data-k="tipus"]').forEach(s => s.addEventListener('change', () => { llegeixEditorBanc(main); const l = st.ed.linies[Number(s.closest('tr').dataset.i)]; l.id = null; l.text = ''; l.rebut = null; pintaBanc(main); }));
+  ed.querySelectorAll('select[data-k="tipus"]').forEach(s => s.addEventListener('change', () => {
+    llegeixEditorBanc(main); const l = st.ed.linies[Number(s.closest('tr').dataset.i)]; l.id = null; l.text = ''; l.rebut = null;
+    if (l.tipus === 'grup') { const c = grupDelMoviment(m); if (c) { l.id = c.id; l.text = compteText(c); } }   // (v89) la del concepte del banc, ja triada
+    pintaBanc(main);
+  }));
+  ed.querySelectorAll('select[data-k="text"]').forEach(s => s.addEventListener('change', () => { llegeixEditorBanc(main); resolLiniaBanc(st.ed.linies[Number(s.closest('tr').dataset.i)], d); repinta(); }));   // (v89) l'empresa del grup
   ed.querySelectorAll('input[data-k="text"]').forEach(inp => inp.addEventListener('change', () => {
     llegeixEditorBanc(main);
     const i = Number(inp.closest('tr').dataset.i), l = st.ed.linies[i];
     resolLiniaBanc(l, d);
-    if (l.id && l.tipus !== 'compte') {
+    if (l.id && l.tipus !== 'compte' && l.tipus !== 'grup') {
       const o = opcionsLiniaBanc(l.tipus, d).find(x => x.id === l.id), altres = r2(st.ed.linies.reduce((t, x, j) => t + (j === i ? 0 : llegeixImport(x.imp) || 0), 0));
       const resta = r2(Math.abs(m.import) - altres);
       if (o && o.pendent != null && (l.imp === '' || st.ed.linies.length === 1 || llegeixImport(l.imp) === 0)) l.imp = impText2(Math.min(Math.abs(o.pendent), resta > 0 ? resta : Math.abs(o.pendent)));
@@ -4655,7 +4689,7 @@ function bindBanc(main) {
     const ls = st.ed.linies.filter(l => String(l.text || '').trim() || llegeixImport(l.imp));
     const dolenta = ls.find(l => !l.id);
     if (!ls.length) return err('Cal almenys una línia.');
-    if (dolenta) return err('No trobo «' + (dolenta.text || '(buit)') + '»: tria-ho de la llista' + (dolenta.tipus === 'compte' ? ' (cal un subcompte de 7 xifres).' : '.'));
+    if (dolenta) return err(dolenta.tipus === 'grup' ? 'Tria l’empresa del grup del traspàs.' : 'No trobo «' + (dolenta.text || '(buit)') + '»: tria-ho de la llista' + (dolenta.tipus === 'compte' ? ' (cal un subcompte de 7 xifres).' : '.'));
     if (ls.some(l => isNaN(llegeixImport(l.imp)))) return err('Hi ha un import que no s’entén (escriu-lo com 1234,56).');
     if (ls.some(l => !llegeixImport(l.imp))) return err('Hi ha una línia sense import.');
     const suma = r2(ls.reduce((t, l) => t + llegeixImport(l.imp), 0));
@@ -4665,13 +4699,17 @@ function bindBanc(main) {
     if (!ok) b.disabled = false;
   });
 }
+// una línia de l'editor tal com la vol banc_concilia. (v89) El traspàs a una empresa del grup és una línia del seu compte, amb el concepte
+// «Traspàs a …» o «Traspàs de …» si no se n'hi ha escrit cap
+function liniaConcilia(m, l, imp) {
+  const grup = l.tipus === 'grup', tipus = grup ? 'compte' : l.tipus;
+  const x = { tipus, import: imp, concepte: String(l.concepte || '').trim() || (grup ? conceptTraspasGrup(m, C.get('comptes', l.id)) : '') || null, remesa_rebut_id: l.rebut || null };
+  x[tipus === 'factura_proveidor' ? 'factura_proveidor_id' : tipus === 'compte' ? 'compte_id' : 'factura_id'] = l.id;
+  return x;
+}
 async function conciliaMoviment(main, m, linies, err) {
   const sig = Math.sign(Number(m.import));
-  const p = linies.map(l => {
-    const x = { tipus: l.tipus, import: r2(llegeixImport(l.imp) * sig), concepte: String(l.concepte || '').trim() || null, remesa_rebut_id: l.rebut || null };
-    x[l.tipus === 'factura_proveidor' ? 'factura_proveidor_id' : l.tipus === 'compte' ? 'compte_id' : 'factura_id'] = l.id;
-    return x;
-  });
+  const p = linies.map(l => liniaConcilia(m, l, r2(llegeixImport(l.imp) * sig)));
   const { data, error } = await sb.rpc('banc_concilia', { p_moviment: m.id, p_linies: p });
   if (error) { if (err) err(friendly(error)); else toastErr(friendly(error)); return false; }
   const st = bancEstat(); st.ed = null;
@@ -4699,7 +4737,7 @@ async function conciliaSegurs(main) {
   let fets = 0; const errors = [];
   for (const x of segurs) {
     const sig = Math.sign(Number(x.m.import));
-    const p = x.p.linies.map(l => { const y = { tipus: l.tipus, import: r2(l.imp * sig), remesa_rebut_id: l.rebut || null, concepte: l.concepte || null }; y[l.tipus === 'factura_proveidor' ? 'factura_proveidor_id' : l.tipus === 'compte' ? 'compte_id' : 'factura_id'] = l.id; return y; });
+    const p = x.p.linies.map(l => liniaConcilia(x.m, l, r2(l.imp * sig)));
     const { error } = await sb.rpc('banc_concilia', { p_moviment: x.m.id, p_linies: p });
     if (error) errors.push(dmy(x.m.data) + ' ' + num2(x.m.import) + ': ' + friendly(error)); else fets++;
   }
