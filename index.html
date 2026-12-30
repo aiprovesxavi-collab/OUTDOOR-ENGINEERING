@@ -2,7 +2,7 @@
 <html lang="ca">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-WRfmNdR2pYfm7ALlyowFRh2s+yAgnoJEaj1dTu+ibEo='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co https://tile.openstreetmap.org; media-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co; connect-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co wss://rafgewuvokjldxbyiqai.supabase.co; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'self' blob:; object-src 'self' blob:; manifest-src 'self'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-AGPVKvqsh4fqcFWskpgkvtOH8OgYbY30pLFdiDP8IRI='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co https://tile.openstreetmap.org; media-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co; connect-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co wss://rafgewuvokjldxbyiqai.supabase.co; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'self' blob:; object-src 'self' blob:; manifest-src 'self'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gestió de manteniment</title>
 <meta name="theme-color" content="#2f7d4a">
@@ -1134,6 +1134,30 @@
   .portal .pt-etapes{ display:flex; flex-direction:column; gap:6px; margin-top:8px; }
   .portal .pt-etapa{ border:1px solid var(--line-2); border-left:4px solid #2b5f8a; border-radius:6px; padding:6px 10px; background:#fff; }
   .portal .pt-etapa .pt-fil-data{ font-size:13px; }
+  /* (v87) ESTAT LLOCS */
+  .el-cerca{ display:flex; gap:8px; align-items:center; margin:8px 0 10px; max-width:760px; } .el-cerca input{ flex:1; min-width:0; }
+  .el-sec{ margin:14px 0 6px; font-size:12.5px; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-2); }
+  .el-llocs{ display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:8px; }
+  .el-lloc{ display:flex; gap:10px; align-items:center; text-align:left; padding:8px 10px; border:1px solid var(--line-2); border-left:4px solid #4f9e8b; border-radius:8px; background:#fff; font:inherit; color:var(--ink); cursor:pointer; }
+  .el-lloc:hover{ border-color:#4f9e8b; }
+  .el-mini{ flex:none; width:64px; height:64px; border-radius:6px; object-fit:cover; background:#e8eeec; } .el-mini.buida{ display:block; background:repeating-linear-gradient(135deg, #eef2f0 0 6px, #e3e9e6 6px 12px); }
+  .el-lloc-t{ display:flex; flex-direction:column; gap:2px; min-width:0; } .el-lloc-t > span{ font-size:13px; color:var(--ink-2); } .el-lloc-t .el-n{ color:var(--ink-3); font-size:12.5px; }
+  .el-form{ border:1px dashed #4f9e8b; border-radius:8px; padding:10px 12px; background:#fafbf9; margin:8px 0 12px; max-width:760px; }
+  .el-form textarea{ width:100%; min-height:80px; box-sizing:border-box; } .el-form .actions{ margin-top:8px; }
+  .el-hist{ max-width:980px; } .el-mes{ margin:16px 0 6px; font-size:13px; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-2); }
+  .el-estat{ border:1px solid var(--line-2); border-left:4px solid #4f9e8b; border-radius:8px; padding:8px 12px; background:#fff; margin:0 0 8px; }
+  .el-cap{ font-size:13px; color:var(--ink-3); } .el-cap b{ color:var(--ink); }
+  .el-text{ white-space:pre-wrap; overflow-wrap:anywhere; margin-top:3px; font-size:15px; }
+  .el-estat .ic-thumbs{ gap:8px; margin-top:8px; } .el-estat .ic-thumbs.gran .ic-mini{ width:150px; height:150px; border-radius:8px; }
+  .el-treu{ margin-left:10px; font-size:12.5px; color:var(--b-elimina, #c0392b); }
+  .boto-gran.el-nou{ --bg-boto:#2f7d6a; }
+  .operari .el h1{ font-size:24px; } .operari .el .sub{ font-size:16px; }
+  .operari .el-cerca input{ font-size:17px; padding:10px 12px; } .operari .el-llocs{ grid-template-columns:minmax(0, 1fr); gap:10px; }
+  .operari .el-lloc{ padding:10px 12px; border-radius:12px; } .operari .el-lloc-t b{ font-size:18px; } .operari .el-lloc-t > span{ font-size:15px; } .operari .el-mini{ width:72px; height:72px; }
+  .operari .el-form{ border-radius:12px; padding:12px 14px; } .operari .el-form textarea{ font-size:18px; min-height:110px; } .operari .el-form input[type=datetime-local]{ font-size:17px; }
+  .operari .el-estat{ border-radius:12px; padding:10px 12px; } .operari .el-cap{ font-size:15px; } .operari .el-text{ font-size:17px; }
+  .operari .el-estat .ic-mini{ width:128px; height:128px; border-radius:8px; } .operari .el-treu{ font-size:15px; } .operari .el-mes{ font-size:14px; }
+  .operari .el-form .actions, .operari .et-form .actions{ display:block; margin-top:12px; }   /* «Cancel·la», centrat sota el botó gran */
   .ic-preg-gran{ font-size:15px; font-weight:600; white-space:pre-wrap; }
   .ic-targeta.consulta{ border-left:6px solid #c26a12; } .ic-targeta .ic-espera{ color:#9a6b00; } .ic-targeta .ic-resp{ color:#2b5f8a; }
   .ic-targeta.nou{ box-shadow:inset 4px 0 0 #d32f2f; } .pill.nou{ color:#fff; background:#d32f2f; border-color:#d32f2f; font-weight:700; }
@@ -1900,7 +1924,7 @@ const SCHEMA = {
   groups: [
     { label: 'PREGUNTA', curt: 'IA', color: '#2b5f8a', tables: ['pregunta_ia'] },
     { label: 'ALARMES', color: '#c62828', tables: ['alarmes'] },
-    { label: 'QUI · ON', color: '#e08a8a', tables: ['administradors', 'contactes', 'clients', 'llocs', 'informes_lloc', 'clients_per_administrador'] },
+    { label: 'QUI · ON', color: '#e08a8a', tables: ['administradors', 'contactes', 'clients', 'llocs', 'informes_lloc', 'estat_llocs', 'clients_per_administrador'] },   // (v87) Estat llocs
     { label: 'FACTURACIÓ', color: '#8a8a8a', tables: ['agrupacions', 'facturacio_recurrent', 'factures', 'pdf_factures', 'marcat_cobrats', 'calendari_facturacio', 'vencudes', 'grafiques_facturacio', 'pressupostos_tasca', 'pressupostos_agrupacio', 'clausules_pressupost'] },
     { label: 'ALBARANS I PRODUCTES', curt: 'ALBARANS', color: '#c9c9c9', tables: ['productes', 'importa_tarifa', 'albarans', 'albarans_pendents'] },
     { label: 'PROVEÏDORS', color: '#c0691e', tables: ['proveidors', 'factures_proveidor', 'puja_factures_proveidor', 'pagaments_proveidor', 'comptes_despesa'] },
@@ -1920,6 +1944,7 @@ const SCHEMA = {
     calcul_quotes: { label: 'Cost hora i càlcul', render: main => renderCalculQuotes(main) },   // (v55)
     previsio: { label: 'Previsió setmanal', render: main => renderPrevisio(main) },   // (v58)
     alarmes: { label: 'Alarmes', render: main => renderAlarmes(main) },
+    estat_llocs: { label: 'Estat llocs', render: main => renderEstatLlocs(main) },   // (v87) SQL 121
     compta_diari: { label: 'Llibre diari', render: main => renderComptaDiari(main) },
     compta_major: { label: 'Llibre major', render: main => renderComptaMajor(main) },
     compta_sumes: { label: 'Sumes i saldos', render: main => renderComptaSumes(main) },
@@ -2056,6 +2081,7 @@ const SCHEMA = {
       list: ['nom', 'client_id', 'adreca', 'poblacio', 'contacte_id'],
       children: [{ table: 'informes_lloc', fk: 'lloc_id', label: 'Informes d’aquest lloc', editable: () => false, obre: true, nou: 'Nou informe d’aquest lloc' }],
       obreEnCrear: 'Lloc desat.',
+      actions: r => r && r.id ? [{ label: 'Estat del lloc (fotos i comentaris)', noDesa: true, run: () => obreEstatLloc(r.id) }] : [],   // (v87)
       fields: [
         { key: 'client_id', label: 'Client', type: 'ref', ref: 'clients', required: true, optionLabel: clientAmbLlocs },
         { key: 'nom', label: 'Nom del lloc', type: 'text', required: true, hint: 'com l’anomeneu vosaltres', dup: 'similar', dupScope: 'client_id' },
@@ -3017,6 +3043,7 @@ const SCHEMA = {
     incidencia_events: { label: 'Historial d’incidències', nou: '', order: 'id', display: r => r.tipus || '', list: ['tipus'], fields: [] },
     incidencia_documents: { label: 'Pressupostos i informes de les incidències', nou: '', order: 'id', display: r => '', list: [], fields: [] },   // (v80) SQL 116
     incidencia_etapes: { label: 'Etapes dels seguiments', nou: '', order: 'id', display: r => r.comentari || '', list: [], fields: [] },   // (v86) SQL 120
+    estats_lloc: { label: 'Estat llocs', nou: '', order: 'id', display: r => r.comentari || '', list: [], fields: [] },   // (v87) SQL 121
     tasques_piscina: {
       label: 'Tasques de piscina', nou: 'Nova tasca de piscina', order: 'data', desc: true,
       display: (r, L) => dmy(r.data) + ' — ' + L('piscines', r.piscina_id),
@@ -3364,8 +3391,27 @@ async function loadTreballadors() {
     return { ...t, ...extra };
   });
 }
+// (v88, SQL 122) un operari no pot llegir les taules de l'oficina (factures, albarans, pressupostos, preus, clients, proveïdors, comptes del
+// banc…): no es demanen. El que en necessita per treballar (el nom dels clients, dels contactes, dels proveïdors i dels productes, les dates
+// dels contractes i els vehicles on és habitual) li arriba per les funcions app_* del 122, només amb aquestes columnes. Els tècnics,
+// l'oficina i l'administrador, com fins ara.
+const TAULES_OFICINA = new Set(['administradors', 'clients', 'contactes', 'comptes_bancaris', 'agrupacions', 'empresa', 'factures', 'factura_linies',
+  'productes', 'albarans', 'albara_linies', 'vehicles', 'pressupostos_tasca', 'pressupost_tasca_linies', 'clausules_pressupost', 'pressupostos_agrupacio',
+  'proveidors', 'factures_proveidor', 'factura_proveidor_linies', 'comptes_despesa',
+  // les que ja eren només de l'oficina (o també dels tècnics): a un operari no li'n tornaven res
+  'informes_lloc', 'ipc', 'parametres_calcul', 'amortitzacions', 'parametres_previsio', 'previsio_blocs', 'previsio_setmanes', 'desplacaments',
+  'desplacaments_google', 'amortitzacio_linies', 'comptes', 'immobilitzat', 'fitxatges_correccions']);
+const TAULES_APP = { clients: 'app_clients', contactes: 'app_contactes', proveidors: 'app_proveidors', productes: 'app_productes',
+  agrupacions: 'app_agrupacions', vehicles: 'app_vehicles' };
+const llegeixOficina = () => { const t = treballadorActual(); return !!t && ['admin', 'oficina', 'tecnic'].includes(t.rol); };
 async function loadTable(t) {
   if (t === 'treballadors') { cache[t] = await loadTreballadors(); return; }
+  if (TAULES_OFICINA.has(t) && !llegeixOficina()) {
+    if (!TAULES_APP[t]) { cache[t] = []; return; }
+    const { data, error } = await ambReintents(() => sb.rpc(TAULES_APP[t]));
+    if (!error) { cache[t] = data || []; return; }
+    if (!noHiHaFuncio(error)) throw error;   // sense el SQL 122 encara: la taula, com abans
+  }
   const pk = (SCHEMA.tables[t] || {}).pk || 'id';
   const BLOC = 1000; let des = 0; const tot = [];
   while (true) {
@@ -3377,9 +3423,11 @@ async function loadTable(t) {
   }
   cache[t] = tot;
 }
-// carrega totes les taules; les que no existeixin (fitxer SQL pendent) no bloquegen l'entrada
+// carrega totes les taules; les que no existeixin (fitxer SQL pendent) no bloquegen l'entrada. (v88) Primer els treballadors: de qui és la
+// sessió decideix què es carrega (a un operari, les taules de l'oficina no); si no es poden carregar, no s'entra (es torna a provar)
 async function loadAll() {
-  const noms = Object.keys(SCHEMA.tables);
+  await loadTable('treballadors');
+  const noms = Object.keys(SCHEMA.tables).filter(t => t !== 'treballadors');
   const res = await Promise.allSettled(noms.map(loadTable));
   const faltes = [];
   res.forEach((r, i) => { if (r.status === 'rejected') { cache[noms[i]] = []; faltes.push(noms[i]); } });
@@ -5894,6 +5942,7 @@ const COLORS_MENU = {
   accions_meves: '--p:#e2635f;--pf:#8c1f1f', fulls_treball_app: '--p:#6b8f9a;--pf:#2f4f5a', nomines: '--p:#d4ad45;--pf:#7a5a10', vacances: '--p:#f0d23a;--pf:#8a7600',
   informe_sal: '--p:#9cc3d6;--pf:#3b6a80', informe_adob: '--p:#9aa83a;--pf:#4a5512', lectures_app: '--p:#c9935e;--pf:#6e4219',
   alarmes: '--p:#d9435a;--pf:#6e1022', informes_lloc: '--p:#5b8fc7;--pf:#1f4a78', inc_finalitzades: '--p:#7f9c8a;--pf:#2c4a38',
+  estat_llocs: '--p:#4f9e8b;--pf:#1d5446',   // (v87)
 };
 const estilMenu = id => COLORS_MENU[id] + (FOTOS_MENU[id] ? ';background-image:url(' + FOTOS_MENU[id] + ')' : '');
 const fonsMenu = id => FOTOS_MENU[id] ? '' : ESCENES_MENU[id];
@@ -5920,6 +5969,8 @@ const ESCENES_MENU = {
   // platja: sol, mar, sorra, para-sol i gandula
   vacances: escenaMenu('vac', `<circle cx="40" cy="30" r="16" fill="#fff6cc"/><g stroke="#fff6cc" stroke-width="2.5" stroke-linecap="round" opacity=".7"><path d="M40 6v6M40 48v6M16 30h6M58 30h6M23 13l4 4M53 43l4 4M57 13l-4 4M27 43l-4 4"/></g><rect x="0" y="62" width="200" height="28" fill="#3a9ad6"/><path d="M0 62c20-6 40-6 60 0s40 6 60 0 40-6 60 0 15 3 20 3v8H0z" fill="#7cc4ee"/><rect x="0" y="88" width="200" height="32" fill="#f3dfa0"/><g transform="translate(112 78)"><path d="M0 22L10 6h30l10 16" fill="none" stroke="#7a5a10" stroke-width="3" stroke-linejoin="round"/><rect x="8" y="8" width="34" height="16" rx="3" fill="#3a9ad6"/><path d="M6 24h38" stroke="#2b3c8c" stroke-width="3" stroke-linecap="round"/></g><g transform="translate(160 34) rotate(-12)"><path d="M-30 36a30 30 0 0 1 60 0z" fill="#e2635f"/><path d="M0 36L-24 18A30 30 0 0 1 -8 7z" fill="#fff"/><path d="M0 36L8 7a30 30 0 0 1 16 11z" fill="#fff"/><path d="M0 36v62" stroke="#7a5a10" stroke-width="3" stroke-linecap="round"/></g>`),
   // alarmes: una campana que sona
+  // (v87) estat llocs: dues fotos (una piscina i un jardí) i una càmera al davant
+  estat_llocs: escenaMenu('el', `<path d="M0 102c40-10 80-12 120-4s60 8 80 4v18H0z" fill="#000" opacity=".15"/><g transform="translate(98 16) rotate(-10)"><rect x="3" y="4" width="54" height="62" rx="3" fill="#000" opacity=".2"/><rect width="54" height="62" rx="3" fill="#fff"/><rect x="5" y="5" width="44" height="40" fill="#4fb7e0"/><rect x="5" y="5" width="44" height="8" fill="#e6ecee"/><path d="M8 26c5-3 9 3 14 0s9 3 14 0 8 3 11 1" fill="none" stroke="#fff" stroke-width="2" opacity=".75"/><path d="M8 36c5-3 9 3 14 0s9 3 14 0 8 3 11 1" fill="none" stroke="#fff" stroke-width="2" opacity=".5"/><rect x="8" y="50" width="22" height="3" rx="1.5" fill="#cfd6d8"/></g><g transform="translate(140 20) rotate(8)"><rect x="3" y="4" width="50" height="58" rx="3" fill="#000" opacity=".2"/><rect width="50" height="58" rx="3" fill="#fff"/><rect x="5" y="5" width="40" height="36" fill="#bfe3f5"/><path d="M5 30c10-6 20-6 40-2v13H5z" fill="#6fbf5a"/><rect x="27" y="17" width="3" height="14" fill="#7a5230"/><circle cx="28.5" cy="16" r="8" fill="#3f9a4a"/><circle cx="14" cy="13" r="4" fill="#fff3b0"/><rect x="8" y="46" width="20" height="3" rx="1.5" fill="#cfd6d8"/></g><g transform="translate(116 74)"><rect x="2" y="9" width="44" height="28" rx="6" fill="#000" opacity=".22"/><rect x="0" y="6" width="44" height="28" rx="6" fill="#26343a"/><rect x="8" y="1" width="13" height="7" rx="2" fill="#26343a"/><circle cx="24" cy="20" r="10" fill="#93a8b0"/><circle cx="24" cy="20" r="6.5" fill="#152126"/><circle cx="21.5" cy="17.5" r="2" fill="#fff" opacity=".8"/><rect x="34" y="10" width="6" height="3.5" rx="1" fill="#f2c94c"/></g>`),
   alarmes: escenaMenu('al', `<path d="M0 100c40-10 80-10 120 0s60 6 80 2v18H0z" fill="#000" opacity=".16"/><g fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".6"><path d="M106 38q-8 20 0 40"/><path d="M94 30q-13 28 0 56"/><path d="M178 38q8 20 0 40"/><path d="M190 30q13 28 0 56"/></g><g transform="translate(142 56) rotate(-14)"><g transform="translate(4 5)" fill="#000" opacity=".2"><path d="M-26 30C-22 22-20 10-20-4a20 20 0 0 1 40 0c0 14 2 26 6 34z"/><rect x="-32" y="28" width="64" height="8" rx="4"/></g><circle cx="0" cy="-26" r="5" fill="#e0b443"/><circle cx="0" cy="42" r="7" fill="#c9972c"/><path d="M-26 30C-22 22-20 10-20-4a20 20 0 0 1 40 0c0 14 2 26 6 34z" fill="#f6d36b"/><path d="M-12-6a12 12 0 0 1 8-12" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/><rect x="-32" y="28" width="64" height="8" rx="4" fill="#e0b443"/></g>`),
   // informe: un full amb el títol, ratlles de text i dues fotos (sol i turons), i una càmera al davant
   informes_lloc: escenaMenu('inf', `<g transform="translate(112 8) rotate(4)"><rect x="4" y="7" width="74" height="100" rx="5" fill="#000" opacity=".22"/><rect x="0" y="3" width="74" height="100" rx="5" fill="#fbfdff"/><rect x="9" y="13" width="38" height="6" rx="3" fill="#1f4a78" opacity=".8"/><g fill="none" stroke="#9aa7b1" stroke-width="2.5" stroke-linecap="round"><path d="M9 28h56M9 36h56M9 44h40"/></g><rect x="9" y="53" width="26" height="21" rx="2" fill="#8fc0ea"/><circle cx="29" cy="59" r="3" fill="#ffe08a"/><path d="M9 74l8-9 6 5 5-4 8 8z" fill="#3f7d4f"/><rect x="39" y="53" width="26" height="21" rx="2" fill="#8fc0ea"/><path d="M39 74l7-7 6 4 6-6 7 9z" fill="#3f7d4f"/><g fill="none" stroke="#9aa7b1" stroke-width="2" stroke-linecap="round"><path d="M9 84h56M9 91h34"/></g></g><g transform="translate(92 66)"><rect x="0" y="9" width="46" height="31" rx="7" fill="#fff" opacity=".95"/><rect x="13" y="3" width="18" height="9" rx="3" fill="#fff" opacity=".95"/><circle cx="23" cy="25" r="10" fill="#1f4a78"/><circle cx="23" cy="25" r="6" fill="#8fc0ea"/><circle cx="38" cy="16" r="2.2" fill="#e2635f"/></g>`),
@@ -6292,6 +6343,7 @@ function renderAppOperari() {
         <button data-go="informe_tasques_piscina" style="${estilMenu('informe_tasques_piscina')}"><strong>Tasques per piscina</strong>${fonsMenu('informe_tasques_piscina')}</button>
         <button data-go="informe_tasques_dates" style="${estilMenu('informe_tasques_dates')}"><strong>Tasques per data</strong>${fonsMenu('informe_tasques_dates')}</button>
         <button class="ample llarg" data-go="incidencia_reports" style="${estilMenu('incidencia_reports')}"><strong>Reports d’incidències</strong>${fonsMenu('incidencia_reports')}</button>
+        <button class="ample" data-go="estat_llocs" style="${estilMenu('estat_llocs')}"><strong>Estat llocs</strong><span>Fotos i comentaris de cada lloc</span>${fonsMenu('estat_llocs')}</button>
         <button class="ample" data-go="fulls_treball_app" style="${estilMenu('fulls_treball_app')}"><strong>Fulls de treball</strong>${(() => { const t = treballadorActual(); const n = t ? C.rows('fulls_treball').filter(f => f.actiu && Number(f.encarregat_id) === t.id && !f.finalitzat && f.estat !== 'anul_lat' && !fullProgramat(f)).length : 0; return n ? `<span class="pend">${n} obert${n === 1 ? '' : 's'}</span>` : ''; })()}${fonsMenu('fulls_treball_app')}</button>
         <button class="ample" data-go="lectures_app" style="${estilMenu('lectures_app')}"><strong>Lectures de comptadors</strong>${(() => { const n = nPerLlegir(); return n ? `<span class="pend">${n} per llegir aquest mes</span>` : ''; })()}${fonsMenu('lectures_app')}</button>
         ${informesAApp(t) ? `<button class="ample" data-go="informes_lloc" style="${estilMenu('informes_lloc')}"><strong>Informes</strong><span>Informes per lloc, amb fotos</span>${fonsMenu('informes_lloc')}</button>` : ''}
@@ -6310,7 +6362,7 @@ function renderAppOperari() {
       renderApp(); window.scrollTo({ top: 0 });
     }));
     const progC = main.querySelector('[data-of-programa]'); if (progC) progC.addEventListener('click', () => { try { sessionStorage.setItem(VE_DE_APP_KEY, '1'); } catch (e) {} location.href = 'gestio.html'; });
-    main.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { state.table = b.dataset.go; state.editing = null; if (b.dataset.go === 'fulls_treball_app') Object.assign(state.ft, { id: null, form: null, nou: null }); if (b.dataset.go === 'lectures_app') state.lect = { id: null }; if (b.dataset.go === 'informes_lloc') state.inf = { nou: false }; state.inc.torna = null; if (b.dataset.go === 'inc_finalitzades') state.inc.qFin = ''; renderApp(); }));
+    main.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { state.table = b.dataset.go; state.editing = null; if (b.dataset.go === 'fulls_treball_app') Object.assign(state.ft, { id: null, form: null, nou: null }); if (b.dataset.go === 'lectures_app') state.lect = { id: null }; if (b.dataset.go === 'informes_lloc') state.inf = { nou: false }; if (b.dataset.go === 'estat_llocs') state.el = null; state.inc.torna = null; if (b.dataset.go === 'inc_finalitzades') state.inc.qFin = ''; renderApp(); }));
     return;
   }
   if (SCHEMA.pages[state.table]) { SCHEMA.pages[state.table].render(main); return; }
@@ -9401,6 +9453,121 @@ function renderInformesApp(main) {
     if (obert) { state.editing = null; st.nou = false; renderInformesApp(main); } else { state.table = null; state.editing = null; renderApp(); }
     window.scrollTo({ top: 0 });
   });
+}
+
+/* ---------- (v87) ESTAT LLOCS (SQL 121): fotos, vídeos i comentaris de com està cada lloc en moments diferents ----------
+   Com un informe, però només amb fotos, vídeos i comentaris, units al lloc: per veure com ha anat un jardí o una piscina al llarg del temps.
+   Tothom n'hi pot posar (a l'app, la casella «ESTAT LLOCS»; a l'oficina, a «Qui · On» i des de la fitxa del lloc) i tothom els veu; cadascú
+   pot treure els seus (l'oficina, qualsevol). La data es pot canviar, per posar-hi fotos d'un altre dia. Al portal del client no hi surten. */
+const estatsDeLloc = id => C.rows('estats_lloc').filter(e => e.actiu && Number(e.lloc_id) === Number(id)).sort((p, q) => String(q.data || '').localeCompare(String(p.data || '')) || q.id - p.id);
+const potTreureEstat = e => { const t = treballadorActual(); return !!t && !!e && (Number(e.fet_per) === t.id || esOficina(t)); };
+const diaLocal = ts => dmy(ymd(new Date(ts)));
+function obreEstatLloc(id) { state.el = { lloc: Number(id), q: '', form: null }; state.table = 'estat_llocs'; state.editing = null; renderApp(); window.scrollTo({ top: 0 }); }
+// a la llista de llocs: la darrera foto, el nom, el client i quants estats té
+function targetaLlocEstatHTML(x) {
+  const foto = x.ee.flatMap(e => (Array.isArray(e.adjunts) ? e.adjunts : []).filter(a => a.tipus === 'foto'))[0];
+  return `<button type="button" class="el-lloc" data-el-lloc="${x.l.id}">${foto ? `<img class="el-mini" data-el-foto="${h(foto.path)}" alt="">` : '<span class="el-mini buida"></span>'}
+    <span class="el-lloc-t"><b>${h(x.l.nom)}</b>${x.c.nom ? `<span>${h(x.c.nom)}</span>` : ''}<span class="el-n">${x.ee.length ? x.ee.length + (x.ee.length === 1 ? ' estat' : ' estats') + ' · l’últim, ' + diaLocal(x.ee[0].data) : 'encara cap'}</span></span></button>`;
+}
+function estatLlocHTML(e, app) {
+  const t = C.get('treballadors', e.fet_per);
+  return `<div class="el-estat">
+    <div class="el-cap"><b>${dmyhm(e.data)}</b>${t ? ' · ' + h(nomCurtTreballador(t)) : ''}${potTreureEstat(e) ? `<a href="#" class="el-treu" data-el-treu="${e.id}">Treu-lo</a>` : ''}</div>
+    ${e.comentari ? `<div class="el-text">${h(e.comentari)}</div>` : ''}
+    ${Array.isArray(e.adjunts) && e.adjunts.length ? `<div class="ic-thumbs ${app ? '' : 'gran'}">${miniaturesHTML(e.adjunts)}</div>` : ''}
+  </div>`;
+}
+function renderEstatLlocs(main) {
+  const st = state.el || (state.el = { lloc: null, q: '', form: null }), app = esOperari();
+  const lloc = st.lloc ? C.get('llocs', st.lloc) : null;
+  if (st.lloc && !lloc) { st.lloc = null; st.form = null; }
+  if (!lloc) {
+    const q = norm(st.q || '');
+    const tots = C.rows('llocs').filter(l => l.actiu).map(l => ({ l, c: C.get('clients', l.client_id) || {}, ee: estatsDeLloc(l.id) }));
+    const vis = tots.filter(x => !q || norm([x.l.nom, x.c.nom, x.l.adreca, x.l.poblacio].join(' ')).includes(q)).sort((a, b) => String(a.l.nom || '').localeCompare(String(b.l.nom || ''), 'ca'));
+    const darrers = q ? [] : tots.filter(x => x.ee.length).sort((a, b) => String(b.ee[0].data).localeCompare(String(a.ee[0].data))).slice(0, 4);
+    main.innerHTML = `<div class="el">${app ? '<div class="bar" style="margin:0 0 6px"><button type="button" class="btn ghost small" id="el-menu">← Menú</button></div>' : ''}
+      <h1>Estat llocs</h1>
+      <p class="sub">Fotos, vídeos i comentaris de com està cada lloc en moments diferents: per veure com ha anat un jardí o una piscina al llarg del temps. Tria el lloc per veure’n l’historial o per posar-hi com està ara.</p>
+      <div class="el-cerca"><input type="search" id="el-q" placeholder="Cerca un lloc: nom, client, adreça o població" value="${h(st.q || '')}">${app ? '<button type="button" class="btn ghost" id="el-gps">📍 On sóc?</button>' : ''}</div>
+      <div id="el-gps-msg"></div>
+      ${darrers.length ? `<h3 class="el-sec">Els últims</h3><div class="el-llocs">${darrers.map(targetaLlocEstatHTML).join('')}</div><h3 class="el-sec">Tots els llocs</h3>` : ''}
+      <div class="el-llocs" id="el-tots">${vis.length ? vis.map(targetaLlocEstatHTML).join('') : '<div class="empty">Cap lloc amb aquest nom.</div>'}</div></div>`;
+    const menu = $('#el-menu'); if (menu) menu.addEventListener('click', () => { state.table = null; state.el = null; renderApp(); window.scrollTo({ top: 0 }); });
+    const cerca = $('#el-q'); cerca.addEventListener('input', () => { st.q = cerca.value; const pos = cerca.selectionStart; renderEstatLlocs(main); const c2 = $('#el-q'); if (c2) { c2.focus(); try { c2.setSelectionRange(pos, pos); } catch (e) { /* */ } } });
+    const obre = id => { st.lloc = Number(id); st.form = null; renderEstatLlocs(main); window.scrollTo({ top: 0 }); };
+    main.querySelectorAll('[data-el-lloc]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); obre(b.dataset.elLloc); }));
+    main.querySelectorAll('[data-el-foto]').forEach(async im => { const u = await urlAdjunt(im.dataset.elFoto); if (u) im.src = u; });
+    const gps = $('#el-gps'); if (gps) gps.addEventListener('click', async () => {   // el lloc on és (a menys de 300 m), com en fitxar
+      const msg = $('#el-gps-msg'); gps.disabled = true; msg.innerHTML = '<p class="hint">Buscant on ets…</p>';
+      try {
+        const p = await posicioActual(0); let millor = null;   // (la d'ara: potser ve d'un altre lloc)
+        C.rows('llocs').filter(l => l.actiu && l.latitud != null && l.longitud != null).forEach(l => { const m = distKm(p.lat, p.lng, Number(l.latitud), Number(l.longitud)) * 1000; if (!millor || m < millor.m) millor = { l, m }; });
+        if (millor && millor.m <= RADI_LLOC_FEINA_M) { toast('Ets a ' + millor.l.nom); obre(millor.l.id); return; }
+        msg.innerHTML = millor ? `<p class="hint">No ets a cap lloc: el més proper és <a href="#" data-el-lloc="${millor.l.id}">${h(millor.l.nom)}</a>, a ${distText(millor.m)}.</p>` : '<p class="hint">Cap lloc no té les coordenades posades.</p>';
+        msg.querySelectorAll('[data-el-lloc]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); obre(a.dataset.elLloc); }));
+      } catch (e) { msg.innerHTML = `<div class="msg err">No s’ha pogut saber on ets (${h(e.message)}).</div><div class="msg gps-ajuda">${ajudaGpsHTML()}</div>`; }
+      gps.disabled = false;
+    });
+    return;
+  }
+  // un lloc: «+ Nou estat» i tot el que s'hi ha posat, el més nou a dalt, per mesos
+  const ee = estatsDeLloc(lloc.id), c = C.get('clients', lloc.client_id) || {}, f = st.form && st.form.lloc === lloc.id ? st.form : null;
+  const mesos = []; ee.forEach(e => { const k = ymd(new Date(e.data)).slice(0, 7); let g = mesos.find(x => x.k === k); if (!g) mesos.push(g = { k, ll: [] }); g.ll.push(e); });
+  const nomMes = k => MESOS[Number(k.slice(5, 7)) - 1] + ' de ' + k.slice(0, 4);
+  const form = !f ? `<button type="button" class="${app ? 'boto-gran el-nou' : 'btn'}" id="el-obre">+ Nou estat</button>`
+    : `<div class="el-form">
+      <div class="f"><span class="l">Quan</span><input type="datetime-local" id="el-data" value="${h(f.data || '')}" max="${h(aLocalDT(new Date(Date.now() + 60000)))}"><span class="hint">si les fotos són d’un altre dia, posa’l aquí</span></div>
+      <div class="f"><span class="l">Comentari</span><textarea lang="ca" spellcheck="true" id="el-text" placeholder="Com està, què s’hi ha fet, què cal vigilar…">${h(f.text || '')}</textarea></div>
+      <label class="${app ? 'boto-gran fotos' : 'btn ghost'} el-fotos">${f.fitxers.length ? 'Afegeix-hi més fotos o vídeos' : 'Fes o tria fotos i vídeos'}<input type="file" id="el-fitxers" multiple accept="image/*,video/*" style="display:none"></label>
+      ${f.fitxers.length ? `<div class="et-triats">${f.fitxers.map((x, i) => `<span>${h(x.name)}<a href="#" data-el-treu-fitxer="${i}" title="Treu-la">×</a></span>`).join('')}</div>` : ''}
+      <div class="actions"><button type="button" class="${app ? 'boto-gran el-nou' : 'btn'}" id="el-desa">Desa</button>${app ? '' : ' '}<a href="#" class="${app ? 'ao-cancel' : 'btn ghost small'}" id="el-cancel">Cancel·la</a></div>
+    </div>`;
+  main.innerHTML = `<div class="el"><div class="bar" style="margin:0 0 6px"><button type="button" class="btn ghost small" id="el-torna">← Tots els llocs</button></div>
+    <h1>${h(lloc.nom)}</h1>
+    <p class="sub">${[c.nom, [lloc.adreca, lloc.poblacio].filter(Boolean).join(', ')].filter(Boolean).map(h).join(' · ')}</p>
+    <div id="el-err"></div>
+    ${form}
+    ${mesos.length ? `<div class="el-hist">${mesos.map(g => `<h3 class="el-mes">${h(nomMes(g.k))}</h3>${g.ll.map(e => estatLlocHTML(e, app)).join('')}`).join('')}</div>`
+      : `<div class="empty">Encara no hi ha cap foto ni comentari d’aquest lloc.${f ? '' : ' Posa-hi com està ara amb «+ Nou estat».'}</div>`}</div>`;
+  const err = (m, on) => { main.querySelectorAll('.el .msg.err').forEach(x => x.remove()); const d = document.createElement('div'); d.className = 'msg err'; d.textContent = m;
+    if (on && on.parentNode) on.parentNode.insertBefore(d, on); else $('#el-err').appendChild(d); if (d.scrollIntoView) d.scrollIntoView({ block: 'nearest' }); };
+  const llegeix = () => { if (!st.form) return; const d = $('#el-data'), x = $('#el-text'); if (d) st.form.data = d.value; if (x) st.form.text = x.value; };
+  $('#el-torna').addEventListener('click', () => { llegeix(); st.lloc = null; renderEstatLlocs(main); window.scrollTo({ top: 0 }); });
+  const ob = $('#el-obre'); if (ob) ob.addEventListener('click', () => { st.form = { lloc: lloc.id, data: aLocalDT(new Date()), text: '', fitxers: [] }; renderEstatLlocs(main); const tx = $('#el-text'); if (tx) { tx.focus(); if (tx.scrollIntoView) tx.scrollIntoView({ block: 'center' }); } });
+  ['#el-data', '#el-text'].forEach(q => { const el = $(q); if (el) el.addEventListener('input', llegeix); });
+  const fx = $('#el-fitxers'); if (fx) fx.addEventListener('change', () => {
+    const nous = [...fx.files]; if (!nous.length) return; llegeix();
+    const bons = nous.filter(x => /^(image|video)\//.test(x.type || '') || tipusAdjunt(x.name) !== 'document');
+    st.form.fitxers = [...st.form.fitxers, ...bons]; renderEstatLlocs(main);
+    if (bons.length < nous.length) err('Aquí només hi van fotos i vídeos: ' + nous.filter(x => !bons.includes(x)).map(x => x.name).join(', ') + ' no s’hi ha posat.', $('#el-desa'));
+  });
+  main.querySelectorAll('[data-el-treu-fitxer]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); llegeix(); st.form.fitxers.splice(Number(b.dataset.elTreuFitxer), 1); renderEstatLlocs(main); }));
+  const ca = $('#el-cancel'); if (ca) ca.addEventListener('click', e => { e.preventDefault(); st.form = null; renderEstatLlocs(main); });
+  const ds = $('#el-desa'); if (ds) ds.addEventListener('click', async () => {
+    llegeix(); const text = String(st.form.text || '').trim(), fitxers = st.form.fitxers;
+    if (!text && !fitxers.length) { err('Escriu un comentari o posa-hi alguna foto o vídeo.', ds); return; }
+    const quan = st.form.data ? new Date(st.form.data) : new Date();
+    if (isNaN(quan.getTime())) { err('Posa quan (el dia i l’hora).', ds); return; }
+    if (quan.getTime() > Date.now() + 5 * 60000) { err('La data no pot ser més endavant d’ara.', ds); return; }
+    ds.disabled = true;
+    try {
+      const t = treballadorActual();
+      const adjunts = fitxers.length ? (await pujaAdjunts(String(lloc.id), fitxers, FOTO_NORMAL, 'estats_lloc')).map(x => ({ ...x, per: t ? t.id : null })) : [];
+      const r = await sb.from('estats_lloc').insert({ lloc_id: lloc.id, data: quan.toISOString(), comentari: text || null, adjunts }).select('id').single();
+      if (r.error) { if (adjunts.length) { try { await sb.storage.from(BUCKET).remove(adjunts.map(x => x.path)); } catch (e) { /* es queden a Storage: no surten enlloc */ } } throw r.error; }
+      await loadTable('estats_lloc');
+      st.form = null; toast(adjunts.length ? 'Desat, amb ' + adjunts.length + (adjunts.length === 1 ? ' foto o vídeo' : ' fotos o vídeos') : 'Desat'); renderEstatLlocs(main); window.scrollTo({ top: 0 });
+    } catch (e) { ds.disabled = false; err(/estats_lloc/.test(String(e && e.message)) && /does not exist|Could not find/i.test(String(e && e.message)) ? 'Encara falta executar el fitxer 121_estat_llocs.sql a Supabase.' : friendly(e), ds); }
+  });
+  main.querySelectorAll('[data-el-treu]').forEach(b => b.addEventListener('click', async e => {
+    e.preventDefault(); const x = C.get('estats_lloc', Number(b.dataset.elTreu)); if (!x) return;
+    if (!potTreureEstat(x)) { err('Només qui l’ha posat (o l’oficina) el pot treure.', b); return; }
+    if (!confirm('Vols treure l’estat del ' + dmyhm(x.data) + '?')) return;
+    try { llegeix(); const r = await sb.from('estats_lloc').update({ actiu: false }).eq('id', x.id).select('id'); if (r.error) throw r.error; if (!r.data || !r.data.length) throw new Error('No s’ha pogut treure.'); await loadTable('estats_lloc'); toast('Tret'); renderEstatLlocs(main); }
+    catch (e2) { err(friendly(e2), b); }
+  }));
+  ompleMiniatures(main);
 }
 
 /* ---------- Factures de proveïdor des de PDF ---------- */
@@ -13120,13 +13287,13 @@ async function preparaFitxer(f0, opc = FOTO_NORMAL) {
 }
 /* ---------- adjunts (fotos, vídeos, documents) a Storage ---------- */
 const tipusAdjunt = nom => /\.(jpe?g|png|gif|webp|heic)$/i.test(nom) ? 'foto' : /\.(mp4|mov|webm|m4v|3gp)$/i.test(nom) ? 'video' : 'document';
-async function pujaAdjunts(carpeta, fitxers, opc = FOTO_NORMAL) {
+async function pujaAdjunts(carpeta, fitxers, opc = FOTO_NORMAL, arrel = 'incidencies') {   // (v87) arrel: la carpeta de dalt (estats_lloc, a ESTAT LLOCS)
   const llestos = [];
   for (const f0 of fitxers) llestos.push(await preparaFitxer(f0, opc));   // primer, les fotos i els vídeos més lleugers
   const gran = llestos.map(massaGran).find(Boolean); if (gran) throw new Error(gran);   // si algun passa del màxim, no es puja res
   const out = [];
   for (const f of llestos) {
-    const path = `incidencies/${carpeta}/${Date.now()}_${f.name.replace(/[^\w.\-]+/g, '_')}`;
+    const path = `${arrel}/${carpeta}/${Date.now()}_${f.name.replace(/[^\w.\-]+/g, '_')}`;
     const { error } = await sb.storage.from(BUCKET).upload(path, f, { contentType: f.type || undefined });
     if (error) throw new Error('No s’ha pogut pujar ' + f.name + ': ' + friendly(error));
     out.push({ path, nom: f.name, tipus: tipusAdjunt(f.name) });
