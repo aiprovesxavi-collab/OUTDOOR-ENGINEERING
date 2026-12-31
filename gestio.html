@@ -2,7 +2,7 @@
 <html lang="ca">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-wPb/TyL5jc+Bzl9LjyNGn2M9BhoHjVLNHuUjuXT/JdA='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co https://tile.openstreetmap.org; media-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co; connect-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co wss://rafgewuvokjldxbyiqai.supabase.co; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'self' blob:; object-src 'self' blob:; manifest-src 'self'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-z0QrwwN2fKYmwnexGwp/2UC9LKXnFjcUK0QwUQB9+HY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co https://tile.openstreetmap.org; media-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co; connect-src 'self' data: blob: https://rafgewuvokjldxbyiqai.supabase.co wss://rafgewuvokjldxbyiqai.supabase.co; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'self' blob:; object-src 'self' blob:; manifest-src 'self'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gestió de manteniment</title>
 <meta name="theme-color" content="#2f7d4a">
@@ -245,6 +245,12 @@
   .tbl{ width:100%; border-collapse:collapse; font-size:14px; }
   .tbl th{ text-align:left; font-weight:500; color:var(--ink-2); padding:8px 10px; border-bottom:1px solid var(--line-2); white-space:nowrap; vertical-align:bottom; }
   .tbl th.ajusta{ white-space:normal; min-width:80px; max-width:120px; line-height:1.25; }
+  /* (v92) les capçaleres que ordenen la llista: més fosques; la columna ordenada, amb la fletxa */
+  table.ordenable > thead > tr > th.ord{ cursor:pointer; color:var(--ink); font-weight:600; user-select:none; }
+  table.ordenable > thead > tr > th.ord:hover{ color:var(--green); text-decoration:underline; text-underline-offset:3px; }
+  table.ordenable > thead > tr > th.ord-asc::after{ content:' ▲'; font-size:.72em; color:var(--green); }
+  table.ordenable > thead > tr > th.ord-desc::after{ content:' ▼'; font-size:.72em; color:var(--green); }
+  @media print{ table.ordenable > thead > tr > th.ord-asc::after, table.ordenable > thead > tr > th.ord-desc::after{ content:none; } }
   .tbl td{ padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
   .tbl tr.row{ cursor:pointer; }
   .tbl tr.row:hover td{ background:var(--bg-2); }
@@ -17018,6 +17024,143 @@ async function treuNomina(id) {
   await sb.storage.from(BUCKET).remove([n.pdf]); // si no es pot esborrar, el registre ja ha quedat de baixa igualment
   await loadTable('nomines'); toast('Document tret');
 }
+
+/* =====================================================================
+   (v92) Totes les llistes: clicant la capçalera d'una columna, la llista s'ordena per aquella columna; un altre clic, a l'inrevés.
+   Una sola peça per a totes les taules de la pantalla (les de les taules genèriques i les fetes a mà). Una taula és «ordenable» si té
+   una sola fila de capçalera (sense columnes agrupades), un sol cos i almenys dues files de dades, i no és un editor (camps per
+   escriure a les files) ni les línies d'un document (dins d'un formulari). Les files que no són de dades es respecten: els
+   encapçalaments de grup (s'ordena dins de cada grup), els totals i subtotals (es queden al seu lloc) i els detalls oberts d'una fila
+   (van amb la seva fila). L'ordre triat es manté quan la pantalla es torna a pintar (en filtrar, en tornar d'una fitxa…).
+   ===================================================================== */
+const ORDRE_LLISTES = new Map();   // clau de la taula → { col: el text de la capçalera, dir: 1 (de menys a més) | -1 }
+const textCela = c => (c ? c.textContent : '').replace(/\s+/g, ' ').trim();
+// el valor d'una cel·la per ordenar: data (dd/mm/aaaa, amb l'hora si n'hi ha), número de document (I-0124/26, 0300/27, A0058/26: per any
+// i número; 2027/15: exercici i número), import o número (1.234,56 €, −7,55, 14 %), o text; «—» i buit, al final
+function valorOrdre(t) {
+  if (!t || /^[\s—–\-·.]*$/.test(t)) return { t: 'buit' };
+  let m = t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[\s,·]+(\d{1,2}):(\d{2}))?/);
+  if (m) return { t: 'data', k: Number(m[3]) * 1e8 + Number(m[2]) * 1e6 + Number(m[1]) * 1e4 + Number(m[4] || 0) * 100 + Number(m[5] || 0) };
+  m = t.match(/^([A-Za-z]{0,4}-?)(\d{1,7})\/(\d{1,7})(?![\d/])/);
+  if (m) {
+    const a = Number(m[2]), b = Number(m[3]), esAny = x => x >= 1900 && x <= 2100;
+    const [any, num] = esAny(a) ? [a, b] : m[3].length === 2 ? [2000 + b, a] : m[3].length === 4 && esAny(b) ? [b, a] : [null, null];
+    if (any != null) return { t: 'doc', k: m[1].toUpperCase() + '|' + any + '|' + String(num).padStart(7, '0') };
+  }
+  m = t.match(/^([-−]?)(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d+))?(?=$|[\s€%])/);
+  if (m) return { t: 'num', k: (m[1] ? -1 : 1) * Number(m[2].replace(/\./g, '') + '.' + (m[3] || '0')) };
+  return { t: 'text', k: t };
+}
+const compOrdre = (x, y) => (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), 'ca', { numeric: true, sensitivity: 'base' }));
+// les files del cos, en trossos: [{ cap: files d'encapçalament, items: [{ fila, adjuntes }], peu: totals }]; una fila és de dades si té
+// tantes cel·les com columnes la capçalera
+function trossosTaula(tb, ncols) {
+  const out = []; let tros = null;
+  const nou = () => { tros = { cap: [], items: [], peu: [] }; out.push(tros); };
+  nou();
+  [...tb.tBodies[0].rows].forEach(f => {
+    const dades = f.cells.length === ncols && !/(^| )(total|subtotal|grup-fila|forma)( |$)/.test(f.className);
+    if (dades) { if (tros.peu.length) nou(); tros.items.push({ fila: f, adjuntes: [] }); return; }
+    if (/(^| )(total|subtotal)( |$)/.test(f.className)) { tros.peu.push(f); return; }
+    const detall = /(^| )(bc-editor|det|detall)( |$)/.test(f.className) || f.querySelector('table, td.det, input, select, textarea, .det');
+    if (detall && tros.items.length && !tros.peu.length) { tros.items[tros.items.length - 1].adjuntes.push(f); return; }
+    if (tros.items.length || tros.peu.length) nou();   // un encapçalament de grup: comença un tros nou
+    tros.cap.push(f);
+  });
+  return out.filter(x => x.cap.length || x.items.length || x.peu.length);
+}
+// es pot ordenar? (i quantes columnes té)
+function infoOrdenable(tb) {
+  if (tb.closest('form, .children, .no-ordena') || tb.classList.contains('vac-graella') || tb.classList.contains('ca-grid')) return null;
+  const th = tb.tHead; if (!th || th.rows.length !== 1 || tb.tBodies.length !== 1) return null;
+  const caps = [...th.rows[0].cells]; if (caps.length < 2 || caps.some(c => c.colSpan > 1 || c.rowSpan > 1)) return null;
+  const ncols = caps.length, files = [...tb.tBodies[0].rows].filter(f => f.cells.length === ncols);
+  if (files.length < 2) return null;
+  if (files.some(f => f.querySelector('input:not([type=checkbox]):not([type=radio]), select, textarea'))) return null;   // un editor
+  return { ncols, caps };
+}
+function clauOrdreTaula(tb, caps) {
+  const sig = caps.map(textCela).join('¦'), main = document.getElementById('main');
+  const iguals = main ? [...main.querySelectorAll('table.ordenable')].filter(t => t.tHead && [...t.tHead.rows[0].cells].map(textCela).join('¦') === sig) : [];
+  return [state.table || '', (state.inc && state.inc.vista) || '', Math.max(0, iguals.indexOf(tb)), sig].join('·');
+}
+// les claus d'una columna: el tipus que hi és més (data, número de document, import) mana; els valors d'un altre tipus («(s’assigna en
+// emetre)» entre números de factura) van després, pel text, i els buits al final de tot. Si mana el text, tot és text.
+function clausColumna(trossos, col) {
+  const n = {};
+  trossos.forEach(tr => tr.items.forEach(it => { it.txt = textCela(it.fila.cells[col]); it.v = valorOrdre(it.txt); if (it.v.t !== 'buit') n[it.v.t] = (n[it.v.t] || 0) + 1; }));
+  const tipus = Object.keys(n).sort((a, b) => n[b] - n[a] || ['data', 'doc', 'num', 'text'].indexOf(a) - ['data', 'doc', 'num', 'text'].indexOf(b))[0] || 'text';
+  trossos.forEach(tr => tr.items.forEach(it => {
+    it.rang = it.v.t === 'buit' ? 2 : (tipus === 'text' || it.v.t === tipus) ? 0 : 1;
+    it.k = it.rang === 0 && tipus !== 'text' ? it.v.k : it.txt;
+  }));
+}
+// el sentit de l'ordre que té ara una columna: 1 (de menys a més), -1 (de més a menys) o 0 (cap)
+function sentitActual(tb, ncols, col) {
+  let puja = true, baixa = true, alguna = false;
+  const trossos = trossosTaula(tb, ncols); clausColumna(trossos, col);
+  trossos.forEach(tr => {
+    const vs = tr.items.filter(it => it.rang === 0);
+    for (let i = 1; i < vs.length; i++) { const c = compOrdre(vs[i - 1].k, vs[i].k); if (c > 0) puja = false; if (c < 0) baixa = false; if (c) alguna = true; }
+  });
+  return !alguna ? 0 : puja ? 1 : baixa ? -1 : 0;
+}
+// ordena (dins de cada tros): només mou les files si no hi són ja; manté el focus si l'hi havia
+function ordenaTaula(tb, ncols, col, dir) {
+  const trossos = trossosTaula(tb, ncols); clausColumna(trossos, col);
+  const ordre = [];
+  trossos.forEach(tr => {
+    const items = tr.items.map((it, i) => ({ it, i }));
+    items.sort((a, b) => a.it.rang - b.it.rang || (a.it.rang === 2 ? 0 : dir * compOrdre(a.it.k, b.it.k)) || a.i - b.i);
+    ordre.push(...tr.cap, ...items.flatMap(x => [x.it.fila, ...x.it.adjuntes]), ...tr.peu);
+  });
+  const cos = tb.tBodies[0], ara = [...cos.rows];
+  if (ordre.length === ara.length && ordre.some((f, i) => f !== ara[i])) {
+    const act = document.activeElement, dinsAct = act && cos.contains(act) ? act : null, sel = dinsAct && typeof dinsAct.selectionStart === 'number' ? [dinsAct.selectionStart, dinsAct.selectionEnd] : null;
+    const y = window.scrollY;
+    const frag = document.createDocumentFragment(); ordre.forEach(f => frag.appendChild(f)); cos.appendChild(frag);
+    if (dinsAct && document.activeElement !== dinsAct) { try { dinsAct.focus({ preventScroll: true }); if (sel) dinsAct.setSelectionRange(sel[0], sel[1]); } catch (e) {} }
+    if (window.scrollY !== y) window.scrollTo(0, y);
+  }
+  [...tb.tHead.rows[0].cells].forEach((c, i) => { c.classList.toggle('ord-asc', i === col && dir === 1); c.classList.toggle('ord-desc', i === col && dir === -1); });
+}
+// prepara les taules de la pantalla: les capçaleres que ordenen i, si s'hi havia triat un ordre, el torna a posar
+const memoOrdre = new WeakMap();   // taula → les files que tenia l'últim cop (si no han canviat, no cal tornar-hi)
+function preparaOrdreTaules() {
+  const main = document.getElementById('main'); if (!main) return;
+  main.querySelectorAll('table').forEach(tb => {
+    const cos = tb.tBodies[0], m = memoOrdre.get(tb), n = cos ? cos.rows.length : -1, pr = cos ? cos.firstElementChild : null, da = cos ? cos.lastElementChild : null;
+    if (m && m.n === n && m.pr === pr && m.da === da && m.nb === tb.tBodies.length) return;
+    const desa = () => memoOrdre.set(tb, { n: cos ? cos.rows.length : -1, pr: cos ? cos.firstElementChild : null, da: cos ? cos.lastElementChild : null, nb: tb.tBodies.length });
+    const info = infoOrdenable(tb);
+    if (!info) { if (tb.classList.contains('ordenable')) { tb.classList.remove('ordenable'); } desa(); return; }
+    if (!tb.classList.contains('ordenable')) tb.classList.add('ordenable');
+    info.caps.forEach(c => {
+      const pot = !!textCela(c) && !c.classList.contains('marca') && !c.querySelector('input, select, button');
+      if (c.classList.contains('ord') !== pot) c.classList.toggle('ord', pot);
+      if (pot && c.title !== 'Clica per ordenar per aquesta columna (un altre clic, a l’inrevés)') c.title = 'Clica per ordenar per aquesta columna (un altre clic, a l’inrevés)';
+    });
+    const o = ORDRE_LLISTES.get(clauOrdreTaula(tb, info.caps));
+    if (o) { const col = info.caps.findIndex(c => textCela(c) === o.col); if (col >= 0) ordenaTaula(tb, info.ncols, col, o.dir); }
+    desa();
+  });
+}
+let ordreLlistesPendent = false;
+new MutationObserver(() => {
+  if (ordreLlistesPendent) return;
+  ordreLlistesPendent = true;
+  requestAnimationFrame(() => { ordreLlistesPendent = false; try { preparaOrdreTaules(); } catch (e) { console.warn(e); } });
+}).observe(document.body, { childList: true, subtree: true });
+document.addEventListener('click', e => {
+  const th = e.target && e.target.closest ? e.target.closest('th.ord') : null; if (!th) return;
+  if (e.target.closest('input, select, button, a, label')) return;
+  const tb = th.closest('table'); if (!tb || !tb.classList.contains('ordenable') || th.parentElement.parentElement !== tb.tHead) return;
+  const info = infoOrdenable(tb); if (!info) return;
+  const col = info.caps.indexOf(th), clau = clauOrdreTaula(tb, info.caps), abans = ORDRE_LLISTES.get(clau), nom = textCela(th);
+  const dir = abans && abans.col === nom ? -abans.dir : (sentitActual(tb, info.ncols, col) === 1 ? -1 : 1);   // el primer clic, al revés de com és ara
+  ORDRE_LLISTES.set(clau, { col: nom, dir });
+  ordenaTaula(tb, info.ncols, col, dir);
+});
 
 init();
 </script>
